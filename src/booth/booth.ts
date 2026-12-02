@@ -1,0 +1,280 @@
+import { createSynth } from '../audio/synth.ts'
+import type { Synth } from '../audio/synth.ts'
+import { openCamera, CameraError } from './camera.ts'
+import type { CameraHandle, GetUserMedia } from './camera.ts'
+import { grabFrame } from './capture.ts'
+import { initialState, reduce } from './session.ts'
+import type { Action } from './session.ts'
+import { readPalette } from './palette.ts'
+import type { Palette } from './palette.ts'
+import { canvasToPng, composeStrip } from './strip.ts'
+import { COUNT_STEP_MS, MIN_FADE_GAP_MS } from './timing.ts'
+import { FRAME_IDS, SHOT_COUNT } from './types.ts'
+import type { BoothState, FrameId, Img, Phase } from './types.ts'
+
+export interface Booth {
+  readonly state: BoothState
+  /** The preview element. The UI mounts it; mirroring is a CSS transform. */
+  readonly video: HTMLVideoElement
+  readonly synth: Synth
+  /** Open the camera. Call from a user gesture. Rejects with CameraError. */
+  start(): Promise<void>
+  setFrame(id: FrameId): void
+  /** Take one shot now, with shutter sound, fade and tray drop. Rejects after end() or after four shots. */
+  capture(): Promise<ImageBitmap>
+  /** Standard flow: 3-2-1 countdown and capture for each remaining shot. */
+  runSequence(): Promise<void>
+  onShot(listener: (index: number, bitmap: ImageBitmap) => void): () => void
+  /** Changes only what the tray displays. */
+  setThumbnail(index: number, image: Img): void
+  /** Changes only what the strip prints. */
+  setPrint(index: number, image: Img): void
+  /** Compose the four print images into a PNG strip. Requires four shots. */
+  buildStrip(): Promise<Blob>
+  onChange(listener: (state: BoothState) => void): () => void
+  /** Fires on every shutter, so the UI can play the soft white fade. */
+  onFlash(listener: () => void): () => void
+  /** Stops every camera track and releases resources. Idempotent. */
+  end(): void
+}
+
+export interface BoothDeps {
+  getUserMedia?: GetUserMedia
+  synth?: Synth
+  createVideo?: () => HTMLVideoElement
+  grab?: (video: HTMLVideoElement) => Promise<ImageBitmap>
+  sleep?: (ms: number, signal: AbortSignal) => Promise<void>
+  palette?: () => Palette
+  now?: () => Date
+}
+
+function abortError(): Error {
+  return new DOMException('Booth ended', 'AbortError')
+}
+
+function defaultSleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(abortError())
+    const t = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    const onAbort = () => {
+      clearTimeout(t)
+      reject(abortError())
+    }
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
+function defaultVideo(): HTMLVideoElement {
+  const v = document.createElement('video')
+  v.muted = true
+  v.playsInline = true
+  v.autoplay = true
+  return v
+}
+
+export function createBooth(deps: BoothDeps = {}): Booth {
+  const synth = deps.synth ?? createSynth()
+  const video = (deps.createVideo ?? defaultVideo)()
+  const grab = deps.grab ?? ((v: HTMLVideoElement) => grabFrame(v))
+  const sleep = deps.sleep ?? defaultSleep
+  let abort = new AbortController()
+
+  let state = initialState
+  let camera: CameraHandle | null = null
+  let capturing = false
+  let running = false
+  const shotListeners = new Set<(i: number, b: ImageBitmap) => void>()
+  const changeListeners = new Set<(s: BoothState) => void>()
+  const flashListeners = new Set<() => void>()
+
+  // Read through a function so TypeScript does not narrow across awaits.
+  const phase = (): Phase => state.phase
+
+  const dispatch = (a: Action) => {
+    const next = reduce(state, a) // may throw RangeError before any change
+    if (next === state) return
+    state = next
+    for (const l of [...changeListeners]) l(state)
+  }
+
+  const releaseCamera = () => {
+    camera?.stop()
+    camera = null
+    video.pause?.()
+    video.srcObject = null
+  }
+
+  const onPageHide = () => end()
+
+  function end() {
+    if (state.phase === 'ended') return
+    abort.abort()
+    releaseCamera()
+    globalThis.removeEventListener?.('pagehide', onPageHide)
+    for (const s of state.shots) s.captured.close?.()
+    dispatch({ type: 'end' })
+    shotListeners.clear()
+    flashListeners.clear()
+  }
+
+  const assertLive = () => {
+    if (state.phase === 'ended') throw abortError()
+  }
+
+  async function capture(): Promise<ImageBitmap> {
+    assertLive()
+    if (state.shots.length >= SHOT_COUNT) throw new RangeError('All four shots are taken')
+    if (capturing) throw new Error('A capture is already in progress')
+    if (!camera || (state.phase !== 'ready' && state.phase !== 'counting')) {
+      throw new Error('Camera is not ready')
+    }
+    capturing = true
+    try {
+      dispatch({ type: 'capturing' })
+      let bitmap: ImageBitmap
+      try {
+        bitmap = await grab(video)
+      } catch (e) {
+        dispatch({ type: 'ready' })
+        throw e
+      }
+      if (phase() === 'ended') {
+        bitmap.close?.()
+        throw abortError()
+      }
+      dispatch({ type: 'shot', bitmap })
+      const index = state.shots.length - 1
+      synth.shutter()
+      for (const l of [...flashListeners]) l()
+      // With all four shots taken the camera is no longer needed.
+      if (state.shots.length >= SHOT_COUNT) releaseCamera()
+      for (const l of [...shotListeners]) {
+        try {
+          l(index, bitmap)
+        } catch (e) {
+          console.error(e)
+        }
+      }
+      return bitmap
+    } finally {
+      capturing = false
+    }
+  }
+
+  async function runSequence(): Promise<void> {
+    assertLive()
+    if (running) throw new Error('A sequence is already running')
+    running = true
+    try {
+      while (state.shots.length < SHOT_COUNT) {
+        for (const n of [3, 2, 1] as const) {
+          dispatch({ type: 'countdown', value: n })
+          synth.tick()
+          await sleep(COUNT_STEP_MS, abort.signal)
+        }
+        await capture()
+        if (state.shots.length < SHOT_COUNT) await sleep(MIN_FADE_GAP_MS, abort.signal)
+      }
+    } catch (e) {
+      if (phase() === 'counting') dispatch({ type: 'ready' })
+      throw e
+    } finally {
+      running = false
+    }
+  }
+
+  async function start(): Promise<void> {
+    if (state.phase !== 'idle' && state.phase !== 'error') throw new Error(`Cannot start from ${state.phase}`)
+    synth.unlock()
+    // A previous failure (for example an unplugged camera) aborted the old controller.
+    if (abort.signal.aborted) abort = new AbortController()
+    dispatch({ type: 'starting' })
+    let handle: CameraHandle
+    try {
+      handle = await openCamera(deps.getUserMedia)
+    } catch (e) {
+      if (phase() === 'starting') {
+        dispatch({ type: 'error', kind: e instanceof CameraError ? e.kind : 'failed' })
+      }
+      throw e
+    }
+    if (phase() === 'ended') {
+      handle.stop()
+      throw abortError()
+    }
+    camera = handle
+    handle.onEnded(() => {
+      if (state.phase === 'done' || state.phase === 'ended') return
+      abort.abort()
+      releaseCamera()
+      dispatch({ type: 'error', kind: 'no-device' })
+    })
+    globalThis.addEventListener?.('pagehide', onPageHide)
+    try {
+      video.srcObject = handle.stream
+      await video.play()
+    } catch (e) {
+      releaseCamera()
+      if (phase() === 'starting') dispatch({ type: 'error', kind: 'failed' })
+      throw new CameraError('failed', e)
+    }
+    if (phase() === 'ended') {
+      releaseCamera()
+      throw abortError()
+    }
+    dispatch({ type: 'ready' })
+  }
+
+  return {
+    get state() {
+      return state
+    },
+    video,
+    synth,
+    start,
+    setFrame(id) {
+      if (!FRAME_IDS.includes(id)) throw new RangeError(`Unknown frame ${String(id)}`)
+      dispatch({ type: 'set-frame', frame: id })
+    },
+    capture,
+    runSequence,
+    onShot(l) {
+      shotListeners.add(l)
+      return () => void shotListeners.delete(l)
+    },
+    setThumbnail(index, image) {
+      dispatch({ type: 'set-thumb', index, image })
+    },
+    setPrint(index, image) {
+      dispatch({ type: 'set-print', index, image })
+    },
+    async buildStrip() {
+      assertLive()
+      if (state.shots.length !== SHOT_COUNT) throw new RangeError('The strip needs all four shots')
+      const canvas = composeStrip({
+        prints: state.shots.map((x) => x.print),
+        frame: state.frame,
+        date: (deps.now ?? (() => new Date()))(),
+        palette: (deps.palette ?? readPalette)(),
+      })
+      try {
+        return await canvasToPng(canvas)
+      } finally {
+        canvas.width = 0
+        canvas.height = 0
+      }
+    },
+    onChange(l) {
+      changeListeners.add(l)
+      return () => void changeListeners.delete(l)
+    },
+    onFlash(l) {
+      flashListeners.add(l)
+      return () => void flashListeners.delete(l)
+    },
+    end,
+  }
+}

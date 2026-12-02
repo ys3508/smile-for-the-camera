@@ -1,0 +1,284 @@
+/* Structure only. Any color, radius, shadow or font comes from theme.css variables. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  margin: 0;
+}
+
+button,
+a.button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+}
+
+button.primary,
+a.button.primary {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  border-color: var(--color-primary);
+}
+
+button[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--color-text-muted);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  width: min(100%, 560px);
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.entry small {
+  color: var(--color-text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.topbar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 640px);
+}
+
+.preview {
+  width: min(100%, 640px);
+  aspect-ratio: 4 / 3;
+  background: var(--color-preview-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.frame-picker {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.frame-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+}
+
+.frame-option canvas {
+  width: 120px;
+  height: 80px;
+  border-radius: var(--radius-sm);
+}
+
+.frame-option.selected {
+  border-color: var(--color-focus);
+  background: var(--color-bg);
+}
+
+.shot-count {
+  margin: 0;
+}
+
+.countdown {
+  min-height: 1.2em;
+  font-family: var(--font-display);
+  font-size: 96px;
+  line-height: 1;
+}
+
+.tray {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+}
+
+.slot {
+  width: 160px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  overflow: hidden;
+}
+
+.slot.filled {
+  border-style: solid;
+  animation: drop 400ms ease-out;
+}
+
+.slot canvas {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-120px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  background: var(--color-flash);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash-in {
+  opacity: var(--fade-peak);
+  transition: opacity var(--fade-in) linear;
+}
+
+.flash-out {
+  opacity: 0;
+  transition: opacity var(--fade-out) linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot.filled {
+    animation: appear 200ms linear;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+a.button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.reveal-slot {
+  width: min(100%, 320px);
+  height: 16px;
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+}
+
+.reveal-window {
+  width: min(100%, 300px);
+  overflow: hidden;
+  margin-top: -16px;
+}
+
+.strip {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: var(--shadow-md);
+  animation: slide-out 900ms ease-out;
+}
+
+@keyframes slide-out {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    animation: none;
+  }
+}

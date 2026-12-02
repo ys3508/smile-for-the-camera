@@ -1,0 +1,53 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const p = join(dir, name)
+    return statSync(p).isDirectory() ? files(p) : [p]
+  })
+}
+
+const all = files('src').filter((f) => !f.endsWith('.test.ts') && !f.endsWith('.test.tsx'))
+const css = all.filter((f) => f.endsWith('.css') && !f.endsWith('theme.css'))
+const code = all.filter((f) => /\.(ts|tsx)$/.test(f))
+
+const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color-mix)\(/
+const NAMED = /\b(?:white|black|red|green|blue|gray|grey|yellow|orange|pink|purple)\b/i
+
+describe('style rules: visual values live only in theme.css', () => {
+  it('theme.css exists and defines the variables used by the canvas', () => {
+    const theme = readFileSync('src/ui/theme.css', 'utf8')
+    for (const v of ['--strip-bg', '--strip-ink', '--font-body', '--frame-1-main', '--frame-2-accent', '--frame-3-main']) {
+      expect(theme).toContain(v)
+    }
+  })
+
+  it.each(css)('%s has no literal colors, shadows, radii or fonts', (f) => {
+    const src = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(src).not.toMatch(COLOR_LITERAL)
+    for (const decl of src.matchAll(/([a-z-]+)\s*:\s*([^;{}]+)[;}]/g)) {
+      const [, prop, value] = decl
+      if (/^(--|\s)/.test(prop) && prop.startsWith('--')) continue
+      if (/^(color|background(-color)?|border(-[a-z]+)?-color|fill|stroke|outline-color)$/.test(prop)) {
+        expect(value, `${f}: ${prop}`).not.toMatch(NAMED)
+      }
+      if (/^(box-shadow|text-shadow|font-family)$/.test(prop)) {
+        expect(value.trim(), `${f}: ${prop}`).toMatch(/^(var\(|none$|inherit$)/)
+      }
+      if (/radius$/.test(prop)) {
+        expect(value.trim(), `${f}: ${prop}`).toMatch(/^(var\(|0$|inherit$|50%$)/)
+      }
+      if (/^(border|outline)(-[a-z]+)?$/.test(prop) && !/radius|width|style/.test(prop)) {
+        expect(value, `${f}: ${prop}`).not.toMatch(NAMED)
+      }
+    }
+  })
+
+  it.each(code)('%s has no color literals or inline visual styles', (f) => {
+    const src = readFileSync(f, 'utf8')
+    expect(src).not.toMatch(COLOR_LITERAL)
+    expect(src).not.toMatch(/\b(fontFamily|boxShadow|borderRadius)\b/)
+  })
+})

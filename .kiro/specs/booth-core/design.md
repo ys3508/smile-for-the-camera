@@ -34,6 +34,7 @@ export interface Booth {
   setThumbnail(index: number, image: ImageBitmap | HTMLCanvasElement): void  // tray only
   setPrint(index: number, image: ImageBitmap | HTMLCanvasElement): void      // strip only
   onChange(l: (s: BoothState) => void): () => void
+  onFlash(l: () => void): () => void    // fires on every shutter; the UI plays the soft white fade
   buildStrip(): Promise<Blob>           // PNG
   end(): void                           // idempotent, stops all tracks
 }
@@ -73,6 +74,10 @@ Fixed export canvas 600 x 1800 px. Four photo cells of 520 x 360 with 20 px gaps
 A slot element at the bottom of the screen. The strip image is shown in an `img` using the blob URL and animated with CSS `translateY` from hidden to visible over 900 ms. Reduced motion shows it instantly.
 
 ## Camera lifecycle
+The camera is released as soon as the fourth shot is captured, not only at `end()`. The strip is built from already captured bitmaps, so no live stream is needed afterwards. The phase then becomes `done`, and `end()` later closes the captured bitmaps. Retake creates a new booth, which requests the camera again.
+
+`onFlash` is a separate event from `onShot`. It fires once per shutter, after the shot is stored, so the UI can run the fade without reading state. `capture()` order is: guard, grab bitmap, store shot, shutter sound, `onFlash`, release camera if four shots, `onShot`.
+
 `camera.ts` keeps the `MediaStream`. `end()` loops `stream.getTracks()` and calls `stop()`, sets `video.srcObject = null`, removes listeners, aborts the sequence, and closes held bitmaps not shown. Triggers: Back/Exit, Retake, unmount, `pagehide`, and track `ended` events. Errors map: `NotAllowedError`/`SecurityError` -> denied, `NotFoundError`/`OverconstrainedError` -> no-device, others -> failed.
 
 ## Audio
