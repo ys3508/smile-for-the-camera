@@ -1,0 +1,52 @@
+# Tasks: booth-core
+
+- [ ] 1. Test setup and boundary guard
+  - Add Vitest, fast-check, jsdom and testing-library; add `npm test` script.
+  - Add the test that fails if `src/booth` or `src/audio` imports `director`.
+  - _Requirements: 7.7, 10_
+- [ ] 2. Session reducer (`src/booth/session.ts`)
+  - Pure reducer with the four-shot invariant and `thumb` and `print` replacement.
+  - Actions: `setThumbnail` changes only `thumb`; `setPrint` changes only `print`.
+  - [ ] 2.1 Property tests for count, `setThumbnail` and `setPrint` invariants
+  - _Requirements: 4.7, 7.3, 7.4, 7.5, 7.6_
+- [ ] 3. Camera module (`src/booth/camera.ts`)
+  - Open video-only stream, classify errors, stop all tracks, handle track `ended`.
+  - [ ] 3.1 Unit tests with a fake `getUserMedia`
+  - _Requirements: 2.1, 6, 8_
+- [ ] 4. Audio synth (`src/audio/synth.ts`)
+  - Shutter, tick, mute, gesture-gated context, silent fallback.
+  - _Requirements: 9_
+- [ ] 5. Capture and fade
+  - Mirrored bitmap capture with size cap; fade timing constants and tests.
+  - _Requirements: 4.3, 4.4, 4.5, 4.7_
+- [ ] 6. Sequence and Booth API (`sequence.ts`, `index.ts`)
+  - `createBooth` with `start`, `setFrame`, `capture`, `runSequence`, `onShot`, `setThumbnail`, `onChange`, `buildStrip`, `end`.
+  - [ ] 6.1 Tests for ordering, abort on `end()`, rejection after `end()`, no fifth shot
+  - _Requirements: 4, 7, 8_
+- [ ] 7. Frames and strip (`frames.ts`, `strip.ts`)
+  - Three procedural frames with palette read from CSS variables, strip composition from `print` images, date format, PNG blob.
+  - [ ] 7.1 Unit tests for date, dimensions, and use of `print` (not `thumb`) images
+  - _Requirements: 3, 5_
+- [ ] 8. Theme variables and Landing screen
+  - `src/ui/theme.css` with all colors, radii, shadows, fonts as variables; minimal neutral defaults; no visual theme.
+  - Style-lint test for literals outside `theme.css`.
+  - Landing with two entries; Other Side coming-soon state.
+  - _Requirements: 1, 10.2, 10.3_
+- [ ] 9. Setup, preview and frame picker screens
+  - Mirrored preview, loading state, three frame choices, keyboard and ARIA.
+  - _Requirements: 2, 3_
+- [ ] 10. Booth screen: countdown, fade, tray
+  - Countdown with live region, white fade overlay, tray drop animation, mute control, reduced motion.
+  - _Requirements: 4, 9.4_
+- [ ] 11. Strip reveal and save
+  - Slide-out animation, Save PNG download, Retake.
+  - _Requirements: 5_
+- [ ] 12. Camera error screens
+  - Denied, no-device and generic screens with Try again and Back.
+  - _Requirements: 6_
+- [ ] 13. Lifecycle wiring
+  - End session on Back, Exit, Retake, unmount, `pagehide`; verify tracks stop.
+  - _Requirements: 8_
+- [ ] 14. Final check
+  - Run tests, lint and build; confirm no assets added; manual pass on denied camera and full flow with no director code present.
+  - _Requirements: all_
