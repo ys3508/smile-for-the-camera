@@ -2,19 +2,23 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { CameraErrorScreen } from './CameraErrorScreen.tsx'
 import { Flash } from './Flash.tsx'
-import { FramePicker } from './FramePicker.tsx'
+import { FrameOverlay } from './FrameOverlay.tsx'
 import { Preview } from './Preview.tsx'
+import { ShutterButton } from './ShutterButton.tsx'
 import { StripReveal } from './StripReveal.tsx'
-import { Bow, Heart, Star } from './Stickers.tsx'
+import { Bow, Heart, PinkPumpkin, SheetGhost, Star } from './Stickers.tsx'
+import { Toolbar } from './Toolbar.tsx'
 import { Tray } from './Tray.tsx'
 import { useBooth, useBoothState } from './useBooth.ts'
-import { AddressBar, Connector, Window } from './Window.tsx'
+import { Window } from './Window.tsx'
 import type { Booth } from '../booth/index.ts'
 
 export interface SweetSideProps {
   onExit: () => void
   makeBooth?: () => Booth
 }
+
+const TITLE = '♥ THE SWEET SIDE — photo studio.exe'
 
 export function SweetSide({ onExit, makeBooth }: SweetSideProps) {
   const [session, setSession] = useState(0)
@@ -47,87 +51,92 @@ export function SweetSide({ onExit, makeBooth }: SweetSideProps) {
     })
   }
 
-  const shell = (children: ReactNode) => (
-    <main className="desk">
-      <AddressBar path="sweet-side" />
-      <header className="topbar">
-        <button type="button" onClick={onExit}>
-          Back
-        </button>
-        <h2 className="t-outline">The Sweet Side</h2>
-        <button
-          type="button"
-          aria-pressed={muted}
-          onClick={() => {
-            booth.synth.setMuted(!muted)
-            setMuted(!muted)
-          }}
-        >
-          {muted ? 'Sound off' : 'Sound on'}
-        </button>
-      </header>
-      {children}
+  const back = (
+    <button type="button" className="mini-btn" onClick={onExit}>
+      Back
+    </button>
+  )
+
+  const shell = (title: string, children: ReactNode, level: 1 | 2 = 1) => (
+    <main className="stage">
+      <Window title={title} headingLevel={level} className="app-window booth-window" actions={back}>
+        {children}
+      </Window>
       <Flash booth={booth} />
     </main>
   )
 
   if (state.phase === 'idle' || state.phase === 'starting') {
-    return shell(
-      <Window title="booth.exe" className="w-booth">
-        <p role="status">Starting the camera… (｡•ᴗ•｡)</p>
-      </Window>,
-    )
+    return shell(TITLE, <p role="status">Starting the camera… (｡•ᴗ•｡)</p>)
   }
 
   if (state.phase === 'done') {
     return shell(
-      <div className="desk-grid done">
-        <Window title="print slot" className="w-print tilt-r">
-          <StripReveal key={session} booth={booth} onRetake={() => setSession((n) => n + 1)} />
-        </Window>
-        <Window title="tray" className="w-tray tilt-l">
-          <Tray shots={state.shots} />
-        </Window>
-      </div>,
+      'print-studio.exe',
+      <StripReveal key={session} booth={booth} onRetake={() => setSession((n) => n + 1)} />,
     )
   }
 
+  const shotNo = String(Math.min(state.shots.length + 1, 4)).padStart(2, '0')
+
   return shell(
-    <div className="desk-grid">
-      <Window title="booth.exe" className="w-booth tilt-l">
-        <Preview video={booth.video} />
-        {shooting && (
-          <>
-            <p className="shot-count">Shot {Math.min(state.shots.length + 1, 4)} of 4</p>
-            <div className="countdown" aria-hidden="true">
-              {state.countdown}
-            </div>
-            <p className="sr-only" role="status" aria-live="polite">
-              {state.countdown ?? ''}
-            </p>
-          </>
-        )}
-        <Bow className="s-bow-b" />
-      </Window>
-      <Connector />
-      <Window title="tray" className="w-tray tilt-r">
-        <Tray shots={state.shots} />
-        <Heart className="s-heart-b" />
-      </Window>
-      <Window title="notepad.txt" className="w-note tilt-l">
-        {shooting ? (
-          <p className="note">Hold still, and smile (&gt;ᴗ&lt;)</p>
-        ) : (
-          <>
-            <FramePicker value={state.frame} onChange={(id) => booth.setFrame(id)} />
-            <p className="note">Pick a frame, then start. Four shots, one strip.</p>
-            <button type="button" className="primary" onClick={start}>
-              Start
+    TITLE,
+    <>
+      <div className="booth-grid">
+        <div className="booth-left">
+          <div className="preview-wrap">
+            <Preview video={booth.video} />
+            <FrameOverlay frame={state.frame} />
+            <span className="live">● LIVE</span>
+            {state.countdown !== null && (
+              <div className="countdown-overlay" aria-hidden="true">
+                {state.countdown}
+              </div>
+            )}
+          </div>
+          <p className="shot-counter">SHOT {shotNo} / 04</p>
+          <p className="prompt">smile for the camera (&gt;ᴗ&lt;)</p>
+          <p className="sr-only" role="status" aria-live="polite">
+            {state.countdown ?? ''}
+          </p>
+        </div>
+
+        <aside className="booth-panel" aria-labelledby="panel-title">
+          <h2 id="panel-title" className="panel-title">
+            Your photos ♡
+          </h2>
+          <Tray shots={state.shots} />
+          <ShutterButton onClick={start} disabled={shooting} />
+          <p className="panel-line">
+            <button
+              type="button"
+              className="link-btn"
+              aria-pressed={!muted}
+              onClick={() => {
+                booth.synth.setMuted(!muted)
+                setMuted(!muted)
+              }}
+            >
+              Sound ♫{muted ? ' off' : ''}
             </button>
-          </>
-        )}
-        <Star className="s-star-b" />
-      </Window>
-    </div>,
+            <span aria-hidden="true">·</span>
+            <span>Timer 3s</span>
+          </p>
+        </aside>
+      </div>
+
+      <Toolbar
+        frame={state.frame}
+        filter={state.filter}
+        disabled={shooting}
+        onFrame={(id) => booth.setFrame(id)}
+        onFilter={(id) => booth.setFilter(id)}
+      />
+      <Bow className="s-bow-b" />
+      <Heart className="s-heart-b" />
+      <Star className="s-star-b" />
+      <SheetGhost className="s-ghost-b" />
+      <PinkPumpkin className="s-pumpkin-b" />
+    </>,
   )
 }

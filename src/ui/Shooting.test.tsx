@@ -26,9 +26,9 @@ describe('shooting', () => {
     const g = gatedSleep()
     const t = makeTestBooth({ sleep: g.sleep })
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start' })))
-    expect(screen.getByText('Shot 1 of 4')).toBeTruthy()
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'START SHOOTING' })))
+    expect(screen.getByText('SHOT 01 / 04')).toBeTruthy()
     const live = () => document.querySelector('[aria-live="polite"]')!.textContent
     expect(live()).toBe('3')
     expect(t.synth.unlock).toHaveBeenCalled()
@@ -47,8 +47,8 @@ describe('shooting', () => {
   it('takes exactly four shots and then stops the camera', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start' })))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'START SHOOTING' })))
     await waitFor(() => expect(t.grab).toHaveBeenCalledTimes(4))
     expect(t.synth.shutter).toHaveBeenCalledTimes(4)
     await waitFor(() => expect(t.stopped()).toBe(true))
@@ -58,7 +58,7 @@ describe('shooting', () => {
   it('the flash is a soft fade: peak below 1, >= 200 ms in and out', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
     const flash = screen.getByTestId('flash')
     expect(flash.style.getPropertyValue('--fade-peak')).toBe(String(FADE_PEAK))
     expect(flash.style.getPropertyValue('--fade-in')).toBe(`${FADE_IN_MS}ms`)
@@ -66,12 +66,23 @@ describe('shooting', () => {
     expect(flash.getAttribute('aria-hidden')).toBe('true')
   })
 
-  it('mute toggles the synth and is a pressed-state button', async () => {
+  it('the sound toggle mutes the synth and shows a pressed state', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Sound on' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Sound on' }))
+    await waitFor(() => screen.getByRole('button', { name: /Sound/ }))
+    expect(screen.getByRole('button', { name: /Sound/ }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: /Sound/ }))
     expect(t.synth.setMuted).toHaveBeenCalledWith(true)
-    expect(screen.getByRole('button', { name: 'Sound off' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: /Sound/ }).getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('controls are locked while shooting', async () => {
+    const g = gatedSleep()
+    const t = makeTestBooth({ sleep: g.sleep })
+    render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'START SHOOTING' })))
+    expect((screen.getByRole('button', { name: 'START SHOOTING' }) as HTMLButtonElement).disabled).toBe(true)
+    for (const r of screen.getAllByRole('radio')) expect((r as HTMLButtonElement).disabled).toBe(true)
   })
 })

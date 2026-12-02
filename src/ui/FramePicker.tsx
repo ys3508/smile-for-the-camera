@@ -23,9 +23,10 @@ function FrameSwatch({ id }: { id: FrameId }) {
 export interface FramePickerProps {
   value: FrameId
   onChange: (id: FrameId) => void
+  disabled?: boolean
 }
 
-export function FramePicker({ value, onChange }: FramePickerProps) {
+export function FramePicker({ value, onChange, disabled }: FramePickerProps) {
   const move = (e: React.KeyboardEvent, i: number) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
     if (!d) return
@@ -45,6 +46,7 @@ export function FramePicker({ value, onChange }: FramePickerProps) {
           data-frame={id}
           aria-checked={id === value}
           tabIndex={id === value ? 0 : -1}
+          disabled={disabled}
           className={id === value ? 'frame-option selected' : 'frame-option'}
           onClick={() => onChange(id)}
           onKeyDown={(e) => move(e, i)}

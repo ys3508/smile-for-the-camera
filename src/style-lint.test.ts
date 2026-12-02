@@ -50,4 +50,13 @@ describe('style rules: visual values live only in theme.css', () => {
     expect(src).not.toMatch(COLOR_LITERAL)
     expect(src).not.toMatch(/\b(fontFamily|boxShadow|borderRadius)\b/)
   })
+
+  it('main windows are never tilted, and nothing overlays the camera image', () => {
+    const layout = readFileSync('src/ui/layout.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const windowRule = layout.match(/\n\.window\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(windowRule).not.toMatch(/rotate|--tilt/)
+    expect(layout).not.toMatch(/body::(before|after)/)
+    expect(layout).not.toMatch(/\.preview[^{]*::(before|after)/)
+    expect(layout).not.toMatch(/blur\(|radial-gradient\([^)]*,\s*transparent\s+7/)
+  })
 })

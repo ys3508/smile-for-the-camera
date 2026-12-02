@@ -1,11 +1,12 @@
 import { SHOT_COUNT } from './types.ts'
-import type { BoothState, CameraErrorKind, FrameId, Img } from './types.ts'
+import type { BoothState, CameraErrorKind, FilterId, FrameId, Img } from './types.ts'
 
 export type Action =
   | { type: 'starting' }
   | { type: 'ready' }
   | { type: 'error'; kind: CameraErrorKind }
   | { type: 'set-frame'; frame: FrameId }
+  | { type: 'set-filter'; filter: FilterId }
   | { type: 'countdown'; value: 3 | 2 | 1 | null }
   | { type: 'capturing' }
   | { type: 'shot'; bitmap: ImageBitmap }
@@ -16,6 +17,7 @@ export type Action =
 export const initialState: BoothState = {
   phase: 'idle',
   frame: 'lace',
+  filter: 'soft-glow',
   shots: [],
   countdown: null,
 }
@@ -24,6 +26,12 @@ function checkIndex(state: BoothState, index: number): void {
   if (!Number.isInteger(index) || index < 0 || index >= state.shots.length) {
     throw new RangeError(`No captured shot at index ${index}`)
   }
+}
+
+/** Frame and filter can change before the first shot, and again once all four shots exist. */
+function canRestyle(state: BoothState): boolean {
+  if (state.phase === 'done') return true
+  return state.shots.length === 0 && (state.phase === 'ready' || state.phase === 'idle')
 }
 
 /** Pure reducer. The shot list never exceeds SHOT_COUNT and never shrinks. */
@@ -39,8 +47,11 @@ export function reduce(state: BoothState, action: Action): BoothState {
     case 'error':
       return { ...state, phase: 'error', countdown: null, error: action.kind }
     case 'set-frame':
-      if (state.shots.length > 0 || (state.phase !== 'ready' && state.phase !== 'idle')) return state
+      if (!canRestyle(state)) return state
       return { ...state, frame: action.frame }
+    case 'set-filter':
+      if (!canRestyle(state)) return state
+      return { ...state, filter: action.filter }
     case 'countdown':
       if (state.shots.length >= SHOT_COUNT) return state
       if (action.value === null) {

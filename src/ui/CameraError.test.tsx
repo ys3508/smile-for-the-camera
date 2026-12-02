@@ -28,7 +28,7 @@ describe('camera error screens', () => {
     await waitFor(() => screen.getByRole('button', { name: 'Try again' }))
     fail = false
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Try again' })))
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
     expect(gum).toHaveBeenCalledTimes(2)
   })
 
@@ -45,7 +45,7 @@ describe('camera error screens', () => {
   it('an unplugged camera mid-session shows the error screen and the tracks are stopped', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
     act(() => t.trackListeners[0]())
     await waitFor(() => screen.getByRole('button', { name: 'Try again' }))
     expect(t.stopped()).toBe(true)
@@ -54,10 +54,10 @@ describe('camera error screens', () => {
   it('a session after an unplugged camera still runs after Try again', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
     act(() => t.trackListeners[0]())
     await act(async () => fireEvent.click(await screen.findByRole('button', { name: 'Try again' })))
-    await act(async () => fireEvent.click(await screen.findByRole('button', { name: 'Start' })))
+    await act(async () => fireEvent.click(await screen.findByRole('button', { name: 'START SHOOTING' })))
     await waitFor(() => expect(t.grab).toHaveBeenCalledTimes(4))
   })
 })

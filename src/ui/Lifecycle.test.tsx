@@ -17,7 +17,7 @@ describe('camera lifecycle', () => {
   it('pagehide stops every track', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
     expect(t.stopped()).toBe(false)
     act(() => {
       window.dispatchEvent(new Event('pagehide'))
@@ -28,8 +28,8 @@ describe('camera lifecycle', () => {
   it('leaving mid-sequence aborts it, stops every track, and takes no further shots', async () => {
     const t = makeTestBooth({ sleep: gatedSleep() })
     const { unmount } = render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start' })))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'START SHOOTING' })))
     unmount()
     expect(t.stopped()).toBe(true)
     await Promise.resolve()
@@ -53,8 +53,8 @@ describe('camera lifecycle', () => {
   it('Retake ends the previous session (idempotent with the auto-stop at four shots)', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start' })))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'START SHOOTING' })))
     await waitFor(() => expect(t.grab).toHaveBeenCalledTimes(4))
     expect(t.stopped()).toBe(true)
   })

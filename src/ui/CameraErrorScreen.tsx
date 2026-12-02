@@ -1,5 +1,5 @@
 import type { CameraErrorKind } from '../booth/index.ts'
-import { AddressBar, Window } from './Window.tsx'
+import { Window } from './Window.tsx'
 
 const COPY: Record<CameraErrorKind, { title: string; body: string; canRetry: boolean }> = {
   denied: {
@@ -29,9 +29,8 @@ export interface CameraErrorScreenProps {
 export function CameraErrorScreen({ kind, onRetry, onBack }: CameraErrorScreenProps) {
   const c = COPY[kind]
   return (
-    <main className="desk" aria-labelledby="camera-error-title">
-      <AddressBar path="sweet-side" />
-      <Window title="oops.txt" className="w-error tilt-l">
+    <main className="stage" aria-labelledby="camera-error-title">
+      <Window title="oops.txt" className="w-error">
         <h1 id="camera-error-title" className="t-display">
           {c.title}
         </h1>

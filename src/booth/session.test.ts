@@ -98,6 +98,22 @@ describe('session reducer', () => {
     expect(s.frame).toBe('angel-bat')
   })
 
+  it('filter follows the same lock rule and unlocks when all four shots exist', () => {
+    let s = run(initialState, [{ type: 'starting' }, { type: 'ready' }])
+    expect(s.filter).toBe('soft-glow')
+    s = reduce(s, { type: 'set-filter', filter: 'vintage' })
+    expect(s.filter).toBe('vintage')
+    s = reduce(s, { type: 'shot', bitmap: bmp(0) })
+    s = reduce(s, { type: 'set-filter', filter: 'bw' })
+    expect(s.filter).toBe('vintage')
+    for (let i = 1; i < 4; i++) s = reduce(s, { type: 'shot', bitmap: bmp(i) })
+    expect(s.phase).toBe('done')
+    s = reduce(s, { type: 'set-filter', filter: 'bw' })
+    s = reduce(s, { type: 'set-frame', frame: 'scrapbook' })
+    expect(s).toMatchObject({ filter: 'bw', frame: 'scrapbook' })
+    expect(s.shots).toHaveLength(4)
+  })
+
   it('ignores everything after end', () => {
     const s = run(initialState, [{ type: 'starting' }, { type: 'end' }])
     expect(reduce(s, { type: 'ready' })).toBe(s)

@@ -4,15 +4,21 @@ export interface WindowProps {
   title: string
   className?: string
   children: ReactNode
+  /** Small controls placed in the title bar, such as Back. */
+  actions?: ReactNode
+  /** Heading level for the title text: the main window title is the screen's heading. */
+  headingLevel?: 1 | 2
 }
 
-/** An old-OS window: title bar with tiny buttons, paper body. Purely presentational. */
-export function Window({ title, className = '', children }: WindowProps) {
+/** A retro application window: title bar with tiny buttons, paper body. Straight unless a `mini` modifier is used. */
+export function Window({ title, className = '', children, actions, headingLevel }: WindowProps) {
+  const Title = headingLevel === 1 ? 'h1' : headingLevel === 2 ? 'h2' : 'span'
   return (
     <section className={`window ${className}`.trim()}>
-      <div className="window-bar" aria-hidden="true">
-        <span>{title}</span>
-        <span className="window-buttons">
+      <div className="window-bar">
+        <Title className="window-title">{title}</Title>
+        {actions}
+        <span className="window-buttons" aria-hidden="true">
           <i />
           <i />
           <i />
@@ -21,18 +27,4 @@ export function Window({ title, className = '', children }: WindowProps) {
       <div className="window-body">{children}</div>
     </section>
   )
-}
-
-/** Fake address bar in outline pixel type. */
-export function AddressBar({ path }: { path: string }) {
-  return (
-    <div className="addressbar" aria-hidden="true">
-      {`smile-for-the-camera://${path}`}
-    </div>
-  )
-}
-
-/** Thin hot-accent line with square nodes, linking related windows. */
-export function Connector() {
-  return <span className="connector" aria-hidden="true" />
 }

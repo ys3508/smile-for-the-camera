@@ -9,8 +9,8 @@ import { readPalette } from './palette.ts'
 import type { Palette } from './palette.ts'
 import { canvasToPng, composeStrip } from './strip.ts'
 import { COUNT_STEP_MS, MIN_FADE_GAP_MS } from './timing.ts'
-import { FRAME_IDS, SHOT_COUNT } from './types.ts'
-import type { BoothState, FrameId, Img, Phase } from './types.ts'
+import { FILTER_IDS, FRAME_IDS, SHOT_COUNT } from './types.ts'
+import type { BoothState, FilterId, FrameId, Img, Phase } from './types.ts'
 
 export interface Booth {
   readonly state: BoothState
@@ -19,7 +19,9 @@ export interface Booth {
   readonly synth: Synth
   /** Open the camera. Call from a user gesture. Rejects with CameraError. */
   start(): Promise<void>
+  /** Allowed before the first shot and again after the fourth. */
   setFrame(id: FrameId): void
+  setFilter(id: FilterId): void
   /** Take one shot now, with shutter sound, fade and tray drop. Rejects after end() or after four shots. */
   capture(): Promise<ImageBitmap>
   /** Standard flow: 3-2-1 countdown and capture for each remaining shot. */
@@ -252,6 +254,10 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     setFrame(id) {
       if (!FRAME_IDS.includes(id)) throw new RangeError(`Unknown frame ${String(id)}`)
       dispatch({ type: 'set-frame', frame: id })
+    },
+    setFilter(id) {
+      if (!FILTER_IDS.includes(id)) throw new RangeError(`Unknown filter ${String(id)}`)
+      dispatch({ type: 'set-filter', filter: id })
     },
     capture,
     runSequence,

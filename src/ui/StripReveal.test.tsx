@@ -20,8 +20,8 @@ async function finishSession() {
   const t = makeTestBooth()
   const onExit = vi.fn()
   render(<SweetSide onExit={onExit} makeBooth={t.make} />)
-  await waitFor(() => screen.getByRole('button', { name: 'Start' }))
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start' })))
+  await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'START SHOOTING' })))
   await waitFor(() => screen.getByRole('link', { name: 'Save PNG' }))
   return { t, onExit }
 }
@@ -40,7 +40,7 @@ describe('strip reveal', () => {
   it('Retake starts a fresh session with a new camera request, and revokes the old URL', async () => {
     const { t } = await finishSession()
     fireEvent.click(screen.getByRole('button', { name: 'Retake' }))
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
     expect(t.getUserMedia).toHaveBeenCalledTimes(2)
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:strip')
     expect(screen.queryByRole('link', { name: 'Save PNG' })).toBeNull()
@@ -50,8 +50,8 @@ describe('strip reveal', () => {
   it('every session is exactly four frames, also after a retake', async () => {
     const { t } = await finishSession()
     fireEvent.click(screen.getByRole('button', { name: 'Retake' }))
-    await waitFor(() => screen.getByRole('button', { name: 'Start' }))
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start' })))
+    await waitFor(() => screen.getByRole('button', { name: 'START SHOOTING' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'START SHOOTING' })))
     await waitFor(() => screen.getByRole('link', { name: 'Save PNG' }))
     expect(t.grab).toHaveBeenCalledTimes(8)
   })

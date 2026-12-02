@@ -5,6 +5,15 @@ export const SHOT_COUNT = 4
 export type FrameId = 'lace' | 'angel-bat' | 'scrapbook'
 export const FRAME_IDS: readonly FrameId[] = ['lace', 'angel-bat', 'scrapbook']
 
+export type FilterId = 'soft-glow' | 'vintage' | 'bw' | 'none'
+export const FILTER_IDS: readonly FilterId[] = ['soft-glow', 'vintage', 'bw', 'none']
+export const FILTER_LABELS: Record<FilterId, string> = {
+  'soft-glow': 'Soft Glow',
+  vintage: 'Vintage',
+  bw: 'B&W',
+  none: 'None',
+}
+
 export type CameraErrorKind = 'denied' | 'no-device' | 'failed'
 
 export type Phase =
@@ -28,6 +37,7 @@ export interface Shot {
 export interface BoothState {
   readonly phase: Phase
   readonly frame: FrameId
+  readonly filter: FilterId
   readonly shots: readonly Shot[]
   readonly countdown: 3 | 2 | 1 | null
   readonly error?: CameraErrorKind

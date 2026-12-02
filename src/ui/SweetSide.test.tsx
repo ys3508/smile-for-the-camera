@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { FramePicker } from './FramePicker.tsx'
 import { SweetSide } from './SweetSide.tsx'
@@ -20,11 +20,33 @@ describe('FramePicker', () => {
 })
 
 describe('SweetSide setup', () => {
+  it('lays out the studio window, preview badge, panel, shutter and toolbar', async () => {
+    const t = makeTestBooth()
+    render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
+    await waitFor(() => screen.getByRole('radiogroup', { name: 'Frame' }))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('♥ THE SWEET SIDE — photo studio.exe')
+    expect(screen.getByText('● LIVE')).toBeTruthy()
+    expect(screen.getByText('SHOT 01 / 04')).toBeTruthy()
+    expect(screen.getByText('smile for the camera (>ᴗ<)')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Your photos ♡' })).toBeTruthy()
+    expect(screen.getAllByRole('listitem')).toHaveLength(4)
+    expect(screen.getByRole('button', { name: 'START SHOOTING' })).toBeTruthy()
+    expect(screen.getByText('Timer 3s')).toBeTruthy()
+    expect(screen.getByText('Frames:')).toBeTruthy()
+    expect(screen.getByText('Filter:')).toBeTruthy()
+    expect(document.querySelector('.window')?.className).not.toMatch(/tilt|mini/)
+  })
+
   it('shows loading, then a mirrored preview and the frame picker; first frame is default', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(3))
-    expect(screen.getAllByRole('radio')[0].getAttribute('aria-checked')).toBe('true')
+    await waitFor(() => screen.getByRole('radiogroup', { name: 'Frame' }))
+    const frames = within(screen.getByRole('radiogroup', { name: 'Frame' })).getAllByRole('radio')
+    expect(frames).toHaveLength(3)
+    expect(frames[0].getAttribute('aria-checked')).toBe('true')
+    const filters = within(screen.getByRole('radiogroup', { name: 'Filter' })).getAllByRole('radio')
+    expect(filters.map((f) => f.textContent)).toEqual(['Soft Glow', 'Vintage', 'B&W', 'None'])
+    expect(filters[0].getAttribute('aria-checked')).toBe('true')
     expect(document.querySelector('.preview video')).toBe(t.video)
     expect(t.getUserMedia).toHaveBeenCalledTimes(1)
     expect((t.getUserMedia.mock.calls[0] as unknown[])[0]).toMatchObject({ audio: false })
@@ -33,16 +55,21 @@ describe('SweetSide setup', () => {
   it('changing the frame updates the selection', async () => {
     const t = makeTestBooth()
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
-    await waitFor(() => screen.getAllByRole('radio'))
-    await act(async () => fireEvent.click(screen.getAllByRole('radio')[1]))
-    expect(screen.getAllByRole('radio')[1].getAttribute('aria-checked')).toBe('true')
+    await waitFor(() => screen.getByRole('radiogroup', { name: 'Frame' }))
+    const frames = () => within(screen.getByRole('radiogroup', { name: 'Frame' })).getAllByRole('radio')
+    await act(async () => fireEvent.click(frames()[1]))
+    expect(frames()[1].getAttribute('aria-checked')).toBe('true')
+    const filters = () => within(screen.getByRole('radiogroup', { name: 'Filter' })).getAllByRole('radio')
+    await act(async () => fireEvent.click(filters()[2]))
+    expect(filters()[2].getAttribute('aria-checked')).toBe('true')
+    expect(t.getUserMedia).toHaveBeenCalledTimes(1)
   })
 
   it('Back stops the camera tracks and calls onExit', async () => {
     const t = makeTestBooth()
     const onExit = vi.fn()
     const { unmount } = render(<SweetSide onExit={onExit} makeBooth={t.make} />)
-    await waitFor(() => screen.getAllByRole('radio'))
+    await waitFor(() => screen.getByRole('radiogroup', { name: 'Frame' }))
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(onExit).toHaveBeenCalled()
     unmount()
