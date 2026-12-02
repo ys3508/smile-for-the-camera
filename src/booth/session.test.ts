@@ -92,10 +92,10 @@ describe('session reducer', () => {
   })
 
   it('locks the frame after the first shot', () => {
-    let s = run(initialState, [{ type: 'starting' }, { type: 'ready' }, { type: 'set-frame', frame: 'bat' }])
-    expect(s.frame).toBe('bat')
-    s = run(s, [{ type: 'shot', bitmap: bmp(0) }, { type: 'set-frame', frame: 'ghost' }])
-    expect(s.frame).toBe('bat')
+    let s = run(initialState, [{ type: 'starting' }, { type: 'ready' }, { type: 'set-frame', frame: 'angel-bat' }])
+    expect(s.frame).toBe('angel-bat')
+    s = run(s, [{ type: 'shot', bitmap: bmp(0) }, { type: 'set-frame', frame: 'scrapbook' }])
+    expect(s.frame).toBe('angel-bat')
   })
 
   it('ignores everything after end', () => {

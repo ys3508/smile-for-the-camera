@@ -1,7 +1,7 @@
 # Requirements: booth-core
 
 ## Introduction
-booth-core is the photo booth engine and The Sweet Side: a photo booth that takes four photos and produces one printable vertical strip. This spec implements structure and logic with minimal styling. The final Y2K Japanese sticker-booth look comes later from a `visual-style.md` steering file, so this spec invents no visual theme. It is a static front-end feature with no backend. It exposes a small API so a later spec (the director, The Other Side) can drive the shot sequence. booth-core must not import from `src/director`, and the Sweet Side must run with the director never started.
+booth-core is the photo booth engine and The Sweet Side: a photo booth that takes four photos and produces one printable vertical strip. Its look follows `.kiro/steering/visual-style.md` (Y2K digital scrapbook), applied through CSS variables. It is a static front-end feature with no backend. It exposes a small API so a later spec (the director, The Other Side) can drive the shot sequence. booth-core must not import from `src/director`, and the Sweet Side must run with the director never started.
 
 ## Glossary
 - **Session**: one run from camera start to camera release, producing at most four shots.
@@ -16,7 +16,7 @@ booth-core is the photo booth engine and The Sweet Side: a photo booth that take
 
 ### 1. Landing screen
 **User story:** As a visitor, I want a cute landing screen with two entries, so I can choose a side.
-1. WHEN the app loads, THE app SHALL show a landing screen with minimal, neutral styling built only from CSS, SVG and canvas. No visual theme is invented here.
+1. WHEN the app loads, THE app SHALL show a landing screen that follows `visual-style.md`, built only from CSS, SVG and canvas.
 2. THE landing screen SHALL show exactly two entries: "The Sweet Side" and "The Other Side".
 3. WHEN the user activates "The Sweet Side", THE app SHALL go to the camera setup screen.
 4. THE "The Other Side" entry SHALL show a "coming soon" state and SHALL NOT start a session, request the camera, or navigate.
@@ -32,7 +32,7 @@ booth-core is the photo booth engine and The Sweet Side: a photo booth that take
 
 ### 3. Frame selection
 **User story:** As a user, I want to pick a Halloween frame, so my strip looks the way I like.
-1. THE booth SHALL offer exactly three Halloween frames, drawn procedurally (no image assets).
+1. THE booth SHALL offer exactly three Halloween frames named Lace & Ribbon, Angel Bat and Scrapbook, drawn procedurally (no image assets).
 2. THE booth SHALL show a selectable preview of each frame and mark the selected one.
 3. THE first frame SHALL be selected by default.
 4. THE user SHALL be able to change the frame until the first shot starts, and the choice SHALL be fixed for the rest of the session.

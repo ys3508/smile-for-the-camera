@@ -1,4 +1,5 @@
 import type { CameraErrorKind } from '../booth/index.ts'
+import { AddressBar, Window } from './Window.tsx'
 
 const COPY: Record<CameraErrorKind, { title: string; body: string; canRetry: boolean }> = {
   denied: {
@@ -28,19 +29,25 @@ export interface CameraErrorScreenProps {
 export function CameraErrorScreen({ kind, onRetry, onBack }: CameraErrorScreenProps) {
   const c = COPY[kind]
   return (
-    <main className="screen" aria-labelledby="camera-error-title">
-      <h1 id="camera-error-title">{c.title}</h1>
-      <p>{c.body}</p>
-      <div className="row">
-        {c.canRetry && (
-          <button type="button" className="primary" onClick={onRetry}>
-            Try again
+    <main className="desk" aria-labelledby="camera-error-title">
+      <AddressBar path="sweet-side" />
+      <Window title="oops.txt" className="w-error tilt-l">
+        <h1 id="camera-error-title" className="t-display">
+          {c.title}
+        </h1>
+        <p className="kaomoji">(｡•́︿•̀｡)</p>
+        <p>{c.body}</p>
+        <div className="row">
+          {c.canRetry && (
+            <button type="button" className="primary" onClick={onRetry}>
+              Try again
+            </button>
+          )}
+          <button type="button" onClick={onBack}>
+            Back
           </button>
-        )}
-        <button type="button" onClick={onBack}>
-          Back
-        </button>
-      </div>
+        </div>
+      </Window>
     </main>
   )
 }

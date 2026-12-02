@@ -6,7 +6,7 @@ import { makeTestBooth } from './testkit.ts'
 
 beforeEach(() => {
   const ctx = new Proxy({} as Record<string, unknown>, {
-    get: (tg, k: string) => (k in tg ? tg[k] : () => {}),
+    get: (tg, k: string) => (k === 'measureText' ? () => ({ width: 10 }) : k in tg ? tg[k] : () => {}),
     set: (tg, k: string, v) => ((tg[k] = v), true),
   })
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never)

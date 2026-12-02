@@ -75,6 +75,20 @@ function defaultVideo(): HTMLVideoElement {
   return v
 }
 
+/** Canvas draws with a fallback font if a web font is not loaded yet, so wait briefly for them. */
+async function loadFonts(families: string[]): Promise<void> {
+  const fonts = (globalThis.document as Document | undefined)?.fonts
+  if (!fonts?.load) return
+  try {
+    await Promise.race([
+      Promise.all(families.filter(Boolean).map((f) => fonts.load(`16px ${f}`))),
+      new Promise((r) => setTimeout(r, 1500)),
+    ])
+  } catch {
+    /* fall back to whatever font is available */
+  }
+}
+
 export function createBooth(deps: BoothDeps = {}): Booth {
   const synth = deps.synth ?? createSynth()
   const video = (deps.createVideo ?? defaultVideo)()
@@ -254,11 +268,14 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     async buildStrip() {
       assertLive()
       if (state.shots.length !== SHOT_COUNT) throw new RangeError('The strip needs all four shots')
+      const palette = (deps.palette ?? readPalette)()
+      await loadFonts([palette.fontPixel, palette.fontHand, palette.fontDisplay])
+      assertLive()
       const canvas = composeStrip({
         prints: state.shots.map((x) => x.print),
         frame: state.frame,
         date: (deps.now ?? (() => new Date()))(),
-        palette: (deps.palette ?? readPalette)(),
+        palette,
       })
       try {
         return await canvasToPng(canvas)

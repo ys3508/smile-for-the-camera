@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 import { createBooth } from '../booth/index.ts'
 import type { BoothDeps } from '../booth/index.ts'
 import type { Synth } from '../audio/synth.ts'
+import { testPalette } from '../booth/testPalette.ts'
 
 /** A real booth wired to fake camera, audio and timers, for UI tests. */
 export function makeTestBooth(over: Partial<BoothDeps> = {}) {
@@ -31,12 +32,7 @@ export function makeTestBooth(over: Partial<BoothDeps> = {}) {
       synth,
       grab,
       sleep,
-      palette: () => ({
-        stripBg: 'a',
-        stripInk: 'b',
-        font: 'f',
-        frames: { pumpkin: { main: 'm', accent: 'a' }, bat: { main: 'm', accent: 'a' }, ghost: { main: 'm', accent: 'a' } },
-      }),
+      palette: () => testPalette,
       ...over,
     })
   const stopped = () => tracks.every((t) => t.stop.mock.calls.length > 0)

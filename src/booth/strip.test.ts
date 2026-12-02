@@ -1,16 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { FRAME_PAINTERS } from './frames.ts'
 import type { Palette } from './palette.ts'
+import { testPalette } from './testPalette.ts'
 import { CELL_H, CELL_W, cellRect, composeStrip, coverRect, formatDate, STRIP_H, STRIP_W } from './strip.ts'
 import { FRAME_IDS } from './types.ts'
 import type { Img } from './types.ts'
 
-const palette: Palette = {
-  stripBg: 'a',
-  stripInk: 'b',
-  font: 'f',
-  frames: { pumpkin: { main: 'm1', accent: 'a1' }, bat: { main: 'm2', accent: 'a2' }, ghost: { main: 'm3', accent: 'a3' } },
-}
+const palette: Palette = testPalette
 
 function fakeCtx() {
   const calls: Record<string, unknown[][]> = {}
@@ -19,6 +15,7 @@ function fakeCtx() {
     calls,
     ctx: new Proxy(target, {
       get(t, k: string) {
+        if (k === 'measureText') return () => ({ width: 10 })
         if (k in t) return t[k]
         return (...a: unknown[]) => {
           ;(calls[k] ??= []).push(a)
@@ -63,7 +60,7 @@ describe('composeStrip', () => {
     const { ctx, calls } = fakeCtx()
     let size: [number, number] = [0, 0]
     const prints = [img(0), img(1), img(2), img(3)]
-    composeStrip({ prints, frame: 'bat', date: new Date(2026, 9, 31), palette }, (w, h) => {
+    composeStrip({ prints, frame: 'angel-bat', date: new Date(2026, 9, 31), palette }, (w, h) => {
       size = [w, h]
       return { getContext: () => ctx } as unknown as HTMLCanvasElement
     })
@@ -75,7 +72,7 @@ describe('composeStrip', () => {
 
   it('rejects anything but four photos or an unknown frame', () => {
     const mk = () => ({ getContext: () => fakeCtx().ctx }) as unknown as HTMLCanvasElement
-    expect(() => composeStrip({ prints: [img(0)], frame: 'bat', date: new Date(), palette }, mk)).toThrow(RangeError)
+    expect(() => composeStrip({ prints: [img(0)], frame: 'angel-bat', date: new Date(), palette }, mk)).toThrow(RangeError)
     expect(() =>
       composeStrip({ prints: [img(0), img(1), img(2), img(3)], frame: 'x' as never, date: new Date(), palette }, mk),
     ).toThrow(RangeError)
@@ -97,8 +94,8 @@ describe('frames', () => {
         return true
       },
     }) as unknown as CanvasRenderingContext2D
-    FRAME_PAINTERS[id](wrapped, { x: 0, y: 0, w: 520, h: 360 }, colors)
+    FRAME_PAINTERS[id](wrapped, { x: 0, y: 0, w: 520, h: 360 }, colors, { date: '2026.10.31', fontPixel: 'fp', fontHand: 'fh' })
     expect(used.size).toBeGreaterThan(0)
-    for (const u of used) expect([colors.main, colors.accent]).toContain(u)
+    for (const u of used) expect(Object.values(colors)).toContain(u)
   })
 })

@@ -15,7 +15,7 @@ export type Action =
 
 export const initialState: BoothState = {
   phase: 'idle',
-  frame: 'pumpkin',
+  frame: 'lace',
   shots: [],
   countdown: null,
 }

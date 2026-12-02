@@ -1,7 +1,7 @@
 # Design: booth-core
 
 ## Overview
-A React UI over a framework-free booth engine. Styling is minimal: structure and logic only. Every color, radius, shadow and font lives in CSS variables in `src/ui/theme.css`, so a later `visual-style.md` can restyle everything in one pass. The engine owns the camera, the shot state and the canvas work. React renders its state. The director, in a later spec, will use only the engine's public API.
+A React UI over a framework-free booth engine. Visual style follows `.kiro/steering/visual-style.md` (Y2K digital scrapbook). Every color, radius, shadow and font lives in CSS variables in `src/ui/theme.css`, so one file restyles everything. The engine owns the camera, the shot state and the canvas work. React renders its state. The director, in a later spec, will use only the engine's public API.
 
 ## Layout
 ```
@@ -65,7 +65,7 @@ Invariants: `shots.length <= 4`; a capture action at length 4 is a no-op that re
 A fixed overlay `div` with opacity transition: 0 to 0.85 over 200 ms, hold 0, back to 0 over 400 ms. Peak below 1 and no repeat within 1 s satisfy the photosensitivity rule. Reduced motion shortens it to a single 200 ms fade.
 
 ## Frames
-Three painters `(ctx, w, h, palette) => void` that draw a border and simple corner shapes with paths. Ids: `pumpkin`, `bat`, `ghost`, each a plain geometric Halloween motif (pumpkin outline, bat silhouette, ghost outline), with no faces, monsters or gore (per steering). Colors come from a `palette` read from CSS variables (`--frame-1-*`, `--frame-2-*`, `--frame-3-*`, `--strip-bg`, `--strip-ink`) through `getComputedStyle` at draw time, so no color literals exist in canvas code. The frame draws over a photo cell.
+Three painters `(ctx, rect, colors, opts) => void`, named as in visual-style.md: `lace` (Lace & Ribbon: black lace border, pink bows at corners, X-stitch line), `angel-bat` (Angel Bat: dot-matrix wings beside the photo, halo, tiny bats, pixel date stamp), `scrapbook` (Scrapbook: torn paper edge, tape, crayon hearts and stars, one kaomoji caption in Hand type). No faces or monsters (per steering). Colors and fonts come from CSS variables (`--frame-*`, `--strip-*`, `--font-*`) through `getComputedStyle` at draw time, so no color literals exist in canvas code. Sweet Side photos get a slight overexposure and a faint pink tint (`--photo-bloom`, `--photo-tint`) at compose time.
 
 ## Strip
 Fixed export canvas 600 x 1800 px. Four photo cells of 520 x 360 with 20 px gaps, a header band, and a footer with `YYYY.MM.DD` and the title. Photos are cover-cropped into cells. Strip pulls `print` from each shot (not `thumb`). Exported with `canvas.toBlob('image/png')`. Download uses a temporary object URL on an anchor click, revoked after use.

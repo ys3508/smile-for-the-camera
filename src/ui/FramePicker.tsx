@@ -10,7 +10,12 @@ function FrameSwatch({ id }: { id: FrameId }) {
     const p = readPalette()
     ctx.fillStyle = p.stripBg
     ctx.fillRect(0, 0, 120, 80)
-    FRAME_PAINTERS[id](ctx, { x: 0, y: 0, w: 120, h: 80 }, p.frames[id])
+    // Inset so wings and halo that sit outside the photo area stay visible.
+    FRAME_PAINTERS[id](ctx, { x: 18, y: 12, w: 84, h: 56 }, p.frames[id], {
+      date: '',
+      fontPixel: p.fontPixel,
+      fontHand: p.fontHand,
+    })
   }, [id])
   return <canvas ref={ref} width={120} height={80} aria-hidden="true" />
 }

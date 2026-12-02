@@ -36,6 +36,21 @@ export interface StripInput {
   palette: Palette
 }
 
+/** Deterministic paper grain: sparse faint specks, so exports are reproducible. */
+function paintGrain(ctx: CanvasRenderingContext2D, color: string) {
+  ctx.save()
+  ctx.fillStyle = color
+  ctx.globalAlpha = 0.06
+  let seed = 7
+  for (let i = 0; i < 2500; i++) {
+    seed = (seed * 1664525 + 1013904223) >>> 0
+    const x = seed % STRIP_W
+    seed = (seed * 1664525 + 1013904223) >>> 0
+    ctx.fillRect(x, seed % STRIP_H, 1.5, 1.5)
+  }
+  ctx.restore()
+}
+
 export function composeStrip(
   input: StripInput,
   createCanvas: (w: number, h: number) => HTMLCanvasElement = (w, h) =>
@@ -50,21 +65,37 @@ export function composeStrip(
 
   ctx.fillStyle = palette.stripBg
   ctx.fillRect(0, 0, STRIP_W, STRIP_H)
+  paintGrain(ctx, palette.stripInk)
 
+  const dateText = formatDate(date)
+  const opts = { date: dateText, fontPixel: palette.fontPixel, fontHand: palette.fontHand }
   prints.forEach((img, i) => {
     const r = cellRect(i)
     const c = coverRect(img.width, img.height, r.w, r.h)
     ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, r.x, r.y, r.w, r.h)
-    FRAME_PAINTERS[frame](ctx, r, palette.frames[frame])
+    // Sweet Side photo treatment: slight overexposure and a faint pink tint
+    ctx.globalAlpha = 0.1
+    ctx.fillStyle = palette.photoBloom
+    ctx.fillRect(r.x, r.y, r.w, r.h)
+    ctx.globalAlpha = 0.14
+    ctx.fillStyle = palette.photoTint
+    ctx.fillRect(r.x, r.y, r.w, r.h)
+    ctx.globalAlpha = 1
+    FRAME_PAINTERS[frame](ctx, r, palette.frames[frame], opts)
   })
 
   ctx.fillStyle = palette.stripInk
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = `bold 40px ${palette.font}`
-  ctx.fillText('Smile for the Camera', STRIP_W / 2, CELL_Y0 / 2)
-  ctx.font = `32px ${palette.font}`
-  ctx.fillText(formatDate(date), STRIP_W / 2, STRIP_H - 100)
+  ctx.font = `24px ${palette.fontPixel}`
+  ctx.fillText('photo booth', STRIP_W / 2, CELL_Y0 / 2)
+  ctx.font = `32px ${palette.fontPixel}`
+  ctx.fillText(dateText, STRIP_W / 2, STRIP_H - 110)
+  // small outline logo
+  ctx.strokeStyle = palette.stripInk
+  ctx.lineWidth = 1.5
+  ctx.font = `800 30px ${palette.fontDisplay}`
+  ctx.strokeText('Smile for the Camera', STRIP_W / 2, STRIP_H - 56)
   return canvas
 }
 

@@ -7,14 +7,15 @@ import { makeTestBooth } from './testkit.ts'
 describe('FramePicker', () => {
   it('offers exactly three frames, marks the selected one, supports keyboard', () => {
     const onChange = vi.fn()
-    render(<FramePicker value="pumpkin" onChange={onChange} />)
+    render(<FramePicker value="lace" onChange={onChange} />)
     const radios = screen.getAllByRole('radio')
     expect(radios).toHaveLength(3)
+    expect(radios.map((r) => r.textContent)).toEqual(['Lace & Ribbon', 'Angel Bat', 'Scrapbook'])
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false'])
     fireEvent.keyDown(radios[0], { key: 'ArrowRight' })
-    expect(onChange).toHaveBeenCalledWith('bat')
+    expect(onChange).toHaveBeenCalledWith('angel-bat')
     fireEvent.click(radios[2])
-    expect(onChange).toHaveBeenCalledWith('ghost')
+    expect(onChange).toHaveBeenCalledWith('scrapbook')
   })
 })
 

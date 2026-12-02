@@ -1,7 +1,7 @@
 # Safety and privacy
 Consent: The Other Side opens only after a notice that states: horror themes, sudden sounds and images,
 no strobe, the camera may take a photo on its own, photos never leave the device, Esc exits at any time.
-Intensity: Gentle disables every event marked sudden and caps volume; Full allows exactly one sudden peak.
+Intensity: Gentle is the default. Gentle disables every event marked sudden and caps volume; Full allows exactly one sudden peak.
 Photosensitivity: no strobing. At most one full-screen luminance change per second; flashes are fades >= 200ms.
 Exit: Esc or the exit button works in every state, stops the director and returns to The Sweet Side.
 Camera honesty: the app captures exactly four frames. "PHOTOS TAKEN: 5" and "faces: 2" are fiction and are

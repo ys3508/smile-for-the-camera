@@ -1,4 +1,7 @@
-/* Structure only. Any color, radius, shadow or font comes from theme.css variables. */
+/*
+ * Structure, type roles and motion. Every color, radius, shadow and font comes from theme.css variables.
+ * Visual language: .kiro/steering/visual-style.md (old desktop turned into a scrapbook).
+ */
 *,
 *::before,
 *::after {
@@ -14,80 +17,125 @@ body,
 
 body {
   font-family: var(--font-body);
+  font-size: 18px;
   background: var(--color-bg);
   color: var(--color-text);
 }
 
+/* Paper grain over everything, and soft blossoms in two corners. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--grain);
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 10;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    var(--blossom) -120px -120px / 360px 360px no-repeat,
+    var(--blossom) calc(100% + 120px) calc(100% + 120px) / 360px 360px no-repeat;
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 0;
+}
+
 h1,
-h2 {
-  font-family: var(--font-display);
+h2,
+p {
   margin: 0;
 }
 
+/* Type roles */
+.t-outline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-ink);
+  letter-spacing: 0.02em;
+}
+
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 28px;
+}
+
+.kaomoji,
+.note,
+small {
+  font-family: var(--font-hand);
+}
+
+.old-link {
+  font-family: var(--font-serif);
+  text-decoration: underline;
+}
+
+/* Controls */
 button,
 a.button {
-  font: inherit;
+  font-family: var(--font-pixel);
+  font-size: 16px;
   cursor: pointer;
   color: var(--color-text);
   background: var(--color-surface);
   border: 2px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 12px 20px;
+  box-shadow: var(--shadow-sm);
+  padding: 10px 18px;
+  transition: transform 140ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+button:hover,
+a.button:hover {
+  background: var(--color-bar);
+}
+
+button:active,
+a.button:active {
+  background: var(--color-bar-pressed);
+  box-shadow: var(--shadow-press);
+  transform: translate(2px, 2px) scale(0.97);
 }
 
 button.primary,
 a.button.primary {
   background: var(--color-primary);
   color: var(--color-primary-text);
-  border-color: var(--color-primary);
+}
+
+button.primary:hover,
+a.button.primary:hover {
+  background: var(--color-text-muted);
 }
 
 button[aria-disabled='true'] {
   cursor: not-allowed;
   color: var(--color-text-muted);
+  border-style: dashed;
+  border-color: var(--color-rule);
+  background: var(--color-bg);
+  box-shadow: none;
+}
+
+button[aria-disabled='true']:active {
+  transform: none;
+}
+
+a.button {
+  display: inline-block;
+  text-decoration: none;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.screen {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: 24px;
-  text-align: center;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-}
-
-.entries {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  width: min(100%, 560px);
-}
-
-.entry {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: center;
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
-}
-
-.entry small {
-  color: var(--color-text-muted);
+  outline-offset: 3px;
 }
 
 .sr-only {
@@ -99,20 +147,245 @@ button[aria-disabled='true'] {
   white-space: nowrap;
 }
 
+/* Desk: the page is an old desktop turned scrapbook */
+.desk {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 16px 40px;
+}
+
+.addressbar {
+  width: min(100%, 960px);
+  padding: 6px 12px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-ink);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 .topbar {
   display: flex;
   gap: 16px;
   align-items: center;
   justify-content: space-between;
+  width: min(100%, 960px);
+}
+
+.topbar h2 {
+  font-size: 28px;
+}
+
+.tilt-l {
+  --tilt: -1.4deg;
+}
+
+.tilt-r {
+  --tilt: 1.2deg;
+}
+
+/* Windows */
+.window {
+  position: relative;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transform: rotate(var(--tilt, 0deg));
+  min-width: 0;
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: var(--color-bar);
+  border-bottom: 2px solid var(--color-border);
+  font-family: var(--font-pixel);
+  font-size: 14px;
+}
+
+.window-buttons i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 4px;
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+}
+
+.window-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  text-align: center;
+}
+
+/* Lace edge along the top of each window body */
+.window-body::before {
+  content: '';
+  align-self: stretch;
+  height: 8px;
+  margin: -16px -16px 0;
+  background: var(--lace);
+  background-color: var(--color-sweet);
+}
+
+.desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    'booth link tray'
+    'note note note';
+  align-items: start;
+  gap: 20px 0;
+  width: min(100%, 960px);
+}
+
+.desk-grid.done {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'print tray';
+  gap: 20px;
+}
+
+.w-booth {
+  grid-area: booth;
+}
+
+.w-tray {
+  grid-area: tray;
+}
+
+.w-note {
+  grid-area: note;
+  justify-self: center;
+  width: min(100%, 520px);
+}
+
+.w-print {
+  grid-area: print;
+}
+
+.w-error {
+  width: min(100%, 560px);
+  margin-top: 8vh;
+}
+
+.connector {
+  grid-area: link;
+  position: relative;
+  width: 48px;
+  height: 2px;
+  margin-top: 120px;
+  background: var(--color-hot);
+}
+
+.connector::before,
+.connector::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-hot);
+}
+
+.connector::before {
+  left: 0;
+}
+
+.connector::after {
+  right: 0;
+}
+
+/* Landing */
+.landing {
+  gap: 28px;
+}
+
+.logo-wrap {
+  position: relative;
+  width: min(100%, 760px);
+  padding: 56px 16px 24px;
+  text-align: center;
+  background: var(--halftone);
+  mask-image: linear-gradient(var(--color-ink) 60%, transparent);
+}
+
+.logo {
+  font-size: clamp(40px, 8vw, 84px);
+  line-height: 1.05;
+}
+
+.kaomoji {
+  margin-top: 10px;
+  font-size: 22px;
+  color: var(--color-text-muted);
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 28px;
   width: min(100%, 640px);
 }
 
+.entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  text-align: center;
+  transform: rotate(var(--tilt, 0deg));
+}
+
+.entry-bar {
+  padding: 4px 8px;
+  background: var(--color-bar);
+  border-bottom: 2px solid var(--color-border);
+  font-size: 14px;
+  text-align: left;
+  color: var(--color-text);
+}
+
+.entry-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 16px;
+}
+
+.entry-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+}
+
+.entry small {
+  font-size: 17px;
+}
+
+/* Booth */
 .preview {
-  width: min(100%, 640px);
+  position: relative;
+  width: 100%;
   aspect-ratio: 4 / 3;
   background: var(--color-preview-bg);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -121,10 +394,38 @@ button[aria-disabled='true'] {
   height: 100%;
   object-fit: cover;
   transform: scaleX(-1);
+  /* Sweet Side photo treatment: slight overexposure, soft bloom */
+  filter: brightness(1.08) contrast(0.94) saturate(0.9);
+}
+
+/* Faint pink tint */
+.preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--photo-tint);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.shot-count {
+  font-family: var(--font-pixel);
+}
+
+.countdown {
+  min-height: 1.1em;
+  font-family: var(--font-pixel);
+  font-size: 88px;
+  line-height: 1;
+}
+
+.note {
+  font-size: 19px;
 }
 
 .frame-picker {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
 }
@@ -135,65 +436,63 @@ button[aria-disabled='true'] {
   align-items: center;
   gap: 6px;
   padding: 8px;
+  font-size: 14px;
 }
 
 .frame-option canvas {
   width: 120px;
   height: 80px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
   border-radius: var(--radius-sm);
 }
 
 .frame-option.selected {
-  border-color: var(--color-focus);
-  background: var(--color-bg);
+  background: var(--color-bar);
+  border-color: var(--color-ink);
+  box-shadow: var(--shadow-press);
 }
 
-.shot-count {
-  margin: 0;
-}
-
-.countdown {
-  min-height: 1.2em;
-  font-family: var(--font-display);
-  font-size: 96px;
-  line-height: 1;
-}
-
+/* Tray */
 .tray {
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   list-style: none;
   margin: 0;
   padding: 0;
-  justify-content: center;
+  width: 100%;
 }
 
 .slot {
-  width: 160px;
-  height: 120px;
+  aspect-ratio: 4 / 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface);
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 2px dashed var(--color-rule);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-pixel);
   color: var(--color-text-muted);
   overflow: hidden;
 }
 
 .slot.filled {
   border-style: solid;
-  animation: drop 400ms ease-out;
+  border-color: var(--color-border);
+  animation: drop 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 .slot canvas {
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  filter: brightness(1.08) contrast(0.94) saturate(0.9);
 }
 
 @keyframes drop {
   from {
-    transform: translateY(-120px);
+    transform: translateY(-80px);
     opacity: 0;
   }
   to {
@@ -202,9 +501,11 @@ button[aria-disabled='true'] {
   }
 }
 
+/* Soft white fade. Opacity only, never a strobe (see safety-privacy.md). */
 .flash {
   position: fixed;
   inset: 0;
+  z-index: 20;
   background: var(--color-flash);
   opacity: 0;
   pointer-events: none;
@@ -220,37 +521,19 @@ button[aria-disabled='true'] {
   transition: opacity var(--fade-out) linear;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .slot.filled {
-    animation: appear 200ms linear;
-  }
-
-  @keyframes appear {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-}
-
-a.button {
-  display: inline-block;
-  text-decoration: none;
-}
-
+/* Print slot */
 .reveal {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  width: 100%;
 }
 
 .reveal-slot {
-  width: min(100%, 320px);
-  height: 16px;
-  background: var(--color-text);
+  width: 100%;
+  height: 14px;
+  background: var(--color-ink);
   border-radius: var(--radius-sm);
 }
 
@@ -265,7 +548,7 @@ a.button {
   width: 100%;
   height: auto;
   box-shadow: var(--shadow-md);
-  animation: slide-out 900ms ease-out;
+  animation: slide-out 900ms cubic-bezier(0.3, 1.1, 0.5, 1);
 }
 
 @keyframes slide-out {
@@ -277,8 +560,184 @@ a.button {
   }
 }
 
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* Stickers */
+.sticker {
+  position: absolute;
+  width: 40px;
+  height: auto;
+  pointer-events: none;
+}
+
+.sticker-bow {
+  color: var(--color-sweet);
+}
+
+.sticker-knot {
+  color: var(--color-ink);
+}
+
+.sticker-heart {
+  color: var(--color-ink);
+}
+
+.sticker-star {
+  color: var(--color-hot);
+}
+
+.sticker-bat {
+  color: var(--color-ink);
+}
+
+.sticker-wings {
+  color: var(--color-sweet);
+}
+
+.s-bow-a {
+  top: -14px;
+  right: -10px;
+  width: 52px;
+}
+
+.s-bow-b {
+  top: 22px;
+  right: -14px;
+  width: 52px;
+}
+
+.s-heart-a {
+  top: 10px;
+  right: 12%;
+  width: 30px;
+}
+
+.s-heart-b {
+  bottom: 8px;
+  right: 8px;
+  width: 26px;
+}
+
+.s-star-a {
+  top: 30px;
+  left: 14%;
+  width: 28px;
+}
+
+.s-star-b {
+  top: 8px;
+  right: 10px;
+  width: 24px;
+}
+
+.s-bat-a {
+  top: 14px;
+  left: 6%;
+  width: 40px;
+}
+
+.s-wings {
+  top: 4px;
+  left: 50%;
+  width: 150px;
+  margin-left: -75px;
+}
+
+/* Motion: sticker wobble on hover, bouncy presses. Slower and stiffer as --decay rises (later spec). */
+@media (hover: hover) {
+  .window:hover .sticker,
+  .entry:hover .sticker {
+    animation: wobble 600ms ease-in-out;
+  }
+}
+
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+/* Narrow screens: windows stack */
+@media (max-width: 760px) {
+  .desk-grid,
+  .desk-grid.done {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 20px;
+  }
+
+  .desk-grid > * {
+    grid-area: auto;
+  }
+
+  .connector {
+    width: 2px;
+    height: 28px;
+    margin: 0 auto;
+  }
+
+  .connector::before,
+  .connector::after {
+    left: -3px;
+    top: auto;
+  }
+
+  .connector::before {
+    top: 0;
+  }
+
+  .connector::after {
+    bottom: 0;
+  }
+
+  .tilt-l,
+  .tilt-r {
+    --tilt: 0deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  button,
+  a.button {
+    transition: none;
+  }
+
+  button:active,
+  a.button:active {
+    transform: none;
+  }
+
+  .slot.filled {
+    animation: appear 200ms linear;
+  }
+
   .strip {
     animation: none;
+  }
+
+  .window:hover .sticker,
+  .entry:hover .sticker {
+    animation: none;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }

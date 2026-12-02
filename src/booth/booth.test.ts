@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createBooth } from './booth.ts'
 import type { BoothDeps } from './booth.ts'
 import type { Synth } from '../audio/synth.ts'
+import { testPalette } from './testPalette.ts'
 
 function setup(over: Partial<BoothDeps> = {}) {
   const trackListeners: Array<() => void> = []
@@ -217,20 +218,20 @@ describe('booth', () => {
   it('locks the frame once shooting starts', async () => {
     const t = setup()
     await t.booth.start()
-    t.booth.setFrame('ghost')
+    t.booth.setFrame('scrapbook')
     await t.booth.capture()
-    t.booth.setFrame('bat')
-    expect(t.booth.state.frame).toBe('ghost')
+    t.booth.setFrame('angel-bat')
+    expect(t.booth.state.frame).toBe('scrapbook')
     expect(() => t.booth.setFrame('x' as never)).toThrow(RangeError)
   })
 
   it('buildStrip prints the print images, not the thumbnails, and needs four shots', async () => {
     const t = setup({
-      palette: () => ({ stripBg: 'a', stripInk: 'b', font: 'f', frames: { pumpkin: { main: 'm', accent: 'a' }, bat: { main: 'm', accent: 'a' }, ghost: { main: 'm', accent: 'a' } } }),
+      palette: () => testPalette,
     })
     const drawn: unknown[] = []
     const ctx = new Proxy({} as Record<string, unknown>, {
-      get: (tg, k: string) => (k in tg ? tg[k] : (...a: unknown[]) => { if (k === 'drawImage') drawn.push(a[0]) }),
+      get: (tg, k: string) => (k === 'measureText' ? () => ({ width: 10 }) : k in tg ? tg[k] : (...a: unknown[]) => { if (k === 'drawImage') drawn.push(a[0]) }),
       set: (tg, k: string, v) => ((tg[k] = v), true),
     })
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never)

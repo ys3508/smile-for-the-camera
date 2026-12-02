@@ -28,7 +28,7 @@
   - [ ] 7.1 Unit tests for date, dimensions, and use of `print` (not `thumb`) images
   - _Requirements: 3, 5_
 - [ ] 8. Theme variables and Landing screen
-  - `src/ui/theme.css` with all colors, radii, shadows, fonts as variables; minimal neutral defaults; no visual theme.
+  - `src/ui/theme.css` with all colors, radii, shadows, fonts as variables; values from visual-style.md.
   - Style-lint test for literals outside `theme.css`.
   - Landing with two entries; Other Side coming-soon state.
   - _Requirements: 1, 10.2, 10.3_

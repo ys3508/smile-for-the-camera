@@ -2,8 +2,8 @@ export type Img = ImageBitmap | HTMLCanvasElement
 
 export const SHOT_COUNT = 4
 
-export type FrameId = 'pumpkin' | 'bat' | 'ghost'
-export const FRAME_IDS: readonly FrameId[] = ['pumpkin', 'bat', 'ghost']
+export type FrameId = 'lace' | 'angel-bat' | 'scrapbook'
+export const FRAME_IDS: readonly FrameId[] = ['lace', 'angel-bat', 'scrapbook']
 
 export type CameraErrorKind = 'denied' | 'no-device' | 'failed'
 
