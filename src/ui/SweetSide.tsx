@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import { CameraErrorScreen } from './CameraErrorScreen.tsx'
 import { Flash } from './Flash.tsx'
 import { FrameOverlay } from './FrameOverlay.tsx'
-import { Preview } from './Preview.tsx'
+import { PreviewStage } from './PreviewStage.tsx'
+import { ResultScreen } from './ResultScreen.tsx'
 import { ShutterButton } from './ShutterButton.tsx'
-import { StripReveal } from './StripReveal.tsx'
 import { Bow, Heart, PinkPumpkin, SheetGhost, Star } from './Stickers.tsx'
 import { Toolbar } from './Toolbar.tsx'
 import { Tray } from './Tray.tsx'
@@ -71,9 +71,14 @@ export function SweetSide({ onExit, makeBooth }: SweetSideProps) {
   }
 
   if (state.phase === 'done') {
-    return shell(
-      'print-studio.exe',
-      <StripReveal key={session} booth={booth} onRetake={() => setSession((n) => n + 1)} />,
+    return (
+      <ResultScreen
+        key={session}
+        booth={booth}
+        state={state}
+        onTakeAnother={() => setSession((n) => n + 1)}
+        onHome={onExit}
+      />
     )
   }
 
@@ -85,7 +90,7 @@ export function SweetSide({ onExit, makeBooth }: SweetSideProps) {
       <div className="booth-grid">
         <div className="booth-left">
           <div className="preview-wrap">
-            <Preview video={booth.video} />
+            <PreviewStage booth={booth} filter={state.filter} />
             <FrameOverlay frame={state.frame} />
             <span className="live">● LIVE</span>
             {state.countdown !== null && (
@@ -105,7 +110,7 @@ export function SweetSide({ onExit, makeBooth }: SweetSideProps) {
           <h2 id="panel-title" className="panel-title">
             Your photos ♡
           </h2>
-          <Tray shots={state.shots} />
+          <Tray shots={state.shots} filter={state.filter} />
           <ShutterButton onClick={start} disabled={shooting} />
           <p className="panel-line">
             <button

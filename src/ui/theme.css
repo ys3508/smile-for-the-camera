@@ -68,19 +68,31 @@
   --doily: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23dccacf' stroke-width='1'><circle cx='36' cy='36' r='14'/><circle cx='36' cy='36' r='22'/><path d='M36 4 Q42 20 36 36 Q30 20 36 4Z M36 68 Q42 52 36 36 Q30 52 36 68Z M4 36 Q20 30 36 36 Q20 42 4 36Z M68 36 Q52 30 36 36 Q52 42 68 36Z'/><circle cx='0' cy='0' r='10'/><circle cx='72' cy='0' r='10'/><circle cx='0' cy='72' r='10'/><circle cx='72' cy='72' r='10'/></svg>");
   --lace: radial-gradient(circle at 50% 100%, var(--paper) 0 5px, transparent 5.5px) 0 0 / 14px 8px repeat-x;
 
-  /* Canvas: strip and frames (read by src/booth/palette.ts) */
-  --strip-bg: var(--paper-warm);
-  --strip-ink: var(--plum-black);
-  --photo-tint: var(--pink-milk); /* faint pink tint on Sweet Side photos */
-  --photo-bloom: var(--paper); /* slight overexposure */
-  --frame-ink: var(--plum-black);
-  --frame-pink: var(--pink-dust);
-  --frame-paper: var(--paper);
-  --frame-marker: var(--marker);
-  --frame-1-main: var(--plum-black); /* Lace & Ribbon */
-  --frame-1-accent: var(--pink-dust);
-  --frame-2-main: var(--plum-black); /* Angel Bat */
-  --frame-2-accent: var(--mauve);
-  --frame-3-main: var(--plum-black); /* Scrapbook */
-  --frame-3-accent: var(--pink-milk);
+  /* Canvas: frames and strip (read by src/booth/palette.ts). Each frame has its own palette. */
+  --photo-tint: var(--pink-milk); /* faint pink in Soft Glow */
+  --swatch-photo: var(--ice);
+  /* 1 Doodle Purikura: plum border, marker-pink doodles */
+  --frame-1-bg: var(--plum-black);
+  --frame-1-ink: var(--paper);
+  --frame-1-a: var(--marker);
+  --frame-1-b: var(--pink-milk);
+  --frame-1-c: var(--pink-dust);
+  /* 2 Ribbon Scrapbook: pale paper, lace, blossoms */
+  --frame-2-bg: var(--paper-warm);
+  --frame-2-ink: var(--grey-ink);
+  --frame-2-a: var(--pink-dust);
+  --frame-2-b: var(--mauve);
+  --frame-2-c: var(--mint);
+  /* 3 Digital Diary: silver and ice bezel */
+  --frame-3-bg: var(--grey-soft);
+  --frame-3-ink: var(--plum-black);
+  --frame-3-a: var(--ice);
+  --frame-3-b: var(--paper);
+  --frame-3-c: var(--marker);
+  /* 4 Sweet Nightmare: pink and plum checker */
+  --frame-4-bg: var(--pink-milk);
+  --frame-4-ink: var(--plum-black);
+  --frame-4-a: var(--pink-dust);
+  --frame-4-b: var(--paper);
+  --frame-4-c: var(--mauve);
 }

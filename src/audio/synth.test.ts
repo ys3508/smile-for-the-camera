@@ -7,6 +7,7 @@ function fakeCtx(state: 'running' | 'suspended' = 'suspended') {
       connect: vi.fn((x: unknown) => x),
       start: vi.fn(),
       stop: vi.fn(),
+      Q: { value: 0 },
       frequency: { value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
       gain: { value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
     }
@@ -63,6 +64,20 @@ describe('synth', () => {
     expect(c.createOscillator).toHaveBeenCalledTimes(2)
   })
 
+  it('printerStep plays a soft mechanical click (noise tick plus a low square blip) and respects mute', () => {
+    const c = fakeCtx('running')
+    const s = createSynth(() => c as unknown as AudioContext)
+    s.printerStep() // before unlock: silent
+    expect(c.createBufferSource).not.toHaveBeenCalled()
+    s.unlock()
+    s.printerStep()
+    expect(c.createBufferSource).toHaveBeenCalledTimes(1)
+    expect(c.createOscillator).toHaveBeenCalledTimes(1)
+    s.setMuted(true)
+    s.printerStep()
+    expect(c.createBufferSource).toHaveBeenCalledTimes(1)
+  })
+
   it('continues silently when Web Audio is unavailable', () => {
     const s = createSynth(() => {
       throw new Error('nope')
@@ -71,6 +86,7 @@ describe('synth', () => {
       s.unlock()
       s.shutter()
       s.tick()
+      s.printerStep()
     }).not.toThrow()
   })
 })

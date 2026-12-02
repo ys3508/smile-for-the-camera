@@ -2,8 +2,8 @@ export type Img = ImageBitmap | HTMLCanvasElement
 
 export const SHOT_COUNT = 4
 
-export type FrameId = 'lace' | 'angel-bat' | 'scrapbook'
-export const FRAME_IDS: readonly FrameId[] = ['lace', 'angel-bat', 'scrapbook']
+export type FrameId = 'doodle' | 'ribbon' | 'diary' | 'nightmare'
+export const FRAME_IDS: readonly FrameId[] = ['doodle', 'ribbon', 'diary', 'nightmare']
 
 export type FilterId = 'soft-glow' | 'vintage' | 'bw' | 'none'
 export const FILTER_IDS: readonly FilterId[] = ['soft-glow', 'vintage', 'bw', 'none']

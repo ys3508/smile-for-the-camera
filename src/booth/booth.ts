@@ -3,6 +3,8 @@ import type { Synth } from '../audio/synth.ts'
 import { openCamera, CameraError } from './camera.ts'
 import type { CameraHandle, GetUserMedia } from './camera.ts'
 import { grabFrame } from './capture.ts'
+import { createPrinter } from './printer.ts'
+import type { Printer } from './printer.ts'
 import { initialState, reduce } from './session.ts'
 import type { Action } from './session.ts'
 import { readPalette } from './palette.ts'
@@ -17,6 +19,8 @@ export interface Booth {
   /** The preview element. The UI mounts it; mirroring is a CSS transform. */
   readonly video: HTMLVideoElement
   readonly synth: Synth
+  /** Feeds the strip out of the print slot. Another module can call printer.feed() for extra feeds. */
+  readonly printer: Printer
   /** Open the camera. Call from a user gesture. Rejects with CameraError. */
   start(): Promise<void>
   /** Allowed before the first shot and again after the fourth. */
@@ -97,6 +101,7 @@ export function createBooth(deps: BoothDeps = {}): Booth {
   const grab = deps.grab ?? ((v: HTMLVideoElement) => grabFrame(v))
   const sleep = deps.sleep ?? defaultSleep
   let abort = new AbortController()
+  const printer = createPrinter({ synth, sleep, signal: () => abort.signal })
 
   let state = initialState
   let camera: CameraHandle | null = null
@@ -250,6 +255,7 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     },
     video,
     synth,
+    printer,
     start,
     setFrame(id) {
       if (!FRAME_IDS.includes(id)) throw new RangeError(`Unknown frame ${String(id)}`)
@@ -280,6 +286,7 @@ export function createBooth(deps: BoothDeps = {}): Booth {
       const canvas = composeStrip({
         prints: state.shots.map((x) => x.print),
         frame: state.frame,
+        filter: state.filter,
         date: (deps.now ?? (() => new Date()))(),
         palette,
       })

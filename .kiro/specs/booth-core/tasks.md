@@ -54,33 +54,33 @@
   - _Requirements: all_
 
 ## Phase 2: redesign (visual-style.md, Sweet Side)
-- [ ] 15. Steering and spec
+- [x] 15. Steering and spec
   - Update visual-style.md, requirements, design, tasks.
   - _Requirements: all_
-- [ ] 16. Theme, collage background, window and sticker primitives
+- [x] 16. Theme, collage background, window and sticker primitives
   - Theme variables for four frame palettes, doily pattern, display serif font; remove overlay grain and tint; Collage with ambient motion; Window, Polaroid, sticker set.
   - _Requirements: 13, 14, 3.8_
-- [ ] 17. Landing page
+- [x] 17. Landing page
   - One large window, caps line, logo with offset layer, wings and stars, two polaroids, footer, corner sticker clusters, locked-door note. Fits 1280x720.
-  - [ ] 17.1 Tests: entries, note, no camera request, no navigation
+  - [x] 17.1 Tests: entries, note, no camera request, no navigation
   - _Requirements: 1_
-- [ ] 18. Booth page layout
+- [x] 18. Booth page layout
   - Window title, preview with LIVE badge, counter, countdown, prompt, 2x2 "Your photos" panel, round START SHOOTING button, Sound toggle line, toolbar, Back in title bar. Fits 1280x720.
-  - [ ] 18.1 Tests: controls, countdown live region, lock during shooting
+  - [x] 18.1 Tests: controls, countdown live region, lock during shooting
   - _Requirements: 2, 3, 6_
-- [ ] 19. Filters
+- [x] 19. Filters
   - Pixel filters, filter state in reducer, preview canvas and tray use the same code; tests for each filter.
   - _Requirements: 4, 5_
-- [ ] 20. Four frames
+- [x] 20. Four frames
   - Doodle, Ribbon, Diary, Nightmare painters and textures; overlay on preview; toolbar thumbnails; centre-60% geometry test.
   - _Requirements: 4_
-- [ ] 21. Strip
+- [x] 21. Strip
   - New layout, shot numbers, logo, date, stickers, frame palette and texture, filter applied per photo.
   - _Requirements: 7_
-- [ ] 22. Printer and result screen
+- [x] 22. Printer and result screen
   - Printer controller, printer step sound, ResultScreen with Save, Change Frame, Take Another, Back to Home; reduced motion.
-  - [ ] 22.1 Tests: printer, result screen, Change Frame without camera request
+  - [x] 22.1 Tests: printer, result screen, Change Frame without camera request
   - _Requirements: 9, 10.8, 12_
-- [ ] 23. Final check
+- [x] 23. Final check
   - `npx vitest run`, `npm run build`, lint; no asset files; boundary test; list what could not be done.
   - _Requirements: all_

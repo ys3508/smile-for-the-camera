@@ -21,6 +21,7 @@ function setup(over: Partial<BoothDeps> = {}) {
     unlock: vi.fn(),
     shutter: vi.fn(),
     tick: vi.fn(),
+    printerStep: vi.fn(),
     setMuted: vi.fn(),
     muted: false,
     close: vi.fn(),
@@ -218,10 +219,10 @@ describe('booth', () => {
   it('locks the frame once shooting starts', async () => {
     const t = setup()
     await t.booth.start()
-    t.booth.setFrame('scrapbook')
+    t.booth.setFrame('diary')
     await t.booth.capture()
-    t.booth.setFrame('angel-bat')
-    expect(t.booth.state.frame).toBe('scrapbook')
+    t.booth.setFrame('ribbon')
+    expect(t.booth.state.frame).toBe('diary')
     expect(() => t.booth.setFrame('x' as never)).toThrow(RangeError)
   })
 
@@ -237,6 +238,7 @@ describe('booth', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never)
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => cb(new Blob(['x'], { type: 'image/png' })))
     await t.booth.start()
+    t.booth.setFilter('none') // draw the originals directly, so the drawn images can be compared
     await expect(t.booth.buildStrip()).rejects.toThrow(RangeError)
     for (let i = 0; i < 4; i++) await t.booth.capture()
     const thumb = { width: 10, height: 10, tag: 'thumb' } as unknown as HTMLCanvasElement

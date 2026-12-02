@@ -19,7 +19,7 @@ const NAMED = /\b(?:white|black|red|green|blue|gray|grey|yellow|orange|pink|purp
 describe('style rules: visual values live only in theme.css', () => {
   it('theme.css exists and defines the variables used by the canvas', () => {
     const theme = readFileSync('src/ui/theme.css', 'utf8')
-    for (const v of ['--strip-bg', '--strip-ink', '--font-body', '--frame-1-main', '--frame-2-accent', '--frame-3-main']) {
+    for (const v of ['--font-pixel', '--font-hand', '--font-display', '--photo-tint', '--swatch-photo', '--frame-1-bg', '--frame-2-ink', '--frame-3-a', '--frame-4-c']) {
       expect(theme).toContain(v)
     }
   })

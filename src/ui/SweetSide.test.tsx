@@ -5,17 +5,17 @@ import { SweetSide } from './SweetSide.tsx'
 import { makeTestBooth } from './testkit.ts'
 
 describe('FramePicker', () => {
-  it('offers exactly three frames, marks the selected one, supports keyboard', () => {
+  it('offers exactly four frames, marks the selected one, supports keyboard', () => {
     const onChange = vi.fn()
-    render(<FramePicker value="lace" onChange={onChange} />)
+    render(<FramePicker value="doodle" onChange={onChange} />)
     const radios = screen.getAllByRole('radio')
-    expect(radios).toHaveLength(3)
-    expect(radios.map((r) => r.textContent)).toEqual(['Lace & Ribbon', 'Angel Bat', 'Scrapbook'])
-    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false'])
+    expect(radios).toHaveLength(4)
+    expect(radios.map((r) => r.textContent)).toEqual(['Doodle Purikura', 'Ribbon Scrapbook', 'Digital Diary', 'Sweet Nightmare'])
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false'])
     fireEvent.keyDown(radios[0], { key: 'ArrowRight' })
-    expect(onChange).toHaveBeenCalledWith('angel-bat')
+    expect(onChange).toHaveBeenCalledWith('ribbon')
     fireEvent.click(radios[2])
-    expect(onChange).toHaveBeenCalledWith('scrapbook')
+    expect(onChange).toHaveBeenCalledWith('diary')
   })
 })
 
@@ -42,7 +42,7 @@ describe('SweetSide setup', () => {
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
     await waitFor(() => screen.getByRole('radiogroup', { name: 'Frame' }))
     const frames = within(screen.getByRole('radiogroup', { name: 'Frame' })).getAllByRole('radio')
-    expect(frames).toHaveLength(3)
+    expect(frames).toHaveLength(4)
     expect(frames[0].getAttribute('aria-checked')).toBe('true')
     const filters = within(screen.getByRole('radiogroup', { name: 'Filter' })).getAllByRole('radio')
     expect(filters.map((f) => f.textContent)).toEqual(['Soft Glow', 'Vintage', 'B&W', 'None'])

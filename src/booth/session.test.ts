@@ -92,10 +92,10 @@ describe('session reducer', () => {
   })
 
   it('locks the frame after the first shot', () => {
-    let s = run(initialState, [{ type: 'starting' }, { type: 'ready' }, { type: 'set-frame', frame: 'angel-bat' }])
-    expect(s.frame).toBe('angel-bat')
-    s = run(s, [{ type: 'shot', bitmap: bmp(0) }, { type: 'set-frame', frame: 'scrapbook' }])
-    expect(s.frame).toBe('angel-bat')
+    let s = run(initialState, [{ type: 'starting' }, { type: 'ready' }, { type: 'set-frame', frame: 'ribbon' }])
+    expect(s.frame).toBe('ribbon')
+    s = run(s, [{ type: 'shot', bitmap: bmp(0) }, { type: 'set-frame', frame: 'diary' }])
+    expect(s.frame).toBe('ribbon')
   })
 
   it('filter follows the same lock rule and unlocks when all four shots exist', () => {
@@ -109,8 +109,8 @@ describe('session reducer', () => {
     for (let i = 1; i < 4; i++) s = reduce(s, { type: 'shot', bitmap: bmp(i) })
     expect(s.phase).toBe('done')
     s = reduce(s, { type: 'set-filter', filter: 'bw' })
-    s = reduce(s, { type: 'set-frame', frame: 'scrapbook' })
-    expect(s).toMatchObject({ filter: 'bw', frame: 'scrapbook' })
+    s = reduce(s, { type: 'set-frame', frame: 'diary' })
+    expect(s).toMatchObject({ filter: 'bw', frame: 'diary' })
     expect(s.shots).toHaveLength(4)
   })
 

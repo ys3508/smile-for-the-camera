@@ -1,20 +1,13 @@
 import type { Palette } from './palette.ts'
 
-const shared = { ink: 'ink', pink: 'pink', paper: 'paper', marker: 'marker' }
+const frame = (n: number) => ({ bg: `bg${n}`, ink: `ink${n}`, a: `a${n}`, b: `b${n}`, c: `c${n}` })
 
 /** Placeholder palette for tests. Real colors come from theme.css. */
 export const testPalette: Palette = {
-  stripBg: 'bg',
-  stripInk: 'ink',
-  font: 'f',
   fontPixel: 'fp',
   fontHand: 'fh',
   fontDisplay: 'fd',
   photoTint: 'tint',
-  photoBloom: 'bloom',
-  frames: {
-    lace: { main: 'm1', accent: 'a1', ...shared },
-    'angel-bat': { main: 'm2', accent: 'a2', ...shared },
-    scrapbook: { main: 'm3', accent: 'a3', ...shared },
-  },
+  swatchPhoto: 'swatch',
+  frames: { doodle: frame(1), ribbon: frame(2), diary: frame(3), nightmare: frame(4) },
 }

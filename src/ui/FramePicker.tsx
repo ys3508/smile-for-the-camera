@@ -2,22 +2,26 @@ import { useEffect, useRef } from 'react'
 import { FRAME_IDS, FRAME_LABELS, FRAME_PAINTERS, readPalette } from '../booth/index.ts'
 import type { FrameId } from '../booth/index.ts'
 
+/** Drawn at 2x for sharpness; shown at 104 x 72 CSS px, large enough to tell frames apart at a glance. */
+const SW = 208
+const SH = 144
+
 function FrameSwatch({ id }: { id: FrameId }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const ctx = ref.current?.getContext('2d')
     if (!ctx) return
     const p = readPalette()
-    ctx.fillStyle = p.stripBg
-    ctx.fillRect(0, 0, 120, 80)
-    // Inset so wings and halo that sit outside the photo area stay visible.
-    FRAME_PAINTERS[id](ctx, { x: 18, y: 12, w: 84, h: 56 }, p.frames[id], {
-      date: '',
+    // a neutral stand-in photo, so the frame's own palette, texture and decorations are what you compare
+    ctx.fillStyle = p.swatchPhoto
+    ctx.fillRect(0, 0, SW, SH)
+    FRAME_PAINTERS[id](ctx, { x: 0, y: 0, w: SW, h: SH }, p.frames[id], {
+      date: '2026.10.31',
       fontPixel: p.fontPixel,
       fontHand: p.fontHand,
     })
   }, [id])
-  return <canvas ref={ref} width={120} height={80} aria-hidden="true" />
+  return <canvas ref={ref} width={SW} height={SH} aria-hidden="true" />
 }
 
 export interface FramePickerProps {

@@ -5,6 +5,8 @@ export interface Synth {
   unlock(): void
   shutter(): void
   tick(): void
+  /** One step of the strip printer: a short, soft mechanical click and rattle. */
+  printerStep(): void
   setMuted(muted: boolean): void
   readonly muted: boolean
   close(): void
@@ -84,6 +86,39 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
         click.connect(cg).connect(c.destination)
         click.start(t)
         click.stop(t + 0.06)
+      })
+    },
+    printerStep() {
+      const c = active()
+      if (!c) return
+      safe(() => {
+        const t = c.currentTime
+        const len = Math.max(1, Math.floor(c.sampleRate * 0.035))
+        const buf = c.createBuffer(1, len, c.sampleRate)
+        const data = buf.getChannelData(0)
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
+        const noise = c.createBufferSource()
+        noise.buffer = buf
+        const band = c.createBiquadFilter()
+        band.type = 'bandpass'
+        band.frequency.value = 1400
+        band.Q.value = 2
+        const g = c.createGain()
+        g.gain.setValueAtTime(0.16, t)
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.035)
+        noise.connect(band).connect(g).connect(c.destination)
+        noise.start(t)
+        noise.stop(t + 0.04)
+
+        const blip = c.createOscillator()
+        const bg = c.createGain()
+        blip.type = 'square'
+        blip.frequency.setValueAtTime(90, t)
+        bg.gain.setValueAtTime(0.05, t)
+        bg.gain.exponentialRampToValueAtTime(0.001, t + 0.025)
+        blip.connect(bg).connect(c.destination)
+        blip.start(t)
+        blip.stop(t + 0.03)
       })
     },
     tick() {
