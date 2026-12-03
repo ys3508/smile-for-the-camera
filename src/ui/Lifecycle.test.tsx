@@ -61,13 +61,14 @@ describe('camera lifecycle', () => {
 })
 
 describe('App', () => {
-  it('The Other Side never requests the camera or navigates', () => {
+  it('The Other Side shows the consent card without requesting the camera', () => {
     const gum = vi.fn()
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: gum } })
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /The Other Side/ }))
     expect(gum).not.toHaveBeenCalled()
-    expect(screen.getByRole('heading', { name: 'Smile for the Camera' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Smile for the Camera' })).toBeNull()
+    expect(document.querySelector('.consent-window')).not.toBeNull()
   })
 
   it('The Sweet Side opens the booth, and Back returns to the landing screen', async () => {

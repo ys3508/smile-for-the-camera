@@ -1,7 +1,7 @@
 export { createBooth } from './booth.ts'
 export { createPrinter, PRINT_STEPS, PRINT_STEP_MS } from './printer.ts'
 export type { Printer } from './printer.ts'
-export type { Booth, BoothDeps } from './booth.ts'
+export type { Booth, BoothDeps, CaptureOptions, RunOptions } from './booth.ts'
 export { CameraError } from './camera.ts'
 export { FILTER_IDS, FILTER_LABELS, FRAME_IDS, SHOT_COUNT } from './types.ts'
 export type { BoothState, CameraErrorKind, FilterId, FrameId, Img, Phase, Shot } from './types.ts'

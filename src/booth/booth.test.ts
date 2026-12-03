@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import fc from 'fast-check'
 import { createBooth } from './booth.ts'
 import type { BoothDeps } from './booth.ts'
 import type { Synth } from '../audio/synth.ts'
@@ -22,6 +23,8 @@ function setup(over: Partial<BoothDeps> = {}) {
     shutter: vi.fn(),
     tick: vi.fn(),
     printerStep: vi.fn(),
+    play: vi.fn(),
+    stopAll: vi.fn(),
     setMuted: vi.fn(),
     muted: false,
     close: vi.fn(),
@@ -226,6 +229,89 @@ describe('booth', () => {
     expect(() => t.booth.setFrame('x' as never)).toThrow(RangeError)
   })
 
+  describe('options and camera state', () => {
+    it('runSequence({ upTo }) stops after upTo shots, keeps the camera, and pauses only between shots', async () => {
+      const t = setup()
+      await t.booth.start()
+      await t.booth.runSequence({ upTo: 3 })
+      expect(t.booth.state.shots).toHaveLength(3)
+      expect(t.booth.state.phase).toBe('ready')
+      expect(t.stopped()).toBe(false)
+      expect(t.booth.cameraLive).toBe(true)
+      // 9 count steps + 2 gaps, no gap after the last shot.
+      expect(t.sleeps).toHaveLength(11)
+    })
+
+    it('runSequence rejects an invalid upTo with RangeError', async () => {
+      const t = setup()
+      await t.booth.start()
+      for (const bad of [0, 5, 1.5, NaN, -1]) {
+        await expect(t.booth.runSequence({ upTo: bad })).rejects.toThrow(RangeError)
+      }
+      expect(t.grab).not.toHaveBeenCalled()
+    })
+
+    it('beforeShutter runs after the last count and before the shutter, with the shot index', async () => {
+      const t = setup()
+      await t.booth.start()
+      const order: string[] = []
+      ;(t.synth.shutter as ReturnType<typeof vi.fn>).mockImplementation(() => order.push('shutter'))
+      const beforeShutter = vi.fn(async (i: number) => void order.push(`before${i}`))
+      await t.booth.runSequence({ upTo: 2, beforeShutter })
+      expect(beforeShutter.mock.calls.map((c) => c[0])).toEqual([0, 1])
+      expect(order).toEqual(['before0', 'shutter', 'before1', 'shutter'])
+    })
+
+    it('end() aborts a pending beforeShutter', async () => {
+      const t = setup()
+      await t.booth.start()
+      const p = t.booth.runSequence({ beforeShutter: () => new Promise<void>(() => {}) })
+      await vi.waitFor(() => expect(t.sleeps).toHaveLength(3))
+      await Promise.resolve()
+      t.booth.end()
+      await expect(p).rejects.toMatchObject({ name: 'AbortError' })
+      expect(t.booth.state.shots).toHaveLength(0)
+    })
+
+    it('capture({ silent }) skips only the shutter sound', async () => {
+      const t = setup()
+      await t.booth.start()
+      const onShot = vi.fn()
+      const onFlash = vi.fn()
+      t.booth.onShot(onShot)
+      t.booth.onFlash(onFlash)
+      await t.booth.capture({ silent: true })
+      expect(t.synth.shutter).not.toHaveBeenCalled()
+      expect(onShot).toHaveBeenCalledTimes(1)
+      expect(onFlash).toHaveBeenCalledTimes(1)
+      await t.booth.capture()
+      expect(t.synth.shutter).toHaveBeenCalledTimes(1)
+    })
+
+    it('releases the camera only when the fourth shot lands, including a silent one', async () => {
+      const t = setup()
+      await t.booth.start()
+      await t.booth.runSequence({ upTo: 3 })
+      expect(t.stopped()).toBe(false)
+      await t.booth.capture({ silent: true })
+      expect(t.booth.state.shots).toHaveLength(4)
+      expect(t.stopped()).toBe(true)
+      expect(t.booth.cameraLive).toBe(false)
+    })
+
+    it('stopCamera() stops every track, flips cameraLive, and is idempotent', async () => {
+      const t = setup()
+      expect(t.booth.cameraLive).toBe(false)
+      await t.booth.start()
+      expect(t.booth.cameraLive).toBe(true)
+      t.booth.stopCamera()
+      t.booth.stopCamera()
+      expect(t.booth.cameraLive).toBe(false)
+      expect(t.stopped()).toBe(true)
+      expect(t.booth.state.phase).toBe('ready')
+    })
+  })
+
   it('buildStrip prints the print images, not the thumbnails, and needs four shots', async () => {
     const t = setup({
       palette: () => testPalette,
@@ -250,5 +336,84 @@ describe('booth', () => {
     expect(drawn).toHaveLength(4)
     expect(drawn).toContain(print)
     expect(drawn).not.toContain(thumb)
+  })
+})
+
+describe('runSequence upTo property', () => {
+  // Feature: horror-director, Property 35: runSequence({ upTo }) stops at exactly upTo shots
+  // **Validates: Requirements 14.4**
+  it('stops at exactly upTo shots and keeps the camera unless upTo is 4', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 1, max: 4 }), async (upTo) => {
+        const t = setup()
+        await t.booth.start()
+        await t.booth.runSequence({ upTo })
+        expect(t.booth.state.shots).toHaveLength(upTo)
+        if (upTo < 4) {
+          expect(t.stopped()).toBe(false)
+          expect(t.booth.cameraLive).toBe(true)
+        }
+      }),
+      { numRuns: 100 },
+    )
+  })
+})
+
+describe('camera liveness property', () => {
+  // Feature: horror-director, Property 36: The camera stays live from shot 3 to shot 4, then releases
+  // **Validates: Requirements 14.5, 14.6**
+  it('keeps every track live until the final capture resolves, then stops them all', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.boolean(), async (silent) => {
+        let anyStoppedAtGrab = false
+        let calls = 0
+        let probe: () => boolean = () => false
+        const t = setup({
+          grab: async () => {
+            calls++
+            anyStoppedAtGrab ||= probe()
+            return { id: calls, close: vi.fn() } as unknown as ImageBitmap
+          },
+        })
+        probe = () => t.tracks.some((tr) => tr.stop.mock.calls.length > 0)
+        await t.booth.start()
+        await t.booth.runSequence({ upTo: 3 })
+        expect(probe()).toBe(false)
+        expect(t.booth.cameraLive).toBe(true)
+        await t.booth.capture({ silent })
+        expect(calls).toBe(4)
+        expect(anyStoppedAtGrab).toBe(false)
+        expect(t.tracks.every((tr) => tr.stop.mock.calls.length > 0)).toBe(true)
+        expect(t.booth.cameraLive).toBe(false)
+      }),
+      { numRuns: 100 },
+    )
+  })
+})
+
+describe('cameraLive property', () => {
+  // Feature: horror-director, Property 37: cameraLive is false only once every track is stopped
+  // **Validates: Requirements 15.3**
+  it('is false only after every track has been stopped', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 1, max: 4 }), async (n) => {
+        const tracks = Array.from({ length: n }, () => ({
+          stop: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }))
+        const stream = { getTracks: () => tracks } as unknown as MediaStream
+        const t = setup({ getUserMedia: () => Promise.resolve(stream) })
+        await t.booth.start()
+        expect(t.booth.cameraLive).toBe(true)
+        expect(tracks.every((tr) => tr.stop.mock.calls.length === 0)).toBe(true)
+        t.booth.stopCamera()
+        expect(t.booth.cameraLive).toBe(false)
+        expect(tracks.every((tr) => tr.stop.mock.calls.length > 0)).toBe(true)
+        t.booth.stopCamera()
+        expect(t.booth.cameraLive).toBe(false)
+      }),
+      { numRuns: 100 },
+    )
   })
 })

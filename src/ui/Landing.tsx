@@ -1,14 +1,13 @@
-import { useState } from 'react'
 import { Bat, Blossom, Bow, Bubble, Butterfly, CameraArt, DoorArt, Heart, LaceStrip, PixelCat, Star, Tape, Wings } from './Stickers.tsx'
 import { Window } from './Window.tsx'
 
 export interface LandingProps {
   onSweet: () => void
+  onOther: () => void
 }
 
 /** The one large application window: caps line, logo with wings, two polaroid entries, footer, corner stickers. */
-export function Landing({ onSweet }: LandingProps) {
-  const [locked, setLocked] = useState(false)
+export function Landing({ onSweet, onOther }: LandingProps) {
   return (
     <main className="stage">
       <Window title="smile-for-the-camera.exe" className="app-window landing-window">
@@ -36,14 +35,7 @@ export function Landing({ onSweet }: LandingProps) {
             <Bow />
           </button>
 
-          {/* Stays focusable so its state can be read. Until the director exists it only shows a note. */}
-          <button
-            type="button"
-            className="polaroid other tilt-r"
-            aria-disabled="true"
-            aria-describedby="door-note"
-            onClick={() => setLocked(true)}
-          >
+          <button type="button" className="polaroid other tilt-r" onClick={onOther}>
             <span className="polaroid-photo">
               <DoorArt />
             </span>
@@ -52,14 +44,6 @@ export function Landing({ onSweet }: LandingProps) {
           </button>
         </div>
 
-        <div id="door-note" className="notepad-wrap" role="status">
-          {locked && (
-            <div className="notepad">
-              <div className="notepad-bar">note.txt</div>
-              <p>the door is still locked ( . . )</p>
-            </div>
-          )}
-        </div>
 
         <footer className="landing-footer">
           <span>EST. 2003 · PRIVATE PHOTO STUDIO</span>

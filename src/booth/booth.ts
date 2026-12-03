@@ -14,6 +14,18 @@ import { COUNT_STEP_MS, MIN_FADE_GAP_MS } from './timing.ts'
 import { FILTER_IDS, FRAME_IDS, SHOT_COUNT } from './types.ts'
 import type { BoothState, FilterId, FrameId, Img, Phase } from './types.ts'
 
+export interface RunOptions {
+  /** Total number of shots after which the run stops. 1..4, default 4. */
+  upTo?: number
+  /** Awaited after the count reaches 1 and before the shutter. Lets a caller hold the count. */
+  beforeShutter?: (index: number) => Promise<void>
+}
+
+export interface CaptureOptions {
+  /** Skip the shutter sound. The flash and the onShot event still fire. */
+  silent?: boolean
+}
+
 export interface Booth {
   readonly state: BoothState
   /** The preview element. The UI mounts it; mirroring is a CSS transform. */
@@ -27,9 +39,9 @@ export interface Booth {
   setFrame(id: FrameId): void
   setFilter(id: FilterId): void
   /** Take one shot now, with shutter sound, fade and tray drop. Rejects after end() or after four shots. */
-  capture(): Promise<ImageBitmap>
+  capture(opts?: CaptureOptions): Promise<ImageBitmap>
   /** Standard flow: 3-2-1 countdown and capture for each remaining shot. */
-  runSequence(): Promise<void>
+  runSequence(opts?: RunOptions): Promise<void>
   onShot(listener: (index: number, bitmap: ImageBitmap) => void): () => void
   /** Changes only what the tray displays. */
   setThumbnail(index: number, image: Img): void
@@ -40,6 +52,10 @@ export interface Booth {
   onChange(listener: (state: BoothState) => void): () => void
   /** Fires on every shutter, so the UI can play the soft white fade. */
   onFlash(listener: () => void): () => void
+  /** Stops every camera track now, without ending the booth. Idempotent. */
+  stopCamera(): void
+  /** True from a successful start() until the tracks are stopped. */
+  readonly cameraLive: boolean
   /** Stops every camera track and releases resources. Idempotent. */
   end(): void
 }
@@ -145,7 +161,7 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     if (state.phase === 'ended') throw abortError()
   }
 
-  async function capture(): Promise<ImageBitmap> {
+  async function capture(opts: CaptureOptions = {}): Promise<ImageBitmap> {
     assertLive()
     if (state.shots.length >= SHOT_COUNT) throw new RangeError('All four shots are taken')
     if (capturing) throw new Error('A capture is already in progress')
@@ -168,7 +184,7 @@ export function createBooth(deps: BoothDeps = {}): Booth {
       }
       dispatch({ type: 'shot', bitmap })
       const index = state.shots.length - 1
-      synth.shutter()
+      if (!opts.silent) synth.shutter()
       for (const l of [...flashListeners]) l()
       // With all four shots taken the camera is no longer needed.
       if (state.shots.length >= SHOT_COUNT) releaseCamera()
@@ -185,19 +201,35 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     }
   }
 
-  async function runSequence(): Promise<void> {
+  /** Resolves with the promise, or rejects with AbortError as soon as the booth ends. */
+  function withAbort(p: Promise<void>): Promise<void> {
+    const signal = abort.signal
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) return reject(abortError())
+      const onAbort = () => reject(abortError())
+      signal.addEventListener('abort', onAbort, { once: true })
+      p.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort))
+    })
+  }
+
+  async function runSequence(opts: RunOptions = {}): Promise<void> {
+    const upTo = opts.upTo ?? SHOT_COUNT
+    if (!Number.isInteger(upTo) || upTo < 1 || upTo > SHOT_COUNT) {
+      throw new RangeError(`upTo must be an integer from 1 to ${SHOT_COUNT}`)
+    }
     assertLive()
     if (running) throw new Error('A sequence is already running')
     running = true
     try {
-      while (state.shots.length < SHOT_COUNT) {
+      while (state.shots.length < upTo) {
         for (const n of [3, 2, 1] as const) {
           dispatch({ type: 'countdown', value: n })
           synth.tick()
           await sleep(COUNT_STEP_MS, abort.signal)
         }
+        if (opts.beforeShutter) await withAbort(opts.beforeShutter(state.shots.length))
         await capture()
-        if (state.shots.length < SHOT_COUNT) await sleep(MIN_FADE_GAP_MS, abort.signal)
+        if (state.shots.length < upTo) await sleep(MIN_FADE_GAP_MS, abort.signal)
       }
     } catch (e) {
       if (phase() === 'counting') dispatch({ type: 'ready' })
@@ -304,6 +336,10 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     onFlash(l) {
       flashListeners.add(l)
       return () => void flashListeners.delete(l)
+    },
+    stopCamera: releaseCamera,
+    get cameraLive() {
+      return camera !== null
     },
     end,
   }

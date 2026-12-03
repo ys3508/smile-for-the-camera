@@ -358,9 +358,6 @@ a.button {
   background: var(--color-night);
 }
 
-.polaroid.other[aria-disabled='true'] {
-  color: var(--color-text-muted);
-}
 
 .art-camera {
   color: var(--color-ink);
@@ -1341,4 +1338,77 @@ a.button {
 
 .result-window .sticker {
   position: absolute;
+}
+
+/* Other Side: consent, chip, blob, receipt (tokens only) */
+.consent-window {
+  width: min(100%, 560px);
+}
+
+.consent-window .window-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.consent-lines {
+  margin: 0;
+  padding: 10px 14px 10px 30px;
+  background: var(--color-bg);
+  border: 2px dashed var(--color-rule);
+  border-radius: var(--radius-sm);
+  font-size: 20px;
+}
+
+.consent-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.consent-toggle .selected {
+  background: var(--color-bar);
+  border-color: var(--color-ink);
+  box-shadow: var(--shadow-press);
+}
+
+.chip {
+  padding: 1px 10px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.fake-progress {
+  width: min(100%, 320px);
+}
+
+.other-booth .window-body {
+  position: relative;
+}
+
+.blob-overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  background: var(--color-night);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(calc((1 - var(--blob-t)) * 40px), calc((1 - var(--blob-t)) * -320px)) scale(calc(0.4 + var(--blob-t) * 1.2));
+  transition: transform 600ms linear;
+}
+
+.receipt-image {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob-overlay {
+    transition: none;
+  }
 }

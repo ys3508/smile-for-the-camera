@@ -20,6 +20,15 @@
   /* Decay: 0 = sweet. The Other Side drives this from 0 to 1 in a later spec. */
   --decay: 0;
 
+  /* Decay bands (visual-style.md): each is 0 to 1 within its band, derived from --decay only */
+  --decay-1: clamp(0, calc(var(--decay) / 0.3), 1); /* 0.0 to 0.3 */
+  --decay-2: clamp(0, calc((var(--decay) - 0.3) / 0.3), 1); /* 0.3 to 0.6 */
+  --decay-3: clamp(0, calc((var(--decay) - 0.6) / 0.4), 1); /* 0.6 to 1.0 */
+  --decay-slow: calc(1 + var(--decay) * 3 + var(--decay-3) * 1000); /* ambient motion slows, then stops */
+  --decay-pink: color-mix(in srgb, var(--pink-milk) calc((1 - var(--decay-1)) * 100%), var(--grey-soft));
+  --decay-bg: color-mix(in srgb, var(--color-bg) calc((1 - var(--decay-3) * 0.4) * 100%), var(--grey-soft));
+  --decay-bar: color-mix(in srgb, var(--color-bar) calc((1 - var(--decay-3)) * 100%), var(--plum-black));
+  --decay-bar-text: color-mix(in srgb, var(--plum-black) calc((1 - var(--decay-3)) * 100%), var(--paper));
   /* Fonts: four roles */
   --font-pixel: 'DotGothic16', 'Courier New', monospace;
   --font-hand: 'Yomogi', 'Gaegu', 'Comic Sans MS', cursive;

@@ -1,0 +1,67 @@
+/*
+ * Decay look for The Other Side. Driven only by --decay (0 to 1) through the derived tokens in theme.css.
+ * Only var() and calc() here. Chrome only: never .preview-wrap, the camera image or captured pixels.
+ * Bands (visual-style.md): 0-0.3 drain, 0.3-0.6 droop, 0.6-1.0 break down.
+ */
+
+/* Band 1 (0 to 0.3): pink drains toward grey, one sticker slightly out of place */
+.window-bar {
+  background: var(--decay-bar);
+  color: var(--decay-bar-text);
+}
+.window-title {
+  color: var(--decay-bar-text);
+}
+body {
+  background-color: var(--decay-bg);
+}
+.cluster .sticker:first-child {
+  rotate: calc(var(--decay-1) * 9deg);
+  translate: calc(var(--decay-1) * 4px) calc(var(--decay-1) * -3px);
+}
+
+/* Band 2 (0.3 to 0.6): bows droop, decorations go stiff */
+.sticker-bow {
+  rotate: calc(var(--decay-2) * 14deg);
+  translate: 0 calc(var(--decay-2) * 3px);
+}
+
+/* Band 3 (0.6 to 1.0): text blurs, windows drift, wings lose dots, halftone grows */
+.note,
+.panel-line,
+.notepad p,
+.landing-footer {
+  filter: blur(calc(var(--decay-3) * 6px));
+}
+.app-window {
+  translate: calc(var(--decay-3) * 8px) calc(var(--decay-3) * -5px);
+}
+.sticker-wings {
+  opacity: calc(1 - var(--decay-3) * 0.5);
+}
+.collage-halftone {
+  scale: calc(1 + var(--decay-3) * 0.5);
+}
+
+/* Ambient motion gets slower and stiffer, then stops */
+.ambient-bob-a {
+  animation-duration: calc(22s * var(--decay-slow));
+}
+.ambient-bob-b {
+  animation-duration: calc(34s * var(--decay-slow));
+}
+.ambient-drift-a {
+  animation-duration: calc(28s * var(--decay-slow));
+}
+.ambient-drift-b {
+  animation-duration: calc(38s * var(--decay-slow));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-bob-a,
+  .ambient-bob-b,
+  .ambient-drift-a,
+  .ambient-drift-b {
+    animation: none;
+  }
+}

@@ -60,3 +60,15 @@ describe('style rules: visual values live only in theme.css', () => {
     expect(layout).not.toMatch(/blur\(|radial-gradient\([^)]*,\s*transparent\s+7/)
   })
 })
+
+describe('decay.css', () => {
+  const decay = readFileSync('src/ui/decay.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+
+  it('never targets the preview or camera pixels', () => {
+    expect(decay).not.toMatch(/preview|canvas|video|\bimg\b/)
+  })
+
+  it('turns ambient motion off under prefers-reduced-motion', () => {
+    expect(decay).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation:\s*none/)
+  })
+})

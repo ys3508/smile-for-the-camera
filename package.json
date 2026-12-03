@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
+    "gen:events": "node scripts/gen-events.ts",
     "preview": "vite preview"
   },
   "dependencies": {
