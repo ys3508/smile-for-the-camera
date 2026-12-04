@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BackButton } from './BackButton.tsx'
 import { Window } from './Window.tsx'
 import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
@@ -52,6 +52,26 @@ export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
 
   useEffect(() => onThemeChange?.(theme), [onThemeChange, theme])
 
+  // The eyes at the bottom of the Sweet/Other wallpaper start at about 79% of the viewport height.
+  // The centred title + window group shrinks just enough to end above them (never below 60%).
+  const shell = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const element = shell.current
+    if (!element) return
+    const fit = () => {
+      element.style.zoom = ''
+      if (seasonal || innerWidth < 761) return
+      const height = element.getBoundingClientRect().height
+      // Centred in (viewport - 48px bottom padding): bottom = (vh - 48) / 2 + h / 2 <= 0.78 vh.
+      const room = innerHeight * 0.56 + 48
+      const zoom = Math.max(0.6, Math.min(1, room / height))
+      if (zoom < 1) element.style.zoom = zoom.toFixed(3)
+    }
+    fit()
+    addEventListener('resize', fit)
+    return () => removeEventListener('resize', fit)
+  }, [seasonal, theme])
+
   const flipWorld = () => {
     const next = cardFace === 'sweet' ? 'other' : 'sweet'
     setCardFace(next)
@@ -64,7 +84,7 @@ export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
 
   return (
     <main className={`stage screen-landing landing-theme-${theme} landing-world-${other ? 'other' : 'sweet'}`} data-theme={theme} data-world={theme}>
-      <div className="landing-shell">
+      <div className="landing-shell" ref={shell}>
         <header className="landing-identity">
           <p className="caps">A LITTLE PHOTO STUDIO</p>
           <div className="logo-wrap">
