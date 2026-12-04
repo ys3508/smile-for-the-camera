@@ -1,4 +1,4 @@
-import type { FrameId, Look, LookSide } from '../booth/index.ts'
+import type { CompositionFrame, Look, LookSide } from '../booth/index.ts'
 
 export type ThemeId = 'sweet' | 'other' | 'christmas' | 'halloween'
 
@@ -9,8 +9,11 @@ export interface WorldConfig {
   status: string
   background: string
   backgroundToken: string
+  /** Selected from the first frame on: live preview, tray, customize and the saved PNG. */
   defaultResultLook: Look
-  defaultFrame: FrameId
+  /** 'plain' means no decorative frame; the photos get a solid outline in photoOutlineToken. */
+  defaultFrame: CompositionFrame
+  photoOutlineToken?: string
   filterSide: LookSide
   horror: boolean
 }
@@ -34,11 +37,12 @@ export const WORLD_CONFIG: Record<ThemeId, WorldConfig> = {
     shortTitle: 'The Other Side',
     status: 'THE OTHER SIDE IS WATCHING',
     background: '/arts/bg-bitter.webp',
-    defaultResultLook: 'filter:black-and-white-soft-mono',
-    defaultFrame: 'nightmare',
+    defaultResultLook: 'filter:vintage-daguerreotype',
+    defaultFrame: 'plain',
+    photoOutlineToken: '--memory-black',
     filterSide: 'other',
     horror: true,
-    backgroundToken: '--memory-night',
+    backgroundToken: '--memory-white',
   },
   christmas: {
     theme: 'christmas',
@@ -47,7 +51,7 @@ export const WORLD_CONFIG: Record<ThemeId, WorldConfig> = {
     status: 'A VINTAGE CHRISTMAS KEEPSAKE',
     background: '/arts/christmas-desktop-3344x1882.webp',
     backgroundToken: '--memory-cream',
-    defaultResultLook: 'filter:film-gold-200',
+    defaultResultLook: 'filter:retro-digital-warm-ccd',
     defaultFrame: 'christmas',
     filterSide: 'sweet',
     horror: false,
@@ -59,7 +63,7 @@ export const WORLD_CONFIG: Record<ThemeId, WorldConfig> = {
     status: 'A MOONLIT KAWAII KEEPSAKE',
     background: '/arts/halloween-wallpaper-3344x1882.webp',
     backgroundToken: '--memory-night',
-    defaultResultLook: 'filter:film-cinestill-800t',
+    defaultResultLook: 'filter:film-portra-160',
     defaultFrame: 'halloween',
     filterSide: 'other',
     horror: false,

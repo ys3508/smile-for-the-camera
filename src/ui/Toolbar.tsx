@@ -36,7 +36,9 @@ export function FilterPicker({
   side = 'sweet',
 }: FilterPickerProps) {
   const categories = lookCategories(side)
-  const [activeCategory, setActiveCategory] = useState(categories[0]!.id)
+  const [activeCategory, setActiveCategory] = useState(
+    () => (value === 'none' ? undefined : categories.find((entry) => entry.looks.includes(value))?.id) ?? categories[0]!.id,
+  )
   const previews = useRef(new Map<Look, HTMLCanvasElement>())
 
   useEffect(() => {
@@ -48,6 +50,17 @@ export function FilterPicker({
     const containing = categories.find((category) => category.looks.includes(value))
     if (containing) setActiveCategory(containing.id)
   }, [value, side])
+
+  // On opening, bring the selected category chip and look into view (the chip row and panel scroll on their own).
+  const picker = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const root = picker.current
+      root?.querySelector<HTMLElement>('.filter-category-tab.selected')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+      root?.querySelector<HTMLElement>('.filter-thumbnail-row .filter-option.selected')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [side])
 
   const category = categories.find((entry) => entry.id === activeCategory) ?? categories[0]!
   const looks = category.looks
@@ -138,7 +151,7 @@ export function FilterPicker({
 
   return (
     <div className="filter-editor">
-      <div className="filter-picker" role="radiogroup" aria-label="Filter">
+      <div className="filter-picker" role="radiogroup" aria-label="Filter" ref={picker}>
         <div className="filter-category-bar" onWheel={scrollHorizontally}>
           {radio('none', 'filter-option filter-original')}
           <div className="filter-category-tabs" role="tablist" aria-label="Look categories">

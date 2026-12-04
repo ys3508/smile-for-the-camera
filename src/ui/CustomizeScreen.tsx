@@ -96,9 +96,10 @@ export function CustomizeScreen({
   const [selected, setSelected] = useState<string | null>(null)
   const [url, setUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
-  const [panel, setPanel] = useState<'layout' | 'filters' | 'colors' | 'frames' | 'stickers'>('layout')
+  const [panel, setPanel] = useState<'layout' | 'filters' | 'colors' | 'frames' | 'stickers'>('filters')
   const preview = useRef<HTMLDivElement>(null)
-  const options = useMemo<CompositionOptions>(() => ({ layout, background, frame, stickers }), [layout, background, frame, stickers])
+  const outline = frame === 'plain' && config.photoOutlineToken ? cssColor(config.photoOutlineToken) : undefined
+  const options = useMemo<CompositionOptions>(() => ({ layout, background, frame, stickers, outline }), [layout, background, frame, stickers, outline])
 
   useEffect(() => {
     document.getElementById('root')?.scrollTo({ top: 0, left: 0 })

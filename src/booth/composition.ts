@@ -31,6 +31,8 @@ export interface CompositionOptions {
   background: string
   frame: CompositionFrame
   stickers: readonly PlacedSticker[]
+  /** Solid outline around each photo when frame is 'plain'. Defaults to the palette's canvas outline. */
+  outline?: string
 }
 
 export interface CompositionInput {
@@ -181,8 +183,8 @@ export function composeMemory(
     paintPhoto(ctx, input.prints[index]!, rect, input.filter, input.filterAmount, createCanvas)
     if (frameColors) FRAME_PAINTERS[input.options.frame as FrameId](ctx, rect, frameColors, opts)
     else {
-      ctx.strokeStyle = input.palette.canvasOutline
-      ctx.lineWidth = Math.max(2, width / 400)
+      ctx.strokeStyle = input.options.outline ?? input.palette.canvasOutline
+      ctx.lineWidth = input.options.outline ? Math.max(4, width / 120) : Math.max(2, width / 400)
       ctx.strokeRect(rect.x, rect.y, rect.w, rect.h)
     }
   })

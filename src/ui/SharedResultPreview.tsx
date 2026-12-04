@@ -18,7 +18,7 @@ export function SharedResultPreview({ booth, layout, theme, onReview, onCustomiz
   const [url, setUrl] = useState<string | null>(null)
   const [printing, setPrinting] = useState(false)
   const [progress, setProgress] = useState(booth.printer.progress)
-  const options = useMemo(() => ({ layout, background: cssColor(config.backgroundToken), frame: config.defaultFrame, stickers: [] }), [config.backgroundToken, config.defaultFrame, layout])
+  const options = useMemo(() => ({ layout, background: cssColor(config.backgroundToken), frame: config.defaultFrame, stickers: [], outline: config.photoOutlineToken ? cssColor(config.photoOutlineToken) : undefined }), [config.backgroundToken, config.defaultFrame, config.photoOutlineToken, layout])
   useEffect(() => booth.printer.onChange(setProgress), [booth])
   useEffect(() => {
     let active = true

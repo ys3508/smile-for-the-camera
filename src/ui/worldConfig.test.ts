@@ -4,9 +4,9 @@ import { WORLD_CONFIG } from './worldConfig.ts'
 describe('world theme presets', () => {
   it('keeps the approved photographic defaults', () => {
     expect(WORLD_CONFIG.sweet.defaultResultLook).toBe('filter:retro-digital-cold-ccd')
-    expect(WORLD_CONFIG.other.defaultResultLook).toBe('filter:black-and-white-soft-mono')
-    expect(WORLD_CONFIG.christmas.defaultResultLook).toBe('filter:film-gold-200')
-    expect(WORLD_CONFIG.halloween.defaultResultLook).toBe('filter:film-cinestill-800t')
+    expect(WORLD_CONFIG.other.defaultResultLook).toBe('filter:vintage-daguerreotype')
+    expect(WORLD_CONFIG.christmas.defaultResultLook).toBe('filter:retro-digital-warm-ccd')
+    expect(WORLD_CONFIG.halloween.defaultResultLook).toBe('filter:film-portra-160')
   })
 
   it('registers dedicated seasonal frames and enables horror only for The Other Side', () => {

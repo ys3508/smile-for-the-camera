@@ -65,9 +65,13 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
   const booth = useBooth(makeBooth, session, choice !== null, choice?.source === 'camera')
   const state = useBoothState(booth)
 
+  // Defaults are selected from the first frame on. Sweet keeps its untouched live preview and gets its look after capture.
   useEffect(() => {
-    if (booth && state.shots.length === 0) booth.setFrame(config.defaultFrame)
-  }, [booth, config.defaultFrame, state.phase, state.shots.length])
+    if (!booth || state.shots.length > 0) return
+    if (config.defaultFrame !== 'plain') booth.setFrame(config.defaultFrame)
+    if (theme !== 'sweet') booth.setFilter(config.defaultResultLook)
+  }, [booth, config.defaultFrame, config.defaultResultLook, theme, state.phase, state.shots.length])
+  const liveFilter = theme === 'sweet' ? 'none' : state.filter
 
   useEffect(() => {
     if (!booth || !choice?.files || choice.source !== 'upload') return
@@ -103,7 +107,7 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
   if (!booth) return null
   if (state.phase === 'error' && state.error) return <CameraErrorScreen kind={state.error} onRetry={() => booth.start().catch(() => {})} onBack={exit} />
   if (stage === 'result' && state.phase === 'done') return <SharedResultPreview booth={booth} layout={choice.layout} theme={theme} onReview={() => setStage('review')} onCustomize={() => setStage('customize')} onHome={exit} />
-  if (stage === 'review' && state.phase === 'done') return <ReviewScreen booth={booth} state={state} layout={choice.layout} source={choice.source} original onRetake={(index) => { booth.setFilter('none'); booth.retake(index).then(() => { booth.setFilter(config.defaultResultLook); setStage('review') }).catch(() => {}) }} onRetakeAll={() => { setChoice(null); setStage('setup'); setSession((n) => n + 1) }} onCustomize={() => setStage('customize')} onHome={() => setStage('result')} homeLabel="Back to results" />
+  if (stage === 'review' && state.phase === 'done') return <ReviewScreen booth={booth} state={state} layout={choice.layout} source={choice.source} original onRetake={(index) => { if (theme === 'sweet') booth.setFilter('none'); booth.retake(index).then(() => { booth.setFilter(config.defaultResultLook); setStage('review') }).catch(() => {}) }} onRetakeAll={() => { setChoice(null); setStage('setup'); setSession((n) => n + 1) }} onCustomize={() => setStage('customize')} onHome={() => setStage('result')} homeLabel="Back to results" />
   if (stage === 'customize' && state.phase === 'done') return <CustomizeScreen booth={booth} state={state} initialLayout={choice.layout} theme={theme} onBack={() => setStage('result')} onAgain={() => { setChoice(null); setStage('setup'); setSession((n) => n + 1) }} />
 
   const start = async () => {
@@ -154,9 +158,9 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
       <div className="device-scene booth-scene">
         <Window variant="device" title={config.title} headingLevel={1} className="app-window booth-window" sound>
           <div className="booth-grid"><div className="booth-left"><div className="preview-wrap">
-            {starting ? <p className="camera-starting" role="status">starting camera…</p> : <><PreviewStage booth={booth} filter="none" amount={1} /><span className="live">● LIVE</span>{(minusOne || state.countdown !== null) && <div className="countdown-overlay">{minusOne ? -1 : state.countdown}</div>}</>}
+            {starting ? <p className="camera-starting" role="status">starting camera…</p> : <><PreviewStage booth={booth} filter={liveFilter} amount={state.filterAmount} /><span className="live">● LIVE</span>{(minusOne || state.countdown !== null) && <div className="countdown-overlay">{minusOne ? -1 : state.countdown}</div>}</>}
           </div><p className="shot-counter">SHOT {String(Math.min(state.shots.length + 1, 4)).padStart(2, '0')} / 04</p><p className="prompt">{moment === 'fake-ending' ? 'your photos are ready ♡' : config.horror ? 'stay close…' : theme === 'christmas' ? 'make a little holiday memory ★' : theme === 'halloween' ? 'moonlight, camera, smile ☾' : 'smile for the camera (>ᴗ<)'}</p><div className="capture-actions"><BackButton label="Exit" onClick={exit} className="capture-secondary" /><ShutterButton onClick={start} disabled={controlsDisabled} /></div></div>
-          <aside className="booth-panel"><h2 className="panel-title">Your photos ♡</h2><Tray shots={state.shots} filter="none" amount={1} layout={choice.layout} /><p className="panel-line">Timer {choice.timerMs / 1000}s</p></aside></div>
+          <aside className="booth-panel"><h2 className="panel-title">Your photos ♡</h2><Tray shots={state.shots} filter={liveFilter} amount={state.filterAmount} layout={choice.layout} /><p className="panel-line">Timer {choice.timerMs / 1000}s</p></aside></div>
           {config.horror && <HorrorOverlay moment={minusOne ? 'surprise' : moment} side={horror.side} entity={horror.entity} intensity={horror.intensity} />}
         </Window>
       </div><Flash booth={booth} />

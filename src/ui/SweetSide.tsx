@@ -83,9 +83,11 @@ export function SweetSide({
 
   useEffect(() => {
     if (!booth) return
-    if (state.shots.length === 0) booth.setFrame(config.defaultFrame)
-    if (state.phase === 'done' && sessionTheme !== 'sweet') booth.setFilter(config.defaultResultLook)
-  }, [booth, config.defaultFrame, config.defaultResultLook, sessionTheme, state.phase, state.shots.length])
+    if (state.shots.length === 0 && config.defaultFrame !== 'plain') booth.setFrame(config.defaultFrame)
+    // Seasonal worlds (including a guest opening a seasonal invitation) see their default look from the first frame.
+    const fromFirstFrame = state.shots.length === 0 && togetherTheme !== 'sweet'
+    if ((state.phase === 'done' || fromFirstFrame) && sessionTheme !== 'sweet') booth.setFilter(config.defaultResultLook)
+  }, [booth, config.defaultFrame, config.defaultResultLook, sessionTheme, togetherTheme, state.phase, state.shots.length])
 
   useEffect(() => {
     booth?.synth.setCap(0.3)
