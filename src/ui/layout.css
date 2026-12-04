@@ -433,6 +433,12 @@ a.button {
   white-space: nowrap;
 }
 
+body:has(.screen-landing) .analog-timestamp {
+  right: 16px;
+  bottom: 16px;
+  background: var(--paper-warm);
+}
+
 .shared-horror-overlay {
   position: absolute;
   inset: 0;
@@ -4249,24 +4255,26 @@ a.device-round:hover {
 /* Limited-edition launchers read as two small photos taped to the main window. */
 .screen-landing .seasonal-desktop {
   position: absolute;
-  left: calc(50% + 246px);
-  bottom: -20px;
+  left: calc(50% + 380px);
+  bottom: 0;
   z-index: 5;
-  display: grid;
-  grid-template-columns: repeat(2, 112px);
-  align-items: end;
-  width: 206px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 142px;
   pointer-events: none;
 }
 .screen-landing .season-caption {
-  grid-column: 1 / -1;
-  margin: 0 0 5px;
+  width: 112px;
+  margin: 0 0 -1px 1px;
   color: var(--color-text-muted);
   font-family: var(--font-pixel);
   font-size: 8px;
   letter-spacing: .12em;
   text-align: center;
   text-transform: uppercase;
+  transform: translateY(10px) rotate(-5deg);
+  transform-origin: bottom left;
 }
 .screen-landing .season-window {
   position: relative;
@@ -4287,20 +4295,20 @@ a.device-round:hover {
   height: 13px;
   background: var(--color-sweet);
   border: 1px solid var(--color-rule);
-  opacity: .72;
+  opacity: .6;
   transform: rotate(-2deg);
   pointer-events: none;
 }
 .screen-landing .halloween-season {
   z-index: 2;
-  transform: rotate(-3.5deg);
+  transform: rotate(-5deg);
 }
 .screen-landing .christmas-season {
   z-index: 1;
-  margin: 8px 0 0 -18px;
-  transform: rotate(3deg);
+  margin: -14px 0 0 18px;
+  transform: rotate(4deg);
 }
-.screen-landing .christmas-season::before { transform: rotate(3deg); }
+.screen-landing .christmas-season::before { transform: rotate(4deg); }
 .screen-landing .season-window:hover,
 .screen-landing .season-window:focus-visible {
   z-index: 3;
@@ -4333,16 +4341,6 @@ a.device-round:hover {
   border: 1px inset var(--color-rule);
   background: var(--color-sweet);
 }
-.screen-landing .season-teaser::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--color-sweet);
-  opacity: .18;
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
 .screen-landing .season-teaser img {
   position: absolute;
   left: -9.43%;
@@ -4355,8 +4353,8 @@ a.device-round:hover {
   object-fit: initial;
   transition: filter 200ms ease;
 }
-.screen-landing .halloween-season .season-teaser img { filter: saturate(.4) sepia(.08) hue-rotate(-8deg); }
-.screen-landing .christmas-season .season-teaser img { filter: saturate(.3) sepia(.12) hue-rotate(-10deg); }
+.screen-landing .halloween-season .season-teaser img { filter: saturate(.55) brightness(1.1); }
+.screen-landing .christmas-season .season-teaser img { filter: saturate(.45) brightness(1.1); }
 .screen-landing .season-window:hover .season-teaser img,
 .screen-landing .season-window:focus-visible .season-teaser img { filter: saturate(1); }
 
@@ -4367,12 +4365,12 @@ a.device-round:hover {
 
   .screen-landing .halloween-season:hover,
   .screen-landing .halloween-season:focus-visible {
-    transform: rotate(-3.5deg);
+    transform: rotate(-5deg);
   }
 
   .screen-landing .christmas-season:hover,
   .screen-landing .christmas-season:focus-visible {
-    transform: rotate(3deg);
+    transform: rotate(4deg);
   }
 }
 
@@ -4465,16 +4463,15 @@ a.device-round:hover {
 }
 
 @media (max-width: 1260px) {
-  .screen-landing .seasonal-desktop { left: calc(50% + 220px); }
+  .screen-landing .seasonal-desktop { left: calc(50% + 350px); }
   .screen-landing .mode-strip { left: calc(50% - 540px); width: 164px; }
 }
 
 @media (max-width: 1040px) {
   .screen-landing .window.device-window.landing-window { width: min(74vw, 760px); }
   .screen-landing .seasonal-desktop {
-    left: calc(50% + 178px);
-    grid-template-columns: repeat(2, 104px);
-    width: 192px;
+    left: calc(50% + 350px);
+    width: 132px;
   }
   .screen-landing .season-window { width: 104px; }
 }
@@ -4487,10 +4484,8 @@ a.device-round:hover {
   .screen-landing .seasonal-desktop {
     position: relative;
     inset: auto;
-    display: grid;
-    grid-template-columns: repeat(2, 112px);
-    gap: 0;
-    width: 206px;
+    display: flex;
+    width: 142px;
     margin: -6px 18px 18px auto;
     padding: 0;
   }
@@ -4499,8 +4494,8 @@ a.device-round:hover {
     inset: auto;
     width: 112px;
   }
-  .screen-landing .christmas-season { transform: rotate(3deg); }
-  .screen-landing .halloween-season { transform: rotate(-3.5deg); }
+  .screen-landing .christmas-season { transform: rotate(4deg); }
+  .screen-landing .halloween-season { transform: rotate(-5deg); }
 }
 
 @media (max-width: 760px) {
@@ -4516,7 +4511,7 @@ a.device-round:hover {
 }
 
 @media (max-width: 480px) {
-  .screen-landing .seasonal-desktop { grid-template-columns: repeat(2, 104px); width: 192px; }
+  .screen-landing .seasonal-desktop { width: 132px; }
   .screen-landing .season-window { width: 104px; }
 }
 

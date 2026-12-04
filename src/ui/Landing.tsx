@@ -156,11 +156,11 @@ export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
             <aside className="seasonal-desktop" aria-label="Seasonal editions">
               <p className="season-caption">✦ limited editions ✦</p>
               <button type="button" className="season-window halloween-season" aria-label="HALLOWEEN.EXE · Halloween limited edition" onClick={() => chooseSeason('halloween')}>
-                <span className="season-titlebar"><strong>HALLOWEEN</strong><i>×</i></span>
+                <span className="season-titlebar"><strong>HALLOWEEN</strong></span>
                 <span className="season-teaser" aria-hidden="true"><img src="/arts/halloween-transparent.webp" alt="" /></span>
               </button>
               <button type="button" className="season-window christmas-season" aria-label="CHRISTMAS.EXE · Christmas limited edition" onClick={() => chooseSeason('christmas')}>
-                <span className="season-titlebar"><strong>CHRISTMAS</strong><i>×</i></span>
+                <span className="season-titlebar"><strong>CHRISTMAS</strong></span>
                 <span className="season-teaser" aria-hidden="true"><img src="/arts/christmas-transparent.webp" alt="" /></span>
               </button>
             </aside>
