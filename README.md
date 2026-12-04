@@ -6,6 +6,11 @@ Smile for the Camera is a browser photo booth inspired by Japanese purikura, Hei
 
 The central idea is not simply to make photos look different. It is to make **taking photos feel different**—personal, playful, and just unpredictable enough to become a memory of its own.
 
+<p align="center">
+  <img src="docs/screenshots/landing-sweet.webp" alt="The Sweet Side landing page" width="49%">
+  <img src="docs/screenshots/landing-other.webp" alt="The Other Side landing page" width="49%">
+</p>
+
 **Built for Kiroween 2026 · Costume Contest**<br>
 **Development evidence:** [Built with Kiro](#built-with-kiro) · [Full Kiro contribution record](docs/KIRO-USAGE.md) · [Run locally](#getting-started)
 
@@ -17,6 +22,32 @@ The landing page opens onto four visual worlds. Sweet and Other are the main two
 2. Use the camera or upload exactly four JPEG, PNG, or WebP images.
 3. Choose a strip or 2 × 2 grid and a 1.5, 3, or 4.5 second timer.
 4. Review, reorder, replace, filter, frame, decorate, and export the result as a PNG.
+
+### The journey, screen by screen
+
+> Screenshots are taken at 1440 × 900. The camera feed in them is a test video made from the project's own artwork, so no real faces appear.
+
+**Setup → camera → countdown.** One compact setup screen, then a full-screen camera with the four-photo tray beside the live preview.
+
+<p align="center">
+  <img src="docs/screenshots/setup.webp" alt="Session setup: layout, photo source and timer" width="32%">
+  <img src="docs/screenshots/camera-sweet.webp" alt="Full-screen camera with the photo tray" width="32%">
+  <img src="docs/screenshots/countdown.webp" alt="Countdown over the live preview" width="32%">
+</p>
+
+**Result → review.** The print slides out first; review lets you reorder, retake one photo or start over.
+
+<p align="center">
+  <img src="docs/screenshots/result.webp" alt="Result preview with print, customize and review actions" width="49%">
+  <img src="docs/screenshots/review.webp" alt="Review screen for reordering and retakes" width="49%">
+</p>
+
+**Customize.** The strip stays on the left at its true size. The tool panel has a row of filter categories, large real-photo thumbnails, and one-tap sticker sets that decorate the corners of every photo.
+
+<p align="center">
+  <img src="docs/screenshots/customize-filters.webp" alt="Customize: filter chips and photo thumbnails" width="49%">
+  <img src="docs/screenshots/customize-stickers.webp" alt="Customize: the Ribbons & hearts sticker set" width="49%">
+</p>
 
 The camera is the point, not an obstacle course. Setup fits the real decisions into one compact screen; the primary action stays close to the preview; and every world returns to the same understandable post-capture flow.
 
@@ -42,7 +73,9 @@ It is for people who miss the handmade internet, love nostalgic photography, col
 - Classic vertical strip and square 2 × 2 grid layouts.
 - 1.5, 3, and 4.5 second countdown options.
 - A curated Photoditor catalog of 237 filters and effects across 25 categories, rendered through WebGL2 when available.
-- Six illustrated frames, adjustable filter intensity, background colors, and movable decorative stickers.
+- Six illustrated frames, adjustable filter intensity, and background colors.
+- One-tap sticker sets per world (for example Ribbons & hearts, Bats & moons, Bows & snow) that place 3–5 stickers on the corners and edges of every photo, with Shuffle; single stickers can still be added, dragged, resized and removed.
+- Full-screen camera and customize screens in every world.
 - Review tools for reordering, replacing, retaking, or restarting photographs.
 - A deterministic Canvas 2D compositor: the saved PNG uses the same layout, look, frame, color, and stickers shown in the editor.
 - PNG download plus native file sharing when the browser supports the Web Share API.
@@ -54,7 +87,7 @@ It is for people who miss the handmade internet, love nostalgic photography, col
 
 ### The Sweet Side
 
-The soft, bright heart of the studio: pink desktop ephemera, doodled purikura framing, ribbons, stars, and a cool CCD-style default finish. Sweet supports both solo sessions and Together, Apart.
+The soft, bright heart of the studio: pink desktop ephemera, doodled purikura framing, ribbons, stars, and a Cold CCD default finish. Sweet supports both solo sessions and Together, Apart.
 
 ### The Other Side
 
@@ -62,13 +95,35 @@ The same nostalgic machine after corrupted-kawaii visitors get in. A seeded sess
 
 The creature, countdown anomaly, and interface effects are DOM overlays only. They never enter the camera canvas, thumbnails, print compositor, or exported image. The setup currently offers Gentle and Full presentation intensities; both preserve four clean photographs, sound controls, reduced-motion behavior, and immediate Escape/Exit cleanup. Together, Apart is intentionally unavailable in this world.
 
+Its default look is **Daguerreotype** (from Strange Picks), live from the first frame, and the finished strip is printed plainly: white paper, a solid black line around each photo, no decorative frame.
+
+<p align="center">
+  <img src="docs/screenshots/camera-other.webp" alt="The Other Side camera with the Daguerreotype look" width="49%">
+  <img src="docs/screenshots/other-encounter.webp" alt="A creature bursts into the interface during the countdown" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/other-minus-one.webp" alt="The countdown slips to -1 for the surprise fourth photo" width="49%">
+  <img src="docs/screenshots/other-result.webp" alt="The Other Side result: white paper and plain black frames" width="49%">
+</p>
+
 ### Christmas Edition
 
-An independent holiday booth with a ribbon-wrapped vintage desktop, warm Film Gold 200 default look, and Christmas Keepsake frame. It has its own welcome experience and supports solo and Together, Apart sessions without inheriting Horror behavior.
+An independent holiday booth with a ribbon-wrapped vintage desktop, Warm CCD default look (from Pretty Picks), and Christmas Keepsake frame. It has its own welcome experience and supports solo and Together, Apart sessions without inheriting Horror behavior.
+
+<p align="center">
+  <img src="docs/screenshots/christmas-welcome.webp" alt="Christmas Edition welcome" width="49%">
+  <img src="docs/screenshots/christmas-grid.webp" alt="Christmas 2 × 2 grid with the Bows & snow sticker set" width="49%">
+</p>
 
 ### Halloween Edition
 
-A moonlit seasonal booth with playful ghosts, pumpkins, a Cinestill 800T-style default look, and a dedicated Moonlit Halloween frame. It is spooky in appearance, not a second Horror mode, and supports solo and Together, Apart sessions.
+A moonlit seasonal booth with playful ghosts, pumpkins, a Soft Neg 160 default look (from Film), and a dedicated Moonlit Halloween frame. It is spooky in appearance, not a second Horror mode, and supports solo and Together, Apart sessions.
+
+<p align="center">
+  <img src="docs/screenshots/halloween-welcome.webp" alt="Halloween Edition welcome" width="32%">
+  <img src="docs/screenshots/camera-halloween.webp" alt="Halloween camera" width="32%">
+  <img src="docs/screenshots/halloween-stickers.webp" alt="Halloween customize with the Bats & moons sticker set" width="32%">
+</p>
 
 ## Built with Kiro
 
@@ -124,6 +179,11 @@ The Other Side inserts temporary presentation events during Capture. Christmas a
 
 ### Together, Apart architecture
 
+<p align="center">
+  <img src="docs/screenshots/together-apart.webp" alt="Together, Apart: make an invitation or open one" width="70%">
+</p>
+
+
 The feature is fully usable without a backend through portable invitation and completion files. Those files contain the selected still images, so participants must exchange them through a channel they trust.
 
 Optional private links are prepared for Supabase using a private Storage bucket, minimal metadata, separate creator/guest tokens, seven-day expiry checks, an Edge Function boundary, and an early-delete action. They activate only when a project URL and public anon key are configured; no service-role key is exposed to frontend code. See [`docs/TOGETHER_APART_SETUP.md`](docs/TOGETHER_APART_SETUP.md), the [migration](supabase/migrations/202612030001_together_apart.sql), and the [Edge Function](supabase/functions/together-apart/index.ts).
@@ -142,11 +202,11 @@ Optional private links are prepared for Supabase using a private Storage bucket,
 
 ## Testing & Quality
 
-The committed product baseline used for this documentation audit (`d17c95e`) was verified with:
+The current product was verified with:
 
 ```sh
 npm test
-# 42 test files passed · 466 tests passed
+# 44 test files passed · 484 tests passed
 
 npm run lint
 # completed with no errors; existing warnings remain
