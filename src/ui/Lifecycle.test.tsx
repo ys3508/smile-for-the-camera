@@ -61,12 +61,16 @@ describe('camera lifecycle', () => {
 })
 
 describe('App', () => {
-  it('The Other Side shows the consent card without requesting the camera', () => {
+  it('The Other Side selection does not request the camera, then Just Me shows consent', () => {
     const gum = vi.fn()
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: gum } })
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /The Other Side/ }))
     expect(gum).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Smile for the Camera' })).toBeTruthy()
+    expect(document.querySelector('.consent-window')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Just Me/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open camera' }))
     expect(screen.queryByRole('heading', { name: 'Smile for the Camera' })).toBeNull()
     expect(document.querySelector('.consent-window')).not.toBeNull()
   })
@@ -75,7 +79,8 @@ describe('App', () => {
     const gum = vi.fn(() => Promise.reject({ name: 'NotFoundError' }))
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: gum } })
     render(<App />)
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: /The Sweet Side/ })))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Just Me/ })))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Open camera' })))
     await waitFor(() => screen.getByRole('heading', { name: /cannot find a camera/ }))
     expect(gum).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))

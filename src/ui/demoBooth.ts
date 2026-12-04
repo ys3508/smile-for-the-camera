@@ -1,8 +1,9 @@
 import { createBooth } from '../booth/index.ts'
 import type { Booth } from '../booth/index.ts'
+import type { Synth } from '../audio/synth.ts'
 
 /** Local-development camera used only with ?mock=1 for two-context acceptance testing. */
-export function createDemoBooth(): Booth {
+export function createDemoBooth(synth?: Synth): Booth {
   const source = Object.assign(document.createElement('canvas'), { width: 960, height: 720 })
   const ctx = source.getContext('2d')
   if (!ctx) throw new Error('Canvas unavailable')
@@ -40,6 +41,7 @@ export function createDemoBooth(): Booth {
   const stream = source.captureStream(5)
 
   return createBooth({
+    synth,
     getUserMedia: async () => stream,
     grab: async () => {
       paint(shot)

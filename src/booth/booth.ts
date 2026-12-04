@@ -12,6 +12,8 @@ import type { Action } from './session.ts'
 import { readPalette } from './palette.ts'
 import type { Palette } from './palette.ts'
 import { canvasToPng, composeStrip } from './strip.ts'
+import { composeMemory } from './composition.ts'
+import type { CompositionOptions } from './composition.ts'
 import { COUNT_STEP_MS, FINAL_TRAY_MS, MIN_FADE_GAP_MS } from './timing.ts'
 import { FRAME_IDS, SHOT_COUNT } from './types.ts'
 import type { BoothState, FrameId, Img, Phase } from './types.ts'
@@ -52,8 +54,12 @@ export interface Booth {
   setThumbnail(index: number, image: Img): void
   /** Changes only what the strip prints. */
   setPrint(index: number, image: Img): void
+  loadPhotos(bitmaps: readonly ImageBitmap[]): void
+  replacePhoto(index: number, bitmap: ImageBitmap): void
+  reorderPhotos(from: number, to: number): void
   /** Compose the four print images into a PNG strip. Requires four shots. */
   buildStrip(): Promise<Blob>
+  buildComposition(options: CompositionOptions): Promise<Blob>
   onChange(listener: (state: BoothState) => void): () => void
   /** Fires on every shutter, so the UI can play the soft white fade. */
   onFlash(listener: () => void): () => void
@@ -375,6 +381,25 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     setPrint(index, image) {
       dispatch({ type: 'set-print', index, image })
     },
+    loadPhotos(bitmaps) {
+      assertLive()
+      if (bitmaps.length !== SHOT_COUNT) throw new RangeError(`Choose exactly ${SHOT_COUNT} photos`)
+      if (state.phase !== 'idle' || state.shots.length) throw new Error(`Cannot load photos from ${state.phase}`)
+      dispatch({ type: 'load-photos', bitmaps })
+    },
+    replacePhoto(index, bitmap) {
+      assertLive()
+      if (!Number.isInteger(index) || index < 0 || index >= state.shots.length) {
+        throw new RangeError(`No captured shot at index ${index}`)
+      }
+      const replaced = state.shots[index]?.captured
+      dispatch({ type: 'replace-photo', index, bitmap })
+      replaced?.close?.()
+    },
+    reorderPhotos(from, to) {
+      assertLive()
+      dispatch({ type: 'reorder-photos', from, to })
+    },
     async buildStrip() {
       assertLive()
       if (state.shots.length !== SHOT_COUNT) throw new RangeError('The strip needs all four shots')
@@ -388,6 +413,27 @@ export function createBooth(deps: BoothDeps = {}): Booth {
         filterAmount: state.filterAmount,
         date: (deps.now ?? (() => new Date()))(),
         palette,
+      })
+      try {
+        return await canvasToPng(canvas)
+      } finally {
+        canvas.width = 0
+        canvas.height = 0
+      }
+    },
+    async buildComposition(options) {
+      assertLive()
+      if (state.shots.length !== SHOT_COUNT) throw new RangeError('The composition needs all four photos')
+      const palette = (deps.palette ?? readPalette)()
+      await loadFonts([palette.fontPixel, palette.fontHand, palette.fontDisplay])
+      assertLive()
+      const canvas = composeMemory({
+        prints: state.shots.map((x) => x.print),
+        filter: state.filter,
+        filterAmount: state.filterAmount,
+        date: (deps.now ?? (() => new Date()))(),
+        palette,
+        options,
       })
       try {
         return await canvasToPng(canvas)

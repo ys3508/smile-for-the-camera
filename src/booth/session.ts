@@ -12,6 +12,9 @@ export type Action =
   | { type: 'countdown'; value: 3 | 2 | 1 | null }
   | { type: 'capturing' }
   | { type: 'shot'; bitmap: ImageBitmap }
+  | { type: 'load-photos'; bitmaps: readonly ImageBitmap[] }
+  | { type: 'replace-photo'; index: number; bitmap: ImageBitmap }
+  | { type: 'reorder-photos'; from: number; to: number }
   | { type: 'complete' }
   | { type: 'retake'; index: number }
   | { type: 'set-thumb'; index: number; image: Img }
@@ -98,6 +101,29 @@ export function reduce(state: BoothState, action: Action): BoothState {
         countdown: null,
         phase: shots.length === SHOT_COUNT ? 'reviewing' : 'ready',
       }
+    }
+    case 'load-photos': {
+      if (state.phase !== 'idle' || state.shots.length > 0 || action.bitmaps.length !== SHOT_COUNT) return state
+      return {
+        ...state,
+        phase: 'done',
+        shots: action.bitmaps.map((bitmap) => ({ captured: bitmap, thumb: bitmap, print: bitmap })),
+      }
+    }
+    case 'replace-photo': {
+      if (state.phase !== 'done') return state
+      checkIndex(state, action.index)
+      const replacement = { captured: action.bitmap, thumb: action.bitmap, print: action.bitmap }
+      return { ...state, shots: state.shots.map((shot, i) => (i === action.index ? replacement : shot)) }
+    }
+    case 'reorder-photos': {
+      if (state.phase !== 'done') return state
+      checkIndex(state, action.from)
+      checkIndex(state, action.to)
+      const shots = [...state.shots]
+      const [moved] = shots.splice(action.from, 1)
+      shots.splice(action.to, 0, moved!)
+      return { ...state, shots }
     }
     case 'complete':
       return state.phase === 'reviewing' ? { ...state, phase: 'done' } : state

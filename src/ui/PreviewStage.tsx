@@ -5,7 +5,7 @@ import { PREVIEW_H, PREVIEW_W } from './FrameOverlay.tsx'
 
 /**
  * The live image. The camera `<video>` stays mounted but invisible. Every frame is drawn mirrored and
- * cover-cropped into a canvas, then rendered through the same look pipeline as tray and strip output.
+ * preserved at its native aspect ratio in a canvas, then rendered through the same look pipeline.
  */
 export function PreviewStage({ booth, filter, amount = 1 }: { booth: Booth; filter: Look; amount?: number }) {
   const host = useRef<HTMLDivElement>(null)
@@ -45,23 +45,14 @@ export function PreviewStage({ booth, filter, amount = 1 }: { booth: Booth; filt
       const videoWidth = video.videoWidth
       const videoHeight = video.videoHeight
       if (!videoWidth || !videoHeight || video.readyState < 2) return
-      const scale = Math.max(PREVIEW_W / videoWidth, PREVIEW_H / videoHeight)
-      const sourceWidth = PREVIEW_W / scale
-      const sourceHeight = PREVIEW_H / scale
+      if (output.width !== videoWidth || output.height !== videoHeight) {
+        output.width = videoWidth
+        output.height = videoHeight
+      }
       context.save()
-      context.translate(PREVIEW_W, 0)
+      context.translate(videoWidth, 0)
       context.scale(-1, 1)
-      context.drawImage(
-        video,
-        (videoWidth - sourceWidth) / 2,
-        (videoHeight - sourceHeight) / 2,
-        sourceWidth,
-        sourceHeight,
-        0,
-        0,
-        PREVIEW_W,
-        PREVIEW_H,
-      )
+      context.drawImage(video, 0, 0, videoWidth, videoHeight)
       context.restore()
 
       filterSource.current?.getContext('2d')?.drawImage(output, 0, 0, 64, 48)

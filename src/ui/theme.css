@@ -120,6 +120,19 @@
   --surface-letter: color-mix(in srgb, var(--paper-warm) 88%, var(--pink-milk));
   --surface-letter-note: color-mix(in srgb, var(--candy) 72%, var(--paper));
   --surface-letter-cool: color-mix(in srgb, var(--ice) 76%, var(--paper));
+  --surface-setup-choice: rgba(255,255,255,.68);
+  --surface-setup-soft: rgba(255,255,255,.48);
+  --surface-review-tools: rgba(255,255,255,.6);
+  --surface-customizer: rgba(255,255,255,.74);
+  --color-setup-rule: rgba(42,24,38,.22);
+  --color-setup-dash: color-mix(in srgb, var(--ink-black) 38%, transparent);
+  --color-setup-selected: rgba(255,94,168,.16);
+  --color-form-error: #a50044;
+  --color-preview-paper: #cfc8d1;
+  --color-sticker-handle: #222222;
+  --color-swatch-edge: #777777;
+  --shadow-composition: 0 10px 28px rgba(27,14,25,.26);
+  --shadow-setup-selected: inset 0 0 0 3px var(--color-setup-selected), 3px 3px 0 var(--ink-black);
   --surface-toolbar: color-mix(in srgb, var(--paper) 78%, var(--ice));
   --surface-sticker-wing: color-mix(in srgb, var(--paper) 80%, var(--ice));
   --surface-sticker-keyhole: color-mix(in srgb, var(--grey-soft) 74%, var(--paper));
@@ -155,6 +168,18 @@
   /* Canvas: frames and strip (read by src/booth/palette.ts). Each frame has its own palette. */
   --photo-tint: var(--pink-milk); /* faint pink in Soft Glow */
   --swatch-photo: var(--ice);
+  --canvas-outline: rgba(20,12,24,.28);
+  --canvas-ink: #261721;
+  --canvas-light: #fff8fb;
+  --canvas-shadow: rgba(20,10,20,.2);
+  --memory-paper: #fff8fb;
+  --memory-pink: #ffd8ea;
+  --memory-lavender: #e7dbff;
+  --memory-blue: #cfe9ff;
+  --memory-night: #171019;
+  --memory-cream: #f4e7c8;
+  --memory-hot: #ff5ea8;
+  --memory-violet: #8d62ff;
   /* 1 Doodle Purikura: plum border, marker-pink doodles */
   --frame-1-bg: var(--plum-black);
   --frame-1-ink: var(--paper);

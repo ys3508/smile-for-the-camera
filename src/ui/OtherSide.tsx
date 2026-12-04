@@ -4,15 +4,17 @@ import { OtherBooth } from './OtherBooth.tsx'
 import { ReceiptScreen } from './ReceiptScreen.tsx'
 import { useDirector } from './useDirector.ts'
 import type { MakeBooth } from './useDirector.ts'
+import type { PhotoLayout } from '../booth/index.ts'
 
 export interface OtherSideProps {
   /** Called when the Director navigates back to the Sweet Side after exit. */
   onNavigate: (to: 'sweet') => void
   makeBooth?: MakeBooth
+  layout?: PhotoLayout
 }
 
 /** Picks the screen from the Director's phase. It holds wiring only and no story logic. */
-export function OtherSide({ onNavigate, makeBooth }: OtherSideProps) {
+export function OtherSide({ onNavigate, makeBooth, layout = 'strip' }: OtherSideProps) {
   const { view, state, booth, dispatch, beforeShutter } = useDirector(makeBooth, onNavigate)
 
   // The Director starts in IDLE. Entering is the first input.
@@ -47,5 +49,5 @@ export function OtherSide({ onNavigate, makeBooth }: OtherSideProps) {
     return <ReceiptScreen booth={booth} view={view} dispatch={dispatch} />
   }
 
-  return <OtherBooth booth={booth} view={view} dispatch={dispatch} beforeShutter={beforeShutter} />
+  return <OtherBooth booth={booth} view={view} dispatch={dispatch} beforeShutter={beforeShutter} layout={layout} />
 }

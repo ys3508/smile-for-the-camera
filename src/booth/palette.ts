@@ -20,6 +20,10 @@ export interface Palette {
   photoTint: string
   /** Neutral fill behind frame swatches. */
   swatchPhoto: string
+  canvasOutline: string
+  canvasInk: string
+  canvasLight: string
+  canvasShadow: string
   frames: Record<FrameId, FrameColors>
 }
 
@@ -59,6 +63,10 @@ export function readPalette(el: Element = document.documentElement): Palette {
     fontDisplay: v('--font-display'),
     photoTint: v('--photo-tint'),
     swatchPhoto: v('--swatch-photo'),
+    canvasOutline: v('--canvas-outline'),
+    canvasInk: v('--canvas-ink'),
+    canvasLight: v('--canvas-light'),
+    canvasShadow: v('--canvas-shadow'),
     frames: { doodle: frame(1), ribbon: frame(2), diary: frame(3), nightmare: frame(4) },
   }
 }

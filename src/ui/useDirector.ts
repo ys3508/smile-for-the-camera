@@ -114,6 +114,8 @@ export function createDirectorStore(
       if (booth) return false
       // Built only now, so the camera never starts before the user pressed Start.
       const b = makeBooth({ synth })
+      // Older test/host adapters may implement only the Director-facing Booth subset.
+      b.setFilter?.('filter:vintage-expired-film')
       booth = b
       const off = runtime.attach(b)
       const offShot = b.onShot(() => {

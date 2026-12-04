@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { Booth } from '../booth/index.ts'
+import type { PhotoLayout } from '../booth/index.ts'
 import type { Input } from '../director/index.ts'
 import { BlobOverlay } from './BlobOverlay.tsx'
 import { CameraErrorScreen } from './CameraErrorScreen.tsx'
 import { Flash } from './Flash.tsx'
-import { FrameOverlay } from './FrameOverlay.tsx'
 import type { OtherView } from './otherView.ts'
 import { PreviewStage } from './PreviewStage.tsx'
 import { ShutterButton } from './ShutterButton.tsx'
-import { Toolbar } from './Toolbar.tsx'
 import { Tray } from './Tray.tsx'
 import { useBoothState } from './useBooth.ts'
 import { Window } from './Window.tsx'
@@ -18,6 +17,7 @@ export interface OtherBoothProps {
   view: OtherView
   dispatch: (input: Input) => void
   beforeShutter: (index: number) => Promise<void>
+  layout?: PhotoLayout
 }
 
 const TITLE = 'photo studio.exe'
@@ -43,14 +43,18 @@ function useCountdownOverride(override: OtherView['countdownOverride']): number 
 }
 
 /** The Sweet Side layout, driven by the Director's view. Shots 1 to 3 are the user's; nothing here fires shot 4. */
-export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothProps) {
+export function OtherBooth({ booth, view, dispatch, beforeShutter, layout = 'strip' }: OtherBoothProps) {
   const state = useBoothState(booth)
   const override = useCountdownOverride(view.countdownOverride)
 
   const back = (
-    <button type="button" className="mini-btn" onClick={() => dispatch({ type: 'exit' })}>
-      Exit
-    </button>
+    <>
+      <button type="button" className="mini-btn" onClick={() => dispatch({ type: 'exit' })}>Exit</button>
+      <button type="button" className="mini-btn" onClick={() => {
+        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+        else document.documentElement.requestFullscreen?.().catch(() => {})
+      }}>Fullscreen</button>
+    </>
   )
 
   if (state.phase === 'error' && state.error) {
@@ -81,7 +85,7 @@ export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothP
 
   if (state.phase === 'idle' || state.phase === 'starting') {
     return (
-      <main className="stage">
+      <main className="stage screen-booth">
         <Window sound title={TITLE} headingLevel={1} className="app-window booth-window" actions={back}>
           <p role="status">Starting the camera… (｡•ᴗ•｡)</p>
         </Window>
@@ -91,7 +95,7 @@ export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothP
   }
 
   return (
-    <main className="stage" data-eyes={view.eyes}>
+    <main className="stage screen-booth" data-eyes={view.eyes}>
       <Window sound title={TITLE} headingLevel={1} className="app-window booth-window other-booth" actions={back}>
         <div className="booth-grid">
           <div className="booth-left">
@@ -101,7 +105,6 @@ export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothP
               style={{ opacity: view.fade, transition: `opacity ${Math.max(MIN_FADE_MS, view.fadeMs)}ms linear` }}
             >
               <PreviewStage booth={booth} filter={state.filter} amount={state.filterAmount} />
-              <FrameOverlay frame={state.frame} />
               <span className="live">{cameraOff ? 'camera off' : '● LIVE'}</span>
               {glyph !== null && (
                 <div className="countdown-overlay" aria-hidden="true">
@@ -126,22 +129,12 @@ export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothP
             <h2 id="panel-title" className="panel-title">
               Your photos ♡
             </h2>
-            <Tray shots={state.shots} filter={state.filter} amount={state.filterAmount} />
+            <Tray shots={state.shots} filter={state.filter} amount={state.filterAmount} layout={layout} />
             <ShutterButton onClick={start} disabled={shooting} />
             <p className="panel-line">Timer 3s</p>
           </aside>
         </div>
 
-        <Toolbar
-          frame={state.frame}
-          filter={state.filter}
-          amount={state.filterAmount}
-          disabled={shooting}
-          side="other"
-          onFrame={(id) => booth.setFrame(id)}
-          onFilter={(id) => booth.setFilter(id)}
-          onAmount={(amount) => booth.setFilterAmount(amount)}
-        />
         {view.blob && <BlobOverlay step={view.blob.step} of={view.blob.of} />}
       </Window>
       <Flash booth={booth} />

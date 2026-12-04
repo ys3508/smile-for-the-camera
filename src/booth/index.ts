@@ -2,6 +2,14 @@ export { createBooth } from './booth.ts'
 export { createPrinter, PRINT_STEPS, PRINT_STEP_MS } from './printer.ts'
 export type { Printer } from './printer.ts'
 export type { Booth, BoothDeps, CaptureOptions, RunOptions } from './booth.ts'
+export { composeMemory, compositionCells, compositionSize } from './composition.ts'
+export type {
+  CompositionFrame,
+  CompositionOptions,
+  PhotoLayout,
+  PlacedSticker,
+  StickerShape,
+} from './composition.ts'
 export { CameraError } from './camera.ts'
 export { FRAME_IDS, SHOT_COUNT } from './types.ts'
 export type { BoothState, CameraErrorKind, FrameId, Img, Phase, Shot } from './types.ts'

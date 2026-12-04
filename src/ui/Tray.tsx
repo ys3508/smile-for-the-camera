@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { applyLook, SHOT_COUNT } from '../booth/index.ts'
-import type { Img, Look, Shot } from '../booth/index.ts'
+import type { Img, Look, PhotoLayout, Shot } from '../booth/index.ts'
 
 function Thumb({
   image,
@@ -40,6 +40,7 @@ export interface TrayProps {
   onSelect?: (index: number) => void
   selectedIndex?: number | null
   label?: string
+  layout?: PhotoLayout
 }
 
 /** Four slots in a 2x2 grid. A filled slot drops in with a CSS animation (a fade under reduced motion). */
@@ -51,9 +52,10 @@ export function Tray({
   onSelect,
   selectedIndex = null,
   label = 'Photos taken',
+  layout = 'grid',
 }: TrayProps) {
   return (
-    <ol className="tray" aria-label={label}>
+    <ol className={`tray tray-${layout}`} aria-label={label}>
       {Array.from({ length: SHOT_COUNT }, (_, i) => {
         const shot = i === hiddenIndex ? undefined : shots[i]
         return (

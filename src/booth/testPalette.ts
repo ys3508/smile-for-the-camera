@@ -9,5 +9,9 @@ export const testPalette: Palette = {
   fontDisplay: 'fd',
   photoTint: 'tint',
   swatchPhoto: 'swatch',
+  canvasOutline: 'outline',
+  canvasInk: 'ink',
+  canvasLight: 'light',
+  canvasShadow: 'shadow',
   frames: { doodle: frame(1), ribbon: frame(2), diary: frame(3), nightmare: frame(4) },
 }

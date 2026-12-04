@@ -140,6 +140,18 @@ describe('session reducer', () => {
     ])
   })
 
+  it('loads, reorders and replaces four local photos without opening a camera', () => {
+    const loaded = [bmp(0), bmp(1), bmp(2), bmp(3)]
+    let state = reduce(initialState, { type: 'load-photos', bitmaps: loaded })
+    expect(state.phase).toBe('done')
+    expect(state.shots.map((shot) => shot.captured)).toEqual(loaded)
+    state = reduce(state, { type: 'reorder-photos', from: 3, to: 1 })
+    expect(state.shots.map((shot) => shot.captured)).toEqual([loaded[0], loaded[3], loaded[1], loaded[2]])
+    const replacement = bmp(9)
+    state = reduce(state, { type: 'replace-photo', index: 2, bitmap: replacement })
+    expect(state.shots.map((shot) => shot.captured)).toEqual([loaded[0], loaded[3], replacement, loaded[2]])
+  })
+
   it('ignores everything after end', () => {
     const s = run(initialState, [{ type: 'starting' }, { type: 'end' }])
     expect(reduce(s, { type: 'ready' })).toBe(s)
