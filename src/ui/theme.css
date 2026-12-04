@@ -224,6 +224,29 @@
   --color-label-plate-edge: var(--grey-soft);
   --color-on-hot: var(--ink-black);
   --surface-option-hover: var(--pink-milk);
+
+  /*
+   * Window theme tokens. These values are the Sweet Side defaults; each world/edition overrides them
+   * in a block scoped to .window below, so a whole window flips at once.
+   */
+  --win-frame: var(--paper);
+  --win-surface: var(--paper-warm);
+  --win-panel: var(--paper);
+  --win-panel-hover: var(--pink-milk);
+  --win-bar: var(--surface-bar-1);
+  --win-bar-text: var(--color-bar-text);
+  --win-text: var(--ink-black);
+  --win-muted: var(--grey-ink);
+  --win-border: var(--ink-black);
+  --win-accent: var(--color-hot);
+  --win-accent-hover: var(--bubble);
+  --win-on-accent: var(--color-on-hot);
+  --win-check-bg: var(--ink-black);
+  --win-check-fg: var(--paper);
+  --win-secondary-text: var(--ink-black);
+  --win-secondary-border: var(--ink-black);
+  --win-warning-border: var(--color-hot);
+  --win-focus: var(--plum-black);
   --color-washi: color-mix(in srgb, var(--bubble) 58%, transparent);
   --shadow-selected: 3px 3px 0 var(--ink-black);
   --filter-edition-art: contrast(1.08) saturate(1.05) drop-shadow(4px 5px 4px color-mix(in srgb, var(--color-ink) 30%, transparent));
@@ -299,4 +322,52 @@ html[data-theme='halloween'] {
   --surface-setup-choice: color-mix(in srgb, var(--halloween-plum) 88%, transparent);
   --surface-setup-soft: color-mix(in srgb, var(--halloween-violet) 55%, transparent);
   --surface-customizer: color-mix(in srgb, var(--halloween-plum) 90%, var(--halloween-violet));
+}
+
+/* ===== Per-world window themes (scoped to windows; Sweet Side keeps the defaults above) ===== */
+:root[data-theme='other'] .window {
+  --win-frame: #1c1620;
+  --win-surface: #1c1620;
+  --win-panel: #2a2230;
+  --win-panel-hover: #3b3142;
+  --win-bar: #2a2230;
+  --win-bar-text: #f3e9ee;
+  --win-text: #f3e9ee;
+  --win-muted: #c9b8c4;
+  --win-border: #8f7f8c;
+  --win-accent: var(--marker);
+  --win-accent-hover: var(--bubble);
+  --win-on-accent: #1c1620;
+  --win-check-bg: #1c1620;
+  --win-check-fg: #f3e9ee;
+  --win-secondary-text: #f3e9ee;
+  --win-secondary-border: #f3e9ee;
+  --win-warning-border: var(--marker);
+  --win-focus: #f3e9ee;
+}
+
+/* Shared semantic tokens follow the window theme inside themed windows. */
+:root[data-theme='other'] .window {
+  --color-text: var(--win-text);
+  --color-text-muted: var(--win-muted);
+  --color-surface: var(--win-panel);
+  --color-border: var(--win-border);
+  --color-rule: var(--win-border);
+  --color-primary: var(--win-accent);
+  --color-primary-text: var(--win-on-accent);
+  --color-bar: var(--win-panel-hover);
+  --color-bar-pressed: var(--win-panel);
+  --color-bar-text: var(--win-bar-text);
+  --color-hot: var(--win-accent);
+  --color-on-hot: var(--win-on-accent);
+  --color-focus: var(--win-focus);
+  --shadow-focus: 0 0 0 2px var(--win-focus);
+  --color-setup-dash: var(--win-border);
+  --color-setup-rule: var(--win-border);
+  --surface-setup-choice: var(--win-panel);
+  --surface-setup-soft: var(--win-panel);
+  --surface-review-tools: var(--win-panel);
+  --surface-customizer: var(--win-panel);
+  --shadow-sm: none;
+  --shadow-md: none;
 }

@@ -4897,18 +4897,18 @@ body:has(.screen-landing) .analog-timestamp {
 /* Setup options: solid paper keys; the selected one is filled with the accent and checked. */
 .setup-choice-row > button {
   position: relative;
-  color: var(--color-ink);
-  background: var(--paper);
-  border: 2px solid var(--color-ink);
+  color: var(--win-text);
+  background: var(--win-panel);
+  border: 2px solid var(--win-border);
   box-shadow: none;
 }
 .setup-choice-row > button small { color: inherit; }
-.setup-choice-row > button:hover:not(:disabled) { background: var(--surface-option-hover); }
+.setup-choice-row > button:hover:not(:disabled) { background: var(--win-panel-hover); }
 .setup-choice-row > button[aria-pressed='true'],
 .setup-choice-row > button[aria-pressed='true']:hover:not(:disabled) {
-  color: var(--color-on-hot);
-  background: var(--color-hot);
-  border: 3px solid var(--color-ink);
+  color: var(--win-on-accent);
+  background: var(--win-accent);
+  border: 3px solid var(--win-border);
   box-shadow: var(--shadow-selected);
 }
 .setup-choice-row > button[aria-pressed='true']::after {
@@ -4920,15 +4920,15 @@ body:has(.screen-landing) .analog-timestamp {
   place-items: center;
   width: 24px;
   height: 24px;
-  color: var(--paper);
-  background: var(--color-ink);
+  color: var(--win-check-fg);
+  background: var(--win-check-bg);
   border-radius: var(--radius-pill);
   font: 700 14px var(--font-body);
 }
 .horror-consent-note {
-  color: var(--color-ink);
-  background: var(--paper);
-  border: 2px dashed var(--color-hot);
+  color: var(--win-text);
+  background: var(--win-panel);
+  border: 2px dashed var(--win-warning-border);
 }
 .horror-consent-note p { font-size: 14px; }
 .horror-intensity-choice button[aria-checked='true']::before { content: '✓ '; }
@@ -4981,3 +4981,111 @@ body:has(.screen-landing) .analog-timestamp {
 .screen-landing .christmas-season { margin: -12px 0 0; }
 /* Centered, biased 24px upward so the window clears the eyelash art at 1440x900 and 1920x1080. */
 .screen-landing { padding-block: 0 48px; box-sizing: border-box; min-height: 100dvh; }
+
+/* ===== Per-world window themes =====
+ * Structural surfaces read the --win-* tokens from theme.css. Sweet Side keeps its existing surfaces,
+ * so these rules apply only to the themed worlds listed in the :is() prefix.
+ */
+:root:is([data-theme='other']) .window,
+:root:is([data-theme='other']) .window.device-window {
+  color: var(--win-text);
+  background: var(--win-frame);
+  border-color: var(--win-border);
+}
+:root:is([data-theme='other']) .window :is(.window-bar, .device-top-strip) {
+  color: var(--win-bar-text);
+  background: var(--win-bar);
+  border-bottom: 1px solid var(--win-border);
+  box-shadow: none;
+}
+:root:is([data-theme='other']) .window :is(.window-title, .window-icon, .device-site) { color: var(--win-bar-text); }
+:root:is([data-theme='other']) .window .window-bar .mini-btn,
+:root:is([data-theme='other']) .window .device-top-strip .mini-btn {
+  color: var(--win-bar-text);
+  background: var(--win-panel);
+  border-color: var(--win-border);
+  box-shadow: none;
+}
+:root:is([data-theme='other']) .window :is(.window-body, .window-body.device-panel) {
+  color: var(--win-text);
+  background: var(--win-surface);
+  border-color: var(--win-border);
+  box-shadow: none;
+}
+:root:is([data-theme='other']) .window :is(h1, h2, h3, legend, p, li, label, .eyebrow, .panel-title, .panel-line, .shot-counter, .prompt, .kaomoji, .landing-footer, .landing-footer span, .together-kicker) { color: var(--win-text); }
+:root:is([data-theme='other']) .window :is(small, .landing-section-heading small, .landing-footer small) { color: var(--win-muted); }
+:root:is([data-theme='other']) .window .landing-section-heading > span { color: var(--win-accent); }
+
+/* Inner panels: one step lighter than the window surface. */
+:root:is([data-theme='other']) .window :is(.booth-panel, .review-tools, .customizer, .customizer-panel, .together-choice, .together-action-card, .together-preview-card, .together-letter, .together-complete-card, .upload-drop) {
+  color: var(--win-text);
+  background: var(--win-panel);
+  border-color: var(--win-border);
+}
+:root:is([data-theme='other']) .window .setup-group { border-color: var(--win-border); }
+:root:is([data-theme='other']) .window .slot { color: var(--win-muted); background: var(--win-surface); border-color: var(--win-border); }
+:root:is([data-theme='other']) .window .slot.filled { border-color: var(--win-text); }
+
+/* Option buttons: panel colour, light text, light 1px border; selected = accent fill, dark text, check. */
+:root:is([data-theme='other']) .window :is(.setup-choice-row > button, .horror-intensity-choice button, .compact-options > button, .play-choice) {
+  color: var(--win-text);
+  background: var(--win-panel);
+  border: 1px solid var(--win-border);
+  box-shadow: none;
+}
+:root:is([data-theme='other']) .window :is(.setup-choice-row > button, .horror-intensity-choice button, .compact-options > button, .play-choice):hover:not(:disabled):not([aria-pressed='true']):not([aria-checked='true']) { background: var(--win-panel-hover); }
+:root:is([data-theme='other']) .window :is(.setup-choice-row > button, .horror-intensity-choice button, .compact-options > button)[aria-pressed='true'],
+:root:is([data-theme='other']) .window .horror-intensity-choice button[aria-checked='true'],
+:root:is([data-theme='other']) .window [aria-selected='true'] {
+  color: var(--win-on-accent);
+  background: var(--win-accent);
+  border: 3px solid var(--win-accent);
+  box-shadow: none;
+}
+:root:is([data-theme='other']) .window :is([aria-pressed='true'], [aria-checked='true']) small { color: inherit; }
+:root:is([data-theme='other']) .window .play-choice:disabled,
+:root:is([data-theme='other']) .window .play-choice:disabled :is(small, .play-arrow) { color: var(--win-muted); background: var(--win-surface); }
+:root:is([data-theme='other']) .window .compact-options > button[aria-pressed='true']::before { content: '✓ '; }
+
+/* Primary = accent fill with dark text; secondary = transparent with a light border. */
+:root:is([data-theme='other']) .window :is(button.primary, a.button.primary, .capture-actions .shutter) {
+  color: var(--win-on-accent);
+  background: var(--win-accent);
+  border-color: var(--win-accent);
+  box-shadow: none;
+}
+:root:is([data-theme='other']) .window :is(button.primary, a.button.primary, .capture-actions .shutter):hover:not(:disabled) { background: var(--win-accent-hover); }
+:root:is([data-theme='other']) .window :is(button, a.button):not(.primary):not(.shutter):not(.mini-btn):not(.play-choice):not(.flip-world-card):not(.thumb-button):not([aria-pressed]):not([aria-checked]):not([aria-selected='true']):not(.setup-choice-row > button) {
+  color: var(--win-secondary-text);
+  background: transparent;
+  border: 2px solid var(--win-secondary-border);
+  box-shadow: none;
+}
+:root:is([data-theme='other']) .window :is(button, a.button):not(.primary):not(.shutter):not(.mini-btn):not(.play-choice):not(.flip-world-card):not(.thumb-button):not([aria-pressed]):not([aria-checked]):not([aria-selected='true']):not(.setup-choice-row > button):hover:not(:disabled) { background: var(--win-panel-hover); }
+:root:is([data-theme='other']) .window button:disabled { color: var(--win-muted); border-color: var(--win-border); }
+:root:is([data-theme='other']) .window .flip-world-label,
+:root:is([data-theme='other']) .screen-landing .window .flip-world-card:is(:hover, :focus-visible) .flip-world-label {
+  color: var(--win-secondary-text);
+  background: var(--win-surface);
+  border: 2px solid var(--win-secondary-border);
+  box-shadow: none;
+}
+
+/* Warning box: panel colour, accent dashed border, light text. */
+:root:is([data-theme='other']) .window .horror-consent-note {
+  color: var(--win-text);
+  background: var(--win-panel);
+  border: 2px dashed var(--win-warning-border);
+}
+:root:is([data-theme='other']) .window .horror-consent-note :is(strong, p) { color: var(--win-text); }
+
+/* The printed-photo frame and the polaroid card are artwork and keep their own paper colours. */
+:root:is([data-theme='other']) .window .flip-card-face :is(strong, small) { color: var(--color-ink); }
+
+/* Focus ring is visible on the window surface. */
+:root:is([data-theme='other']) .window :focus-visible { outline-color: var(--win-focus); }
+:root:is([data-theme='other']) .window .shutter small { color: inherit; }
+
+/* Review fits at 1440x900: the strip scales to the viewport height; tabs keep a 44px target. */
+.review-layout .tray-strip { max-width: min(230px, calc((100dvh - 470px) / 3)); }
+.customizer-tabs button { min-height: 44px; }
