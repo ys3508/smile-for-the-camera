@@ -145,6 +145,248 @@ a.button {
   white-space: nowrap;
 }
 
+/* Together, Apart: a mailed scrapbook page, not an account dashboard. */
+.together-stage {
+  padding-block: 36px;
+}
+
+.together-window {
+  max-width: 920px;
+}
+
+.together-letter {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 5vw, 56px);
+  background: var(--surface-letter);
+  background-image: var(--doily), var(--grain);
+  border: 1px dashed var(--color-text-muted);
+}
+
+.together-stamp {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  aspect-ratio: 1;
+  color: var(--color-hot);
+  background: var(--surface-letter-note);
+  border: 3px dotted var(--color-hot);
+  transform: rotate(5deg);
+}
+
+.together-stamp svg {
+  width: 30px;
+  height: 30px;
+}
+
+.together-kicker {
+  color: var(--color-hot);
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+
+.together-lede {
+  max-width: 650px;
+  font-family: var(--font-hand);
+  font-size: clamp(18px, 2.5vw, 24px);
+  line-height: 1.45;
+}
+
+.together-choice-grid,
+.together-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.together-choice,
+.together-preview-card,
+.together-action-card,
+.together-sent {
+  padding: 20px;
+  background: var(--surface-letter-note);
+  border: 2px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.together-choice:nth-child(2),
+.together-action-card {
+  background: var(--surface-letter-cool);
+}
+
+.together-choice {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.together-choice > svg,
+.together-action-card > svg {
+  width: 38px;
+  height: 38px;
+  color: var(--color-hot);
+}
+
+.together-choice h2,
+.together-sent h2,
+.together-action-card h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+
+.together-privacy,
+.together-note,
+.together-expiry {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.together-privacy svg {
+  width: 16px;
+  height: 16px;
+}
+
+.together-status,
+.together-error {
+  padding: 12px;
+  background: var(--surface-letter-note);
+  border: 1px dashed var(--color-hot);
+}
+
+.together-error {
+  color: var(--signal);
+  font-weight: 700;
+}
+
+.together-sent {
+  display: grid;
+  gap: 10px;
+}
+
+.together-sent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px dashed var(--color-text-muted);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+}
+
+.together-sent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.together-entry {
+  width: 100%;
+  margin-top: 12px;
+  color: var(--color-hot);
+  background: var(--surface-letter-note);
+}
+
+.together-result-window .window-body {
+  padding: 14px;
+}
+
+.together-result-grid {
+  width: 100%;
+}
+
+.together-preview-card,
+.together-action-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.together-preview-card .tray {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.together-consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface-letter);
+  border: 1px dashed var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.together-consent input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-hot);
+}
+
+.together-link-label {
+  display: grid;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+}
+
+.together-link-label input {
+  width: 100%;
+  padding: 10px;
+  color: var(--color-text);
+  background: var(--paper);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-hand);
+}
+
+.together-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 24px;
+  font-size: 14px;
+}
+
+.together-strip {
+  display: block;
+  width: min(100%, 240px);
+  max-height: 55vh;
+  margin-inline: auto;
+  object-fit: contain;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-polaroid);
+}
+
+.together-complete-card {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  background: var(--surface-letter);
+}
+
+@media (max-width: 720px) {
+  .together-choice-grid,
+  .together-result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .together-stamp {
+    position: static;
+    justify-self: end;
+  }
+
+  .together-sent-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 /* Analog texture sits above the collage and beneath application content. */
 .analog-layer {
   position: fixed;

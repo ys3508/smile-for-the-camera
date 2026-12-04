@@ -1,0 +1,4 @@
+project_id = "smile-for-the-camera"
+
+[functions.together-apart]
+verify_jwt = false

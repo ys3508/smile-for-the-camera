@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+public/__together_test_*
 
 # Editor directories and files
 .vscode/*

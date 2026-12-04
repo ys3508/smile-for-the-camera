@@ -117,6 +117,9 @@
   --surface-device-strip: color-mix(in srgb, var(--paper) 76%, var(--grey-soft));
   --surface-device-landing: color-mix(in srgb, var(--pink-milk) 78%, var(--paper));
   --surface-booth-panel: color-mix(in srgb, var(--ice) 82%, var(--paper));
+  --surface-letter: color-mix(in srgb, var(--paper-warm) 88%, var(--pink-milk));
+  --surface-letter-note: color-mix(in srgb, var(--candy) 72%, var(--paper));
+  --surface-letter-cool: color-mix(in srgb, var(--ice) 76%, var(--paper));
   --surface-toolbar: color-mix(in srgb, var(--paper) 78%, var(--ice));
   --surface-sticker-wing: color-mix(in srgb, var(--paper) 80%, var(--ice));
   --surface-sticker-keyhole: color-mix(in srgb, var(--grey-soft) 74%, var(--paper));
