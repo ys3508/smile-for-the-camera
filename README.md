@@ -2,9 +2,13 @@
 
 A Y2K sticker photo booth in the browser, with a second side you should not enter.
 
+## Built with Kiro — Kiroween 2026
+
+Kiro drove the original spec-first build: the camera/booth core, Y2K interface foundation, Horror Director architecture, safety boundaries, and the original automated test suite. The repository preserves the complete `.kiro/` evidence and its original Git history. The independently checkable record—including the verified **82 Horror Director tasks** and **39 correctness properties**, the source files they produced, and the later Claude Code and Codex work—is documented in [`docs/KIRO-USAGE.md`](docs/KIRO-USAGE.md).
+
 - **The Sweet Side** — a cute 2003-style purikura booth. Pick a frame and a look, take four shots, print a strip, save it as a PNG.
 - **Together, Apart** — an asynchronous two-person booth. Each person takes four photos, explicitly chooses to share them, and corresponding moments meet in one strip. It works with portable invitation files by default and private Supabase links when configured.
-- **The Other Side** — the same booth, upside down. After a consent card, it plays **Chapter 01: "The Fourth Frame"**, a short interactive horror piece. You pose for three photos. The booth takes the fourth.
+- **The Other Side** — the same booth with one fast, creepy-cute surprise sequence. One session entity interrupts the first three-shot timeline, the booth briefly claims it is finished, then `-1` appears and the fourth photo catches the reaction. Horror is presentation-only; every saved photo stays clean.
 
 Built for **Kiroween 2026** (category: Costume Contest).
 
@@ -13,9 +17,9 @@ Built for **Kiroween 2026** (category: Costume Contest).
 
 ## Features
 
-- Live camera preview with 4 frames and 236 looks (filters and effects), grouped in 25 categories. The Sweet Side recommends soft, pretty looks first; the Other Side recommends retro and strange ones first.
-- The same look pipeline renders the live preview, the tray thumbnails and the printed strip, so what you see is what prints.
-- The Other Side is driven by a pure "Horror Director" reducer with 14 horror events, timed beats, and two intensities (Gentle by default, Full with exactly one peak).
+- One guided setup for both worlds: strip or grid, camera or four local uploads, and 1.5 / 3 / 4.5 second timers.
+- Live capture stays Original. After capture, 236 looks in 25 categories are available through the shared Result Preview, Review, Customize, Print and Export flow. Sweet defaults to Cold CCD; Other defaults to an existing Black & White look.
+- The Other Side has one definitive experience with exactly three temporary mechanics: a first encounter, a one-second fake completion, and a larger final surprise followed by one automatic fourth capture after about 700ms.
 - Every sound is synthesized with the Web Audio API. There are no audio files.
 
 ## Safety and privacy
@@ -23,9 +27,9 @@ Built for **Kiroween 2026** (category: Costume Contest).
 - Solo Sweet Side and Other Side photos never leave your device. Their only saved output is the PNG you choose to download.
 - Together, Apart serializes only the four selected still images after explicit consent. With no backend configured they travel in files you exchange yourself. With Supabase configured they are stored in a private bucket behind separate unguessable participant tokens and expire after seven days. Camera video and audio are never uploaded.
 - Backend setup, retention, and limitations are documented in [`docs/TOGETHER_APART_SETUP.md`](docs/TOGETHER_APART_SETUP.md).
-- The Other Side opens only after a consent card that lists what happens, including that the camera may take a photo on its own.
+- The Other Side setup includes a concise notice about unexpected visuals, sound, and four automatic photographs. It has no intensity or difficulty selector.
 - No strobe. Esc or Exit works at every moment and stops the camera.
-- "faces: 2" and "PHOTOS TAKEN: 5" are part of the fiction. The app captures exactly four frames and does no face detection.
+- The app captures exactly four clean frames and does no face detection.
 
 ## Run it
 
@@ -43,21 +47,9 @@ Needs a modern desktop or mobile browser with a camera. Looks use WebGL2.
 
 For local acceptance testing without a camera, development mode supports `?mock=1`; this uses generated smiley test frames and is removed from production behavior by Vite's `DEV` guard.
 
-## How Kiro was used
+## Development attribution
 
-The `.kiro/` folder holds the steering docs and specs that drove the build.
-
-- **Steering** (`.kiro/steering/`): product, tech, structure, visual style, horror direction, the Chapter 01 beat sheet, and safety/privacy rules. Several rules are enforced by tests Kiro wrote: `privacy.test.ts` (no network APIs, `alert()` or `confirm()` in the story code), `boundary.test.ts` (`booth` never imports `director`; the director core uses no timers or browser globals) and `style-lint.test.ts` (visual values only in `theme.css`, nothing overlays the camera image).
-- **Specs** (`.kiro/specs/`), all requirements-first:
-  - `booth-core` — camera, countdown, capture, strip, The Sweet Side.
-  - `horror-director` — The Other Side. 82 tasks executed by Kiro, with 39 correctness properties in the design.
-  - `filter-engine` — the first filter system (later replaced).
-  - `photoditor-looks` — the current look pipeline and picker.
-  - `spirit-compositor` — requirements and design only; the shipped compositor is the simpler stub from `horror-director`.
-- **Property-based testing**: fast-check properties for the director (determinism, phase order, Gentle never sudden, volume caps, luminance spacing, playable on timers alone). Kiro ran them and recorded the results in `tasks.meta.json`.
-- **Spec-first history**: the git log shows a spec commit before each implementation commit (`booth-core: spec` → `booth-core: Sweet Side photo booth`; `Redesign: steering and spec` → the two redesign commits).
-
-Kiro wrote the application code and its tests. I wrote the steering and the product direction. Later in the build I used Claude Code as a reviewer: it ran the tests and browser checks, drafted prompts for Kiro, converted the art to WebP, and vendored and curated the Photoditor looks. Hooks, MCP and custom agents were not used.
+See [`docs/KIRO-USAGE.md`](docs/KIRO-USAGE.md) for the evidence-backed Kiro audit and the boundary between the original Kiro build, the explicitly co-authored Claude Code revision, and later Codex features. Historical Kiro specs intentionally retain superseded concepts such as Gentle/Full; they are development records, not descriptions of the current UI.
 
 ## Credits and third-party code
 

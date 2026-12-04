@@ -76,9 +76,9 @@ const RECTS: Array<[string, Rect]> = [
 ]
 
 describe('frames', () => {
-  it('has four frames with the expected names', () => {
-    expect(FRAME_IDS).toEqual(['doodle', 'ribbon', 'diary', 'nightmare'])
-    expect(Object.values(FRAME_LABELS)).toEqual(['Doodle Purikura', 'Ribbon Scrapbook', 'Digital Diary', 'Sweet Nightmare'])
+  it('registers the four original and two seasonal frames', () => {
+    expect(FRAME_IDS).toEqual(['doodle', 'ribbon', 'diary', 'nightmare', 'christmas', 'halloween'])
+    expect(Object.values(FRAME_LABELS)).toEqual(['Doodle Purikura', 'Ribbon Scrapbook', 'Digital Diary', 'Sweet Nightmare', 'Christmas Keepsake', 'Moonlit Halloween'])
   })
 
   describe.each(FRAME_IDS)('%s', (id) => {
@@ -108,6 +108,6 @@ describe('frames', () => {
       const { pts, boxes, drawn } = record((ctx) => FRAME_PAINTERS[id](ctx, RECTS[0][1], testPalette.frames[id], OPTS))
       return `${drawn}/${pts.length}/${boxes.length}`
     })
-    expect(new Set(sigs).size).toBe(4)
+    expect(new Set(sigs).size).toBe(FRAME_IDS.length)
   })
 })

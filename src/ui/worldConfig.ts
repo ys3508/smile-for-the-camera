@@ -1,0 +1,69 @@
+import type { FrameId, Look, LookSide } from '../booth/index.ts'
+
+export type ThemeId = 'sweet' | 'other' | 'christmas' | 'halloween'
+
+export interface WorldConfig {
+  theme: ThemeId
+  title: string
+  shortTitle: string
+  status: string
+  background: string
+  backgroundToken: string
+  defaultResultLook: Look
+  defaultFrame: FrameId
+  filterSide: LookSide
+  horror: boolean
+}
+
+export const WORLD_CONFIG: Record<ThemeId, WorldConfig> = {
+  sweet: {
+    theme: 'sweet',
+    title: '♥ THE SWEET SIDE — photo studio.exe',
+    shortTitle: 'The Sweet Side',
+    status: 'A SOFT PLACE TO KEEP A MOMENT',
+    background: '/arts/bg-sweet.webp',
+    defaultResultLook: 'filter:retro-digital-cold-ccd',
+    defaultFrame: 'doodle',
+    filterSide: 'sweet',
+    horror: false,
+    backgroundToken: '--memory-paper',
+  },
+  other: {
+    theme: 'other',
+    title: '◇ THE OTHER SIDE — photo studio.exe',
+    shortTitle: 'The Other Side',
+    status: 'THE OTHER SIDE IS WATCHING',
+    background: '/arts/bg-bitter.webp',
+    defaultResultLook: 'filter:black-and-white-soft-mono',
+    defaultFrame: 'nightmare',
+    filterSide: 'other',
+    horror: true,
+    backgroundToken: '--memory-night',
+  },
+  christmas: {
+    theme: 'christmas',
+    title: '★ CHRISTMAS EDITION — photo studio.exe',
+    shortTitle: 'Christmas Edition',
+    status: 'A VINTAGE CHRISTMAS KEEPSAKE',
+    background: '/arts/christmas-desktop-3344x1882.webp',
+    backgroundToken: '--memory-cream',
+    defaultResultLook: 'filter:film-gold-200',
+    defaultFrame: 'christmas',
+    filterSide: 'sweet',
+    horror: false,
+  },
+  halloween: {
+    theme: 'halloween',
+    title: '☾ HALLOWEEN EDITION — photo studio.exe',
+    shortTitle: 'Halloween Edition',
+    status: 'A MOONLIT KAWAII KEEPSAKE',
+    background: '/arts/halloween-wallpaper-3344x1882.webp',
+    backgroundToken: '--memory-night',
+    defaultResultLook: 'filter:film-cinestill-800t',
+    defaultFrame: 'halloween',
+    filterSide: 'other',
+    horror: false,
+  },
+}
+
+export const isSeasonalTheme = (theme: ThemeId) => theme === 'christmas' || theme === 'halloween'

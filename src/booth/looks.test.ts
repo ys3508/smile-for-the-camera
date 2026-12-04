@@ -61,12 +61,21 @@ describe('Photoditor looks wrapper', () => {
     ])
   })
 
-  it.each(['sweet', 'other'] as const)('contains all 237 vendor looks exactly once in regular %s categories', (side) => {
+  it.each(['sweet', 'other'] as const)('contains no duplicate looks in regular %s categories', (side) => {
     const looks = lookCategories(side)
       .filter((category) => !category.recommended)
       .flatMap((category) => category.looks)
-    expect(looks).toHaveLength(237)
-    expect(new Set(looks).size).toBe(237)
+    expect(looks.length).toBeGreaterThan(0)
+    expect(new Set(looks).size).toBe(looks.length)
+  })
+
+  it('keeps experimental effect groups exclusive to Other Side', () => {
+    const sweet = lookCategories('sweet').map((category) => category.label)
+    const other = lookCategories('other').map((category) => category.label)
+    for (const label of ['Strange', 'Print & Sketch', 'Glitch & Screen']) {
+      expect(sweet).not.toContain(label)
+      expect(other).toContain(label)
+    }
   })
 
   it.each(['sweet', 'other'] as const)('keeps recommended %s looks in their regular categories', (side) => {

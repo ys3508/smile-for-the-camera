@@ -336,6 +336,7 @@
         "filter:sunset-peach-sorbet",
         "filter:pastel-cotton-candy",
         "filter:retro-digital-warm-ccd",
+        "filter:retro-digital-cold-ccd",
         "effect:glow"
       ],
       "order": [
@@ -360,15 +361,13 @@
         "Landscape",
         "Food",
         "Cross Process",
-        "Duotone",
-        "Glitch & Screen",
-        "Print & Sketch",
-        "Strange"
+        "Duotone"
       ]
     },
     "other": {
       "recommendedLabel": "Strange Picks",
       "recommended": [
+        "filter:black-and-white-soft-mono",
         "filter:retro-digital-camcorder",
         "filter:retro-digital-ccd-2004",
         "filter:retro-digital-early-phone",

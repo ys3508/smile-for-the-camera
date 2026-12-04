@@ -23,6 +23,10 @@ export interface RunOptions {
   upTo?: number
   /** Awaited after the count reaches 1 and before the shutter. Lets a caller hold the count. */
   beforeShutter?: (index: number) => Promise<void>
+  /** Milliseconds per 3-2-1 step. Defaults to the classic booth timing. */
+  countStepMs?: number
+  /** Synchronous presentation hook. It never delays the countdown or capture. */
+  onCountdown?: (index: number, value: 3 | 2 | 1) => void
 }
 
 export interface CaptureOptions {
@@ -246,7 +250,8 @@ export function createBooth(deps: BoothDeps = {}): Booth {
       while (state.shots.length < upTo) {
         for (const n of [3, 2, 1] as const) {
           dispatch({ type: 'countdown', value: n })
-          await sleep(COUNT_STEP_MS, abort.signal)
+          opts.onCountdown?.(state.shots.length, n)
+          await sleep(opts.countStepMs ?? COUNT_STEP_MS, abort.signal)
         }
         if (opts.beforeShutter) await withAbort(opts.beforeShutter(state.shots.length))
         await capture()

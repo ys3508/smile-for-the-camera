@@ -12,11 +12,13 @@ import type {
 import { FramePicker } from './FramePicker.tsx'
 import { FilterPicker } from './Toolbar.tsx'
 import { Window } from './Window.tsx'
+import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
 
 const COLOR_TOKENS = ['--memory-paper', '--memory-pink', '--memory-lavender', '--memory-blue', '--memory-night', '--memory-cream'] as const
 const cssColor = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim()
 const FRAME_LABEL: Record<CompositionFrame, string> = {
   plain: 'No frame', doodle: 'Doodle', ribbon: 'Ribbon', diary: 'Digital diary', nightmare: 'Sweet nightmare',
+  christmas: 'Christmas keepsake', halloween: 'Moonlit Halloween',
 }
 
 function newSticker(shape: StickerShape, index: number): PlacedSticker {
@@ -37,7 +39,7 @@ export function CustomizeScreen({
   booth,
   state,
   initialLayout,
-  world = 'sweet',
+  theme = 'sweet',
   onBack,
   onAgain,
   onHome,
@@ -45,14 +47,15 @@ export function CustomizeScreen({
   booth: Booth
   state: BoothState
   initialLayout: PhotoLayout
-  world?: 'sweet' | 'other'
+  theme?: ThemeId
   onBack: () => void
   onAgain: () => void
   onHome: () => void
 }) {
+  const config = WORLD_CONFIG[theme]
   const [layout, setLayout] = useState(initialLayout)
-  const [background, setBackground] = useState(() => cssColor(world === 'sweet' ? '--memory-paper' : '--memory-night'))
-  const [frame, setFrame] = useState<CompositionFrame>('plain')
+  const [background, setBackground] = useState(() => cssColor(config.backgroundToken))
+  const [frame, setFrame] = useState<CompositionFrame>(config.defaultFrame)
   const [stickers, setStickers] = useState<PlacedSticker[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [url, setUrl] = useState<string | null>(null)
@@ -90,7 +93,7 @@ export function CustomizeScreen({
   const chosen = stickers.find((sticker) => sticker.id === selected)
 
   return (
-    <main className={`stage customize-stage ${world === 'other' ? 'other-customize' : ''}`}>
+    <main className={`stage customize-stage theme-${theme} ${config.horror ? 'other-customize' : ''}`}>
       <Window variant="device" title="decorate your memory.exe" headingLevel={1} className="app-window customize-window">
         <div className="customize-content">
           <header><p className="eyebrow">Step 5 of 6</p><h1>Make it yours</h1><p>The preview is the file you’ll save — no surprise decorations later.</p></header>
@@ -115,7 +118,7 @@ export function CustomizeScreen({
               </div>
               <div className="customizer-panel">
                 {panel === 'layout' && <div className="compact-options"><button type="button" aria-pressed={layout === 'strip'} onClick={() => setLayout('strip')}>Classic Strip</button><button type="button" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}>2 × 2 Grid</button></div>}
-                {panel === 'filters' && <FilterPicker value={state.filter} amount={state.filterAmount} side={world} onChange={(look) => booth.setFilter(look)} onAmount={(amount) => booth.setFilterAmount(amount)} />}
+                {panel === 'filters' && <FilterPicker value={state.filter} amount={state.filterAmount} side={config.filterSide} onChange={(look) => booth.setFilter(look)} onAmount={(amount) => booth.setFilterAmount(amount)} />}
                 {panel === 'colors' && <div className="color-controls"><div className="color-swatches">{COLOR_TOKENS.map((token) => { const color = cssColor(token); return <button key={token} type="button" aria-label={`Use ${color}`} aria-pressed={background === color} style={{ background: `var(${token})` }} onClick={() => setBackground(color)} /> })}</div><label>Custom color <input type="color" value={background} onChange={(e) => setBackground(e.currentTarget.value)} /></label><label>HEX <input value={background} pattern="#[0-9a-fA-F]{6}" maxLength={7} onChange={(e) => /^#[0-9a-fA-F]{0,6}$/.test(e.currentTarget.value) && setBackground(e.currentTarget.value)} /></label></div>}
                 {panel === 'frames' && <div className="frame-controls"><button type="button" className={frame === 'plain' ? 'selected' : ''} onClick={() => setFrame('plain')}>No frame · clean</button><FramePicker value={frame === 'plain' ? 'doodle' : frame} onChange={setFrame} /> <p>{FRAME_LABEL[frame]}</p></div>}
                 {panel === 'stickers' && <div className="sticker-controls"><p>Each shape is an independent, solid-color object.</p><div className="compact-options"><button type="button" onClick={() => { const item = newSticker('circle', stickers.length); setStickers((all) => [...all, item]); setSelected(item.id) }}>● Add circle</button><button type="button" onClick={() => { const item = newSticker('star', stickers.length); setStickers((all) => [...all, item]); setSelected(item.id) }}>★ Add star</button><button type="button" onClick={() => { const item = newSticker('sparkle', stickers.length); setStickers((all) => [...all, item]); setSelected(item.id) }}>✦ Add sparkle</button><button type="button" onClick={() => setStickers((all) => [...all, ...stickerGroup('dots', all.length)])}>Multicolor dot group</button><button type="button" onClick={() => setStickers((all) => [...all, ...stickerGroup('sparkles', all.length)])}>Multicolor star group</button></div>{chosen && <div className="sticker-properties"><label>Color <input type="color" value={chosen.color} onChange={(e) => updateSticker(chosen.id, { color: e.currentTarget.value })} /></label><label>Size <input type="range" min="3" max="18" value={chosen.size * 100} onChange={(e) => updateSticker(chosen.id, { size: Number(e.currentTarget.value) / 100 })} /></label><button type="button" onClick={() => { setStickers((all) => all.filter((item) => item.id !== chosen.id)); setSelected(null) }}>Remove sticker</button></div>}</div>}

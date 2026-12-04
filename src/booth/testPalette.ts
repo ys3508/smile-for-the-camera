@@ -13,5 +13,8 @@ export const testPalette: Palette = {
   canvasInk: 'ink',
   canvasLight: 'light',
   canvasShadow: 'shadow',
-  frames: { doodle: frame(1), ribbon: frame(2), diary: frame(3), nightmare: frame(4) },
+  frames: {
+    doodle: frame(1), ribbon: frame(2), diary: frame(3), nightmare: frame(4),
+    christmas: frame(5), halloween: frame(6),
+  },
 }

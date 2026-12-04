@@ -50,9 +50,5 @@ export function createDemoBooth(synth?: Synth): Booth {
       paint(shot % 4)
       return bitmap
     },
-    sleep: async (_ms, signal) => {
-      if (signal.aborted) throw new DOMException('Booth ended', 'AbortError')
-      await new Promise((resolve) => setTimeout(resolve, 12))
-    },
   })
 }

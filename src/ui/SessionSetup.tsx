@@ -2,25 +2,29 @@ import { useState } from 'react'
 import type { PhotoLayout } from '../booth/index.ts'
 import { Window } from './Window.tsx'
 import { validateUpload } from './uploadValidation.ts'
+import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
 
 export type PhotoSource = 'camera' | 'upload'
 export interface SessionChoice {
   layout: PhotoLayout
   source: PhotoSource
+  timerMs: 1500 | 3000 | 4500
   files?: readonly File[]
 }
 
 export function SessionSetup({
-  world,
+  theme,
   onContinue,
   onBack,
 }: {
-  world: 'sweet' | 'other'
+  theme: ThemeId
   onContinue: (choice: SessionChoice) => void
   onBack: () => void
 }) {
+  const config = WORLD_CONFIG[theme]
   const [layout, setLayout] = useState<PhotoLayout>('strip')
   const [source, setSource] = useState<PhotoSource>('camera')
+  const [timerMs, setTimerMs] = useState<SessionChoice['timerMs']>(3000)
   const [files, setFiles] = useState<readonly File[]>([])
   const [error, setError] = useState<string | null>(null)
   const chooseFiles = (next: FileList | null) => {
@@ -29,10 +33,10 @@ export function SessionSetup({
     setError(selected.length ? validateUpload(selected) : null)
   }
   return (
-    <main className={`stage session-setup-stage ${world === 'other' ? 'other-setup' : ''}`}>
+    <main className={`stage session-setup-stage theme-${theme} ${config.horror ? 'other-setup' : ''}`}>
       <Window
         variant="device"
-        title={`${world === 'sweet' ? '♡ sweet' : '◇ other'} session setup.exe`}
+        title={`${config.shortTitle} · session setup.exe`}
         headingLevel={1}
         className="app-window setup-window"
       >
@@ -52,19 +56,18 @@ export function SessionSetup({
               <button
                 type="button"
                 aria-pressed={layout === 'grid'}
-                disabled={world === 'other' && source === 'camera'}
                 onClick={() => setLayout('grid')}
               >
                 <span className="layout-icon grid-icon" aria-hidden="true"><i /><i /><i /><i /></span>
                 <strong>Photo Grid</strong>
-                <small>{world === 'other' && source === 'camera' ? 'available with Upload Photos here' : 'a square 2 × 2 keepsake'}</small>
+                <small>a square 2 × 2 keepsake</small>
               </button>
             </div>
           </fieldset>
           <fieldset className="setup-group">
             <legend>2 · Choose a photo source</legend>
             <div className="setup-choice-row source-row">
-              <button type="button" aria-pressed={source === 'camera'} onClick={() => { setSource('camera'); if (world === 'other') setLayout('strip'); setError(null) }}>
+              <button type="button" aria-pressed={source === 'camera'} onClick={() => { setSource('camera'); setError(null) }}>
                 <span aria-hidden="true">◉</span><strong>Take Photos</strong><small>use this device’s camera</small>
               </button>
               <button type="button" aria-pressed={source === 'upload'} onClick={() => setSource('upload')}>
@@ -80,6 +83,22 @@ export function SessionSetup({
             )}
             {error && <p className="form-error" role="alert">{error}</p>}
           </fieldset>
+          <fieldset className="setup-group">
+            <legend>3 · Choose a timer</legend>
+            <div className="setup-choice-row timer-choice-row">
+              {([1500, 3000, 4500] as const).map((value) => (
+                <button key={value} type="button" aria-pressed={timerMs === value} onClick={() => setTimerMs(value)}>
+                  <strong>{value / 1000}s</strong><small>{value === 1500 ? 'quick' : value === 3000 ? 'classic' : 'unhurried'}</small>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          {config.horror && source === 'camera' && (
+            <aside className="horror-consent-note" aria-label="The Other Side notice">
+              <strong>A little warning from the other side ◇</strong>
+              <p>This session includes unexpected visual effects, one short sound, and four automatic photographs. Press Esc or Exit at any time.</p>
+            </aside>
+          )}
           <div className="setup-actions">
             <button type="button" onClick={onBack}>Back home</button>
             <button
@@ -89,7 +108,7 @@ export function SessionSetup({
               onClick={() => {
                 const issue = source === 'upload' ? validateUpload(files) : null
                 if (issue) return setError(issue)
-                onContinue({ layout, source, files: source === 'upload' ? files : undefined })
+                onContinue({ layout, source, timerMs, files: source === 'upload' ? files : undefined })
               }}
             >
               {source === 'camera' ? 'Open camera' : 'Review my photos'}

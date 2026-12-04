@@ -12,6 +12,7 @@ export function ReviewScreen({
   onRetakeAll,
   onCustomize,
   onHome,
+  original = false,
 }: {
   booth: Booth
   state: BoothState
@@ -21,6 +22,7 @@ export function ReviewScreen({
   onRetakeAll: () => void
   onCustomize: () => void
   onHome: () => void
+  original?: boolean
 }) {
   const [selected, setSelected] = useState(0)
   const replace = useRef<HTMLInputElement>(null)
@@ -36,7 +38,7 @@ export function ReviewScreen({
         <div className="review-content">
           <header><p className="eyebrow">Step 4 of 6</p><h1>Keep these four?</h1><p>Nothing is final yet. Pick one photo to replace, change the order, or start over.</p></header>
           <div className="review-layout" data-layout={layout}>
-            <Tray shots={state.shots} filter={state.filter} amount={state.filterAmount} onSelect={setSelected} selectedIndex={selected} label="Review four photos" layout={layout} />
+            <Tray shots={state.shots} filter={original ? 'none' : state.filter} amount={state.filterAmount} onSelect={setSelected} selectedIndex={selected} label="Review four photos" layout={layout} />
             <aside className="review-tools">
               <p><strong>Photo {selected + 1}</strong> selected</p>
               <div className="order-buttons">

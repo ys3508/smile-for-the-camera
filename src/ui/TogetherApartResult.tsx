@@ -6,6 +6,7 @@ import { downloadJson, parseCompletion, readLetterFile } from '../together-apart
 import { completeRemoteInvitation, createRemoteInvitation, remoteConfig } from '../together-apart/remote.ts'
 import { INVITE_LIFETIME_MS, TOGETHER_VERSION } from '../together-apart/types.ts'
 import type { CompletionLetter, Invitation } from '../together-apart/types.ts'
+import type { TogetherTheme } from '../together-apart/types.ts'
 import { STRIP_FILENAME } from './ResultScreen.tsx'
 import { Heart, PearlChain, Star } from './Stickers.tsx'
 import { Tray } from './Tray.tsx'
@@ -19,6 +20,7 @@ export interface TogetherApartResultProps {
   onRetake: (index: number) => void
   onAgain: () => void
   onHome: () => void
+  theme?: TogetherTheme
 }
 
 function dataDownload(value: string, filename: string) {
@@ -33,6 +35,7 @@ export function TogetherApartResult({
   onRetake,
   onAgain,
   onHome,
+  theme = 'sweet',
 }: TogetherApartResultProps) {
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -66,6 +69,7 @@ export function TogetherApartResult({
         createdAt: now.toISOString(),
         expiresAt: new Date(now.getTime() + INVITE_LIFETIME_MS).toISOString(),
         frame: state.frame,
+        theme,
         photos: await prepareParticipantPhotos(state),
       }
       if (remote) {
@@ -100,6 +104,7 @@ export function TogetherApartResult({
         expiresAt: invitation.expiresAt,
         completedAt: new Date().toISOString(),
         frame: invitation.frame,
+        theme: invitation.theme,
         photos: guestPhotos,
         strip: dataUrl,
       }

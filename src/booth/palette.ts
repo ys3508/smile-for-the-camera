@@ -67,6 +67,9 @@ export function readPalette(el: Element = document.documentElement): Palette {
     canvasInk: v('--canvas-ink'),
     canvasLight: v('--canvas-light'),
     canvasShadow: v('--canvas-shadow'),
-    frames: { doodle: frame(1), ribbon: frame(2), diary: frame(3), nightmare: frame(4) },
+    frames: {
+      doodle: frame(1), ribbon: frame(2), diary: frame(3), nightmare: frame(4),
+      christmas: frame(5), halloween: frame(6),
+    },
   }
 }

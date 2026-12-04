@@ -22,6 +22,7 @@ function validCommon(value: unknown): value is Record<string, unknown> {
     typeof v.createdAt === 'string' &&
     typeof v.expiresAt === 'string' &&
     FRAME_IDS.includes(v.frame as never) &&
+    (v.theme === undefined || ['sweet', 'christmas', 'halloween'].includes(v.theme as string)) &&
     Array.isArray(v.photos) &&
     v.photos.length === 4 &&
     v.photos.every(isDataImage)

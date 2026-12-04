@@ -36,6 +36,7 @@ export async function createRemoteInvitation(invitation: InvitationLetter): Prom
     inviteUrl,
     expiresAt: invitation.expiresAt,
     createdAt: invitation.createdAt,
+    theme: invitation.theme,
   }
   saveHostSession(session)
   return session

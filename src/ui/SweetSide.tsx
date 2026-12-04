@@ -22,6 +22,7 @@ import type { Invitation } from '../together-apart/types.ts'
 import { fetchRemoteInvitation } from '../together-apart/remote.ts'
 import { parseInvitation } from '../together-apart/letters.ts'
 import { createDemoBooth } from './demoBooth.ts'
+import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
 
 export interface SweetSideProps {
   onExit: () => void
@@ -30,9 +31,8 @@ export interface SweetSideProps {
   initialExperience?: 'solo' | 'together'
   /** App navigation uses the new staged journey; direct legacy embeds remain compatible. */
   guidedSetup?: boolean
+  theme?: ThemeId
 }
-
-const TITLE = '♥ THE SWEET SIDE — photo studio.exe'
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
   return (
@@ -50,17 +50,20 @@ export function SweetSide({
   inviteToken = null,
   initialExperience = 'solo',
   guidedSetup = false,
+  theme = 'sweet',
 }: SweetSideProps) {
   const query = new URLSearchParams(location.search)
   const mockInviteUrl = import.meta.env.DEV ? query.get('mockInvite') : null
   const [session, setSession] = useState(0)
+  const [sessionTheme, setSessionTheme] = useState<ThemeId>(theme)
+  const config = WORLD_CONFIG[sessionTheme]
   const [experience, setExperience] = useState<Experience>(
     inviteToken || mockInviteUrl ? 'together-loading' : initialExperience === 'together' ? 'together-intro' : 'solo',
   )
   const [invitation, setInvitation] = useState<Invitation | null>(null)
   const [inviteError, setInviteError] = useState<string | null>(null)
   const [completedStrip, setCompletedStrip] = useState<string | null>(null)
-  const [choice, setChoice] = useState<SessionChoice | null>(guidedSetup ? null : { layout: 'strip', source: 'camera' })
+  const [choice, setChoice] = useState<SessionChoice | null>(guidedSetup ? null : { layout: 'strip', source: 'camera', timerMs: 3000 })
   const [soloStage, setSoloStage] = useState<SoloStage>(guidedSetup ? 'setup' : 'capture')
   const captureActive =
     (experience === 'solo' && choice !== null) || experience === 'together-host' || experience === 'together-guest'
@@ -69,6 +72,18 @@ export function SweetSide({
   const booth = useBooth(makeBooth ?? (demo ? createDemoBooth : undefined), session, captureActive, autoStart)
   const state = useBoothState(booth)
   const shutterEnabled = booth !== null && state.phase === 'ready' && state.shots.length === 0
+  const togetherTheme = sessionTheme === 'other' ? 'sweet' : sessionTheme
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = sessionTheme
+    return () => { document.documentElement.dataset.theme = theme }
+  }, [sessionTheme, theme])
+
+  useEffect(() => {
+    if (!booth) return
+    if (state.shots.length === 0) booth.setFrame(config.defaultFrame)
+    if (state.phase === 'done' && sessionTheme !== 'sweet') booth.setFilter(config.defaultResultLook)
+  }, [booth, config.defaultFrame, config.defaultResultLook, sessionTheme, state.phase, state.shots.length])
 
   useEffect(() => {
     booth?.synth.setCap(0.3)
@@ -107,6 +122,7 @@ export function SweetSide({
     opening
       .then((opened) => {
         if (cancelled) return
+        setSessionTheme(opened.theme ?? 'sweet')
         setInvitation(opened)
         setExperience('together-guest')
       })
@@ -163,7 +179,7 @@ export function SweetSide({
   if (experience === 'solo' && !choice) {
     return (
       <SessionSetup
-        world="sweet"
+        theme={sessionTheme}
         onBack={onExit}
         onContinue={(next) => {
           setChoice(next)
@@ -185,11 +201,13 @@ export function SweetSide({
           setExperience('together-host')
         }}
         onOpenInvitation={(opened) => {
+          setSessionTheme(opened.theme ?? 'sweet')
           setInvitation(opened)
           setSession((n) => n + 1)
           setExperience('together-guest')
         }}
-        onOpenCompletion={(strip) => {
+        onOpenCompletion={(strip, _expiresAt, completionTheme) => {
+          if (completionTheme) setSessionTheme(completionTheme)
           setCompletedStrip(strip)
           setExperience('together-complete')
         }}
@@ -225,7 +243,7 @@ export function SweetSide({
   }
 
   const shell = (title: string, children: ReactNode, level: 1 | 2 = 1) => (
-    <main className="stage screen-booth">
+    <main className={`stage screen-booth theme-${sessionTheme}`}>
       <div className="device-scene booth-scene">
         <Window
           variant="device"
@@ -279,6 +297,7 @@ export function SweetSide({
           state={state}
           role={experience === 'together-host' ? 'host' : 'guest'}
           invitation={invitation ?? undefined}
+          theme={togetherTheme}
           onRetake={(index) => {
             booth.retake(index).catch(() => {
               /* shown through booth state */
@@ -307,6 +326,7 @@ export function SweetSide({
           booth={booth}
           state={state}
           initialLayout={choice?.layout ?? 'strip'}
+          theme={sessionTheme}
           onBack={() => setSoloStage('review')}
           onAgain={() => { setChoice(null); setSoloStage('setup'); setSession((n) => n + 1) }}
           onHome={onExit}
@@ -332,7 +352,7 @@ export function SweetSide({
   const shotNo = String(shotIndex + 1).padStart(2, '0')
 
   return shell(
-    TITLE,
+    config.title,
     <>
       <div className="booth-grid">
         <div className="booth-left">

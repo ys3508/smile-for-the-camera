@@ -61,7 +61,7 @@ describe('camera lifecycle', () => {
 })
 
 describe('App', () => {
-  it('The Other Side selection does not request the camera, then Just Me shows consent', () => {
+  it('The Other Side selection and shared setup do not request the camera before Open camera', () => {
     const gum = vi.fn()
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: gum } })
     render(<App />)
@@ -70,9 +70,9 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Smile for the Camera' })).toBeTruthy()
     expect(document.querySelector('.consent-window')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /Just Me/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Open camera' }))
     expect(screen.queryByRole('heading', { name: 'Smile for the Camera' })).toBeNull()
-    expect(document.querySelector('.consent-window')).not.toBeNull()
+    expect(screen.getByRole('heading', { name: 'Make your little photo memory' })).toBeTruthy()
+    expect(gum).not.toHaveBeenCalled()
   })
 
   it('The Sweet Side opens the booth, and Back returns to the landing screen', async () => {

@@ -35,6 +35,12 @@ describe('portable Together, Apart letters', () => {
     expect(parseInvitation(JSON.stringify(value), now.getTime())).toEqual(value)
   })
 
+  it('preserves a seasonal theme while remaining compatible with older theme-less letters', () => {
+    expect(parseInvitation(JSON.stringify(invitation({ theme: 'christmas' })), now.getTime()).theme).toBe('christmas')
+    expect(parseInvitation(JSON.stringify(invitation()), now.getTime()).theme).toBeUndefined()
+    expect(() => parseInvitation(JSON.stringify({ ...invitation(), theme: 'other' }), now.getTime())).toThrow(/valid/i)
+  })
+
   it('rejects expired and malformed invitations', () => {
     expect(() => parseInvitation(JSON.stringify(invitation({ expiresAt: now.toISOString() })), now.getTime())).toThrow(/expired/i)
     expect(() => parseInvitation('{"kind":"something-else"}', now.getTime())).toThrow(/valid/i)

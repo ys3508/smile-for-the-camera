@@ -77,6 +77,7 @@
   --color-polaroid-dark: var(--grey-soft);
   --color-night: var(--plum-black);
   --color-preview-bg: var(--plum-black);
+  --surface-horror-fake: color-mix(in srgb, var(--plum-black) 34%, transparent);
 
   /* Radii: pixel-ish and small */
   --radius-sm: 2px;
@@ -180,6 +181,18 @@
   --memory-cream: #f4e7c8;
   --memory-hot: #ff5ea8;
   --memory-violet: #8d62ff;
+  --christmas-accent: #9d3142;
+  --christmas-pine: #435e4b;
+  --christmas-cream: #f5ead5;
+  --christmas-champagne: #c8aa70;
+  --halloween-plum: #241329;
+  --halloween-violet: #784990;
+  --halloween-lilac: #dfc6eb;
+  --halloween-rose: #c06aaf;
+  --surface-christmas-panel: color-mix(in srgb, var(--christmas-cream) 88%, var(--paper));
+  --surface-halloween-panel: color-mix(in srgb, var(--halloween-plum) 94%, var(--halloween-violet));
+  --filter-card-hover: drop-shadow(0 8px 5px color-mix(in srgb, var(--color-ink) 26%, transparent));
+  --shadow-seasonal-title: 0 1px 0 var(--color-surface), 2px 2px 0 color-mix(in srgb, var(--color-ink) 30%, transparent);
   /* 1 Doodle Purikura: plum border, marker-pink doodles */
   --frame-1-bg: var(--plum-black);
   --frame-1-ink: var(--paper);
@@ -204,4 +217,16 @@
   --frame-4-a: var(--pink-dust);
   --frame-4-b: var(--paper);
   --frame-4-c: var(--mauve);
+  /* 5 Christmas Keepsake: vintage cream, ribbon red, forest green and champagne. */
+  --frame-5-bg: #f6ecd9;
+  --frame-5-ink: #57372f;
+  --frame-5-a: #a93045;
+  --frame-5-b: #c7a868;
+  --frame-5-c: #4f6a57;
+  /* 6 Moonlit Halloween: plum, lavender, lilac and near-black. */
+  --frame-6-bg: #2b1834;
+  --frame-6-ink: #130b17;
+  --frame-6-a: #b56bd2;
+  --frame-6-b: #e6c9f0;
+  --frame-6-c: #f1d7ff;
 }

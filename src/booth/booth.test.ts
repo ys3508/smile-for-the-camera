@@ -309,6 +309,34 @@ describe('booth', () => {
       expect(order).toEqual(['before0', 'shutter', 'before1', 'shutter'])
     })
 
+    it('onCountdown observes each step without adding a pause or changing capture order', async () => {
+      const t = setup()
+      await t.booth.start()
+      const onCountdown = vi.fn()
+      await t.booth.runSequence({ upTo: 3, countStepMs: 500, onCountdown })
+      expect(onCountdown.mock.calls).toEqual([
+        [0, 3], [0, 2], [0, 1],
+        [1, 3], [1, 2], [1, 1],
+        [2, 3], [2, 2], [2, 1],
+      ])
+      expect(t.booth.state.shots).toHaveLength(3)
+      expect(t.sleeps.filter((ms) => ms === 500)).toHaveLength(9)
+    })
+
+    it.each([1500, 3000, 4500] as const)('honors the %d ms session timer for all first-three countdown steps', async (timerMs) => {
+      const t = setup()
+      await t.booth.start()
+      const step = timerMs / 3
+      await t.booth.runSequence({ upTo: 3, countStepMs: step })
+      expect(t.sleeps).toEqual([
+        step, step, step, 1000,
+        step, step, step, 1000,
+        step, step, step,
+      ])
+      expect(t.booth.state.shots).toHaveLength(3)
+      expect(t.booth.cameraLive).toBe(true)
+    })
+
     it('end() aborts a pending beforeShutter', async () => {
       const t = setup()
       await t.booth.start()

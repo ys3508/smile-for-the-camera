@@ -4,8 +4,8 @@ export type Img = ImageBitmap | HTMLCanvasElement
 
 export const SHOT_COUNT = 4
 
-export type FrameId = 'doodle' | 'ribbon' | 'diary' | 'nightmare'
-export const FRAME_IDS: readonly FrameId[] = ['doodle', 'ribbon', 'diary', 'nightmare']
+export type FrameId = 'doodle' | 'ribbon' | 'diary' | 'nightmare' | 'christmas' | 'halloween'
+export const FRAME_IDS: readonly FrameId[] = ['doodle', 'ribbon', 'diary', 'nightmare', 'christmas', 'halloween']
 
 export type CameraErrorKind = 'denied' | 'no-device' | 'failed'
 

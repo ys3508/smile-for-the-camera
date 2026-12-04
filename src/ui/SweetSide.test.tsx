@@ -16,13 +16,13 @@ async function readyShutter() {
 }
 
 describe('FramePicker', () => {
-  it('offers exactly four frames, marks the selected one, supports keyboard', () => {
+  it('offers the original and seasonal frames, marks the selected one, supports keyboard', () => {
     const onChange = vi.fn()
     render(<FramePicker value="doodle" onChange={onChange} />)
     const radios = screen.getAllByRole('radio')
-    expect(radios).toHaveLength(4)
-    expect(radios.map((r) => r.textContent)).toEqual(['Doodle Purikura', 'Ribbon Scrapbook', 'Digital Diary', 'Sweet Nightmare'])
-    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false'])
+    expect(radios).toHaveLength(6)
+    expect(radios.map((r) => r.textContent)).toEqual(['Doodle Purikura', 'Ribbon Scrapbook', 'Digital Diary', 'Sweet Nightmare', 'Christmas Keepsake', 'Moonlit Halloween'])
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false', 'false', 'false'])
     fireEvent.keyDown(radios[0], { key: 'ArrowRight' })
     expect(onChange).toHaveBeenCalledWith('ribbon')
     fireEvent.click(radios[2])
@@ -59,7 +59,7 @@ describe('SweetSide setup', () => {
     render(<SweetSide onExit={() => {}} makeBooth={t.make} />)
     await readyShutter()
     const frames = within(screen.getByRole('radiogroup', { name: 'Frame' })).getAllByRole('radio')
-    expect(frames).toHaveLength(4)
+    expect(frames).toHaveLength(6)
     expect(frames[0].getAttribute('aria-checked')).toBe('true')
     const filters = within(screen.getByRole('radiogroup', { name: 'Filter' })).getAllByRole('radio')
     expect(filters.map((f) => f.textContent)).toEqual([
@@ -78,6 +78,7 @@ describe('SweetSide setup', () => {
       'Peach Sorbet',
       'Cotton Candy',
       'Warm CCD',
+      'Cold CCD',
       'Soft Glow',
     ])
     expect(filters[0].getAttribute('aria-checked')).toBe('true')

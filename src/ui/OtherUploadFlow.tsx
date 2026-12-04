@@ -23,6 +23,6 @@ export function OtherUploadFlow({ choice, onBack, makeBooth = createBooth }: { c
     return () => { cancelled = true }
   }, [booth, choice.files])
   if (!booth || stage === 'loading') return <main className="stage"><p role={error ? 'alert' : 'status'}>{error ?? 'Opening your four photos…'}</p>{error && <button type="button" onClick={onBack}>Back</button>}</main>
-  if (stage === 'customize') return <CustomizeScreen booth={booth} state={state} initialLayout={choice.layout} world="other" onBack={() => setStage('review')} onAgain={onBack} onHome={onBack} />
+  if (stage === 'customize') return <CustomizeScreen booth={booth} state={state} initialLayout={choice.layout} theme="other" onBack={() => setStage('review')} onAgain={onBack} onHome={onBack} />
   return <ReviewScreen booth={booth} state={state} layout={choice.layout} source="upload" onRetake={() => {}} onRetakeAll={onBack} onCustomize={() => setStage('customize')} onHome={onBack} />
 }

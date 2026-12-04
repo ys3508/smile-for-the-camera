@@ -22,6 +22,8 @@ export const FRAME_LABELS: Record<FrameId, string> = {
   ribbon: 'Ribbon Scrapbook',
   diary: 'Digital Diary',
   nightmare: 'Sweet Nightmare',
+  christmas: 'Christmas Keepsake',
+  halloween: 'Moonlit Halloween',
 }
 
 type Ctx = CanvasRenderingContext2D
@@ -355,7 +357,81 @@ const nightmare: FramePainter = (ctx, r, c) => {
   ctx.restore()
 }
 
-export const FRAME_PAINTERS: Record<FrameId, FramePainter> = { doodle, ribbon, diary, nightmare }
+/** Christmas Keepsake: cream lace, vintage red ribbon, champagne stars and tiny ornaments. */
+const christmas: FramePainter = (ctx, r, c) => {
+  const u = unit(r)
+  const T = 27 * u
+  ctx.save()
+  ring(ctx, r, T, c.bg)
+  ctx.strokeStyle = c.a
+  ctx.lineWidth = Math.max(1, 2 * u)
+  ctx.strokeRect(r.x + T, r.y + T, r.w - 2 * T, r.h - 2 * T)
+  ctx.strokeStyle = c.c
+  ctx.lineWidth = Math.max(1, u)
+  for (let x = r.x + T + 8 * u; x < r.x + r.w - T; x += 16 * u) {
+    for (const y of [r.y + T, r.y + r.h - T]) {
+      ctx.beginPath()
+      ctx.arc(x, y, 6 * u, y === r.y + T ? 0 : Math.PI, y === r.y + T ? Math.PI : Math.PI * 2)
+      ctx.stroke()
+    }
+  }
+  bow(ctx, r.x + 48 * u, r.y + 45 * u, 18 * u, c.a, c.ink)
+  bow(ctx, r.x + r.w - 48 * u, r.y + r.h - 43 * u, 13 * u, c.a, c.ink)
+  ctx.fillStyle = c.b
+  for (const [x, y, size] of [[0.36, 13, 6], [0.57, 14, 5], [0.76, 15, 7]] as const) {
+    starPath(ctx, r.x + r.w * x, r.y + y * u, size * u)
+    ctx.fill()
+  }
+  ctx.strokeStyle = c.ink
+  ctx.fillStyle = c.c
+  ctx.lineWidth = Math.max(1, u)
+  for (const x of [r.x + 49 * u, r.x + r.w - 48 * u]) {
+    const y = x < r.x + r.w / 2 ? r.y + r.h - 48 * u : r.y + 49 * u
+    ctx.beginPath()
+    ctx.arc(x, y, 12 * u, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(x, y - 12 * u)
+    ctx.lineTo(x, y - 24 * u)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+/** Moonlit Halloween: plum lace, crescent moons, bats, stars and a friendly ghost. */
+const halloween: FramePainter = (ctx, r, c) => {
+  const u = unit(r)
+  const T = 25 * u
+  ctx.save()
+  ring(ctx, r, T, c.bg)
+  ctx.strokeStyle = c.a
+  ctx.lineWidth = Math.max(1, 2 * u)
+  ctx.setLineDash([5 * u, 5 * u])
+  ctx.strokeRect(r.x + T, r.y + T, r.w - 2 * T, r.h - 2 * T)
+  ctx.setLineDash([])
+  web(ctx, r.x + r.w, r.y, -1, 1, 56 * u, c.c)
+  bat(ctx, r.x + r.w * 0.38, r.y + 18 * u, 8 * u, c.ink)
+  bat(ctx, r.x + r.w * 0.62, r.y + 17 * u, 6 * u, c.ink)
+  sheetGhost(ctx, r.x + 49 * u, r.y + r.h - 45 * u, 17 * u, c.c, c.ink)
+  pinkPumpkin(ctx, r.x + r.w - 48 * u, r.y + r.h - 42 * u, 14 * u, c.a, c.ink)
+  ctx.fillStyle = c.b
+  ctx.beginPath()
+  ctx.arc(r.x + 48 * u, r.y + 48 * u, 16 * u, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = c.bg
+  ctx.beginPath()
+  ctx.arc(r.x + 56 * u, r.y + 42 * u, 15 * u, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = c.c
+  for (const [x, y, size] of [[0.24, 0.94, 5], [0.52, 0.95, 7], [0.77, 0.93, 4]] as const) {
+    starPath(ctx, r.x + r.w * x, r.y + r.h * y, size * u)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+export const FRAME_PAINTERS: Record<FrameId, FramePainter> = { doodle, ribbon, diary, nightmare, christmas, halloween }
 
 /** Texture for the whole strip background, in the frame's palette. Deterministic. */
 export function paintFrameTexture(ctx: Ctx, id: FrameId, w: number, h: number, c: FrameColors) {
@@ -388,12 +464,31 @@ export function paintFrameTexture(ctx: Ctx, id: FrameId, w: number, h: number, c
     ctx.globalAlpha = 0.09
     ctx.fillStyle = c.ink
     for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 1.5)
-  } else {
+  } else if (id === 'nightmare') {
     ctx.globalAlpha = 0.28
     ctx.fillStyle = c.a
     for (let row = 0; row * 40 < h; row++) {
       for (let col = 0; col * 40 < w; col++) {
         if ((row + col) % 2 === 0) ctx.fillRect(col * 40, row * 40, 40, 40)
+      }
+    }
+  } else if (id === 'christmas') {
+    ctx.globalAlpha = 0.22
+    ctx.strokeStyle = c.b
+    for (let y = 24; y < h; y += 54) {
+      for (let x = 24; x < w; x += 54) {
+        starPath(ctx, x, y, 5)
+        ctx.stroke()
+      }
+    }
+  } else {
+    ctx.globalAlpha = 0.2
+    ctx.fillStyle = c.c
+    for (let y = 18; y < h; y += 44) {
+      for (let x = (Math.floor(y / 44) % 2 ? 36 : 18); x < w; x += 44) {
+        ctx.beginPath()
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2)
+        ctx.fill()
       }
     }
   }

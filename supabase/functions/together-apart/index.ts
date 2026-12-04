@@ -33,7 +33,8 @@ function validLetter(value: unknown, kind: 'together-apart-invitation' | 'togeth
   const v = value as Record<string, unknown>
   return v.version === 1 && v.kind === kind && typeof v.invitationId === 'string' && token(v.guestToken) &&
     typeof v.createdAt === 'string' && typeof v.expiresAt === 'string' &&
-    ['doodle', 'ribbon', 'diary', 'nightmare'].includes(String(v.frame)) &&
+    ['doodle', 'ribbon', 'diary', 'nightmare', 'christmas', 'halloween'].includes(String(v.frame)) &&
+    (v.theme === undefined || ['sweet', 'christmas', 'halloween'].includes(String(v.theme))) &&
     Array.isArray(v.photos) && v.photos.length === 4 && v.photos.every(image) &&
     (kind === 'together-apart-invitation' || image(v.strip))
 }

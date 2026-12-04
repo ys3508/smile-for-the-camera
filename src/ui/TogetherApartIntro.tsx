@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { InvitationLetter, SavedHostSession } from '../together-apart/types.ts'
+import type { InvitationLetter, SavedHostSession, TogetherTheme } from '../together-apart/types.ts'
 import { parseInvitation, readLetterFile } from '../together-apart/letters.ts'
 import { deleteRemoteInvitation, fetchRemoteCompletion, listHostSessions } from '../together-apart/remote.ts'
 import { Bow, Heart, PixelHeart, Star } from './Stickers.tsx'
@@ -10,7 +10,7 @@ export interface TogetherApartIntroProps {
   error?: string | null
   onStartHost: () => void
   onOpenInvitation: (invitation: InvitationLetter) => void
-  onOpenCompletion: (strip: string, expiresAt: string) => void
+  onOpenCompletion: (strip: string, expiresAt: string, theme?: TogetherTheme) => void
   onBack: () => void
 }
 
@@ -47,7 +47,7 @@ export function TogetherApartIntro({
       setMessage(null)
       const completion = await fetchRemoteCompletion(session)
       if (!completion) setMessage('Still waiting for your person’s four photos. ♡')
-      else onOpenCompletion(completion.strip, completion.expiresAt)
+      else onOpenCompletion(completion.strip, completion.expiresAt, completion.theme ?? session.theme)
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : 'The invitation could not be checked.')
     } finally {
