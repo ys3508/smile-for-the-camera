@@ -154,15 +154,14 @@ export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
 
           {!seasonal && (
             <aside className="seasonal-desktop" aria-label="Seasonal editions">
-              <button type="button" className="season-window christmas-season" onClick={() => chooseSeason('christmas')}>
-                <span className="season-titlebar">CHRISTMAS.EXE <i>×</i></span>
-                <span className="season-teaser" aria-hidden="true"><img src="/arts/christmas-transparent.webp" alt="" /></span>
-                <span className="season-copy"><strong>Christmas Edition</strong><small>Special Edition · open ↗</small></span>
-              </button>
-              <button type="button" className="season-window halloween-season" onClick={() => chooseSeason('halloween')}>
-                <span className="season-titlebar">HALLOWEEN.EXE <i>×</i></span>
+              <p className="season-caption">✦ limited editions ✦</p>
+              <button type="button" className="season-window halloween-season" aria-label="HALLOWEEN.EXE · Halloween limited edition" onClick={() => chooseSeason('halloween')}>
+                <span className="season-titlebar"><strong>HALLOWEEN</strong><i>×</i></span>
                 <span className="season-teaser" aria-hidden="true"><img src="/arts/halloween-transparent.webp" alt="" /></span>
-                <span className="season-copy"><strong>Halloween Edition</strong><small>After dark · open ↗</small></span>
+              </button>
+              <button type="button" className="season-window christmas-season" aria-label="CHRISTMAS.EXE · Christmas limited edition" onClick={() => chooseSeason('christmas')}>
+                <span className="season-titlebar"><strong>CHRISTMAS</strong><i>×</i></span>
+                <span className="season-teaser" aria-hidden="true"><img src="/arts/christmas-transparent.webp" alt="" /></span>
               </button>
             </aside>
           )}

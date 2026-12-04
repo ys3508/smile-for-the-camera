@@ -78,6 +78,11 @@
   --color-night: var(--plum-black);
   --color-preview-bg: var(--plum-black);
   --surface-horror-fake: color-mix(in srgb, var(--plum-black) 34%, transparent);
+  --filter-horror-entity: drop-shadow(7px 9px 5px rgba(9,0,10,.72)) drop-shadow(0 0 15px rgba(255,111,190,.28));
+  --filter-horror-interface: drop-shadow(5px 6px 4px rgba(0,0,0,.55));
+  --shadow-horror-done: 5px 5px 0 var(--color-ink);
+  --shadow-horror-choice: 2px 2px 0 var(--color-text-muted);
+  --shadow-horror-choice-selected: 3px 3px 0 var(--color-hot);
 
   /* Radii: pixel-ish and small */
   --radius-sm: 2px;

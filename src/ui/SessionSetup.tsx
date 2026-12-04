@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { PhotoLayout } from '../booth/index.ts'
+import type { HorrorIntensity } from './horrorSession.ts'
 import { Window } from './Window.tsx'
 import { validateUpload } from './uploadValidation.ts'
 import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
@@ -9,6 +10,7 @@ export interface SessionChoice {
   layout: PhotoLayout
   source: PhotoSource
   timerMs: 1500 | 3000 | 4500
+  horrorIntensity?: HorrorIntensity
   files?: readonly File[]
 }
 
@@ -25,6 +27,7 @@ export function SessionSetup({
   const [layout, setLayout] = useState<PhotoLayout>('strip')
   const [source, setSource] = useState<PhotoSource>('camera')
   const [timerMs, setTimerMs] = useState<SessionChoice['timerMs']>(3000)
+  const [horrorIntensity, setHorrorIntensity] = useState<HorrorIntensity>('gentle')
   const [files, setFiles] = useState<readonly File[]>([])
   const [error, setError] = useState<string | null>(null)
   const chooseFiles = (next: FileList | null) => {
@@ -97,6 +100,14 @@ export function SessionSetup({
             <aside className="horror-consent-note" aria-label="The Other Side notice">
               <strong>A little warning from the other side ◇</strong>
               <p>This session includes unexpected visual effects, one short sound, and four automatic photographs. Press Esc or Exit at any time.</p>
+              <div className="horror-intensity-choice" role="radiogroup" aria-label="Horror intensity">
+                <button type="button" role="radio" aria-checked={horrorIntensity === 'gentle'} onClick={() => setHorrorIntensity('gentle')}>
+                  Gentle <small>clear, a little farther</small>
+                </button>
+                <button type="button" role="radio" aria-checked={horrorIntensity === 'full'} onClick={() => setHorrorIntensity('full')}>
+                  Full <small>faster, closer</small>
+                </button>
+              </div>
             </aside>
           )}
           <div className="setup-actions">
@@ -109,7 +120,7 @@ export function SessionSetup({
               onClick={() => {
                 const issue = source === 'upload' ? validateUpload(files) : null
                 if (issue) return setError(issue)
-                onContinue({ layout, source, timerMs, files: source === 'upload' ? files : undefined })
+                onContinue({ layout, source, timerMs, files: source === 'upload' ? files : undefined, horrorIntensity: config.horror ? horrorIntensity : undefined })
               }}
             >
               {source === 'camera' ? 'Continue to camera' : 'Continue to review'}

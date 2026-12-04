@@ -57,8 +57,8 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
   const [stage, setStage] = useState<Stage>('setup')
   const [moment, setMoment] = useState<HorrorMoment>('quiet')
   const [minusOne, setMinusOne] = useState(false)
-  const newHorrorPlan = () => createHorrorSession(horrorSeed ?? createHorrorSeed())!
-  const [horror, setHorror] = useState(newHorrorPlan)
+  const newHorrorPlan = (intensity: SessionChoice['horrorIntensity'] = 'gentle') => createHorrorSession(horrorSeed ?? createHorrorSeed(), intensity)!
+  const [horror, setHorror] = useState(() => newHorrorPlan())
   const runAbort = useRef<AbortController | null>(null)
   const scareTimer = useRef<number | null>(null)
   const booth = useBooth(makeBooth, session, choice !== null, choice?.source === 'camera')
@@ -98,7 +98,7 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
     return () => removeEventListener('keydown', onKey)
   })
 
-  if (!choice || stage === 'setup') return <SessionSetup theme={theme} onBack={exit} onContinue={(next) => { setChoice(next); setStage('capture'); setSession((n) => n + 1); setHorror(newHorrorPlan()) }} />
+  if (!choice || stage === 'setup') return <SessionSetup theme={theme} onBack={exit} onContinue={(next) => { setChoice(next); setStage('capture'); setSession((n) => n + 1); setHorror(newHorrorPlan(next.horrorIntensity)) }} />
   if (!booth) return null
   if (state.phase === 'error' && state.error) return <CameraErrorScreen kind={state.error} onRetry={() => booth.start().catch(() => {})} onBack={exit} />
   if (stage === 'result' && state.phase === 'done') return <SharedResultPreview booth={booth} layout={choice.layout} theme={theme} onReview={() => setStage('review')} onCustomize={() => setStage('customize')} onHome={exit} />
@@ -114,23 +114,25 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
     try {
       if (!config.horror) await booth.runSequence({ countStepMs })
       else {
+        const timing = HORROR_TIMING[horror.intensity]
         await booth.runSequence({
           upTo: 3,
           countStepMs,
           onCountdown: (index, value) => {
-            if (index !== horror.scareShot || value !== 1 || controller.signal.aborted) return
+            if (index !== horror.scareShot || value !== horror.scareCountdown || controller.signal.aborted) return
             setMoment('first-scare')
-            scareTimer.current = window.setTimeout(() => setMoment('quiet'), HORROR_TIMING.firstEncounterMs)
+            booth.synth.play('knock', { volume: timing.soundVolume * 0.65, durationMs: 100 })
+            scareTimer.current = window.setTimeout(() => setMoment('quiet'), timing.firstEncounterMs)
           },
         })
         if (scareTimer.current !== null) window.clearTimeout(scareTimer.current)
         setMoment('fake-ending')
-        await wait(HORROR_TIMING.fakeCompleteMs, controller.signal)
+        await wait(timing.fakeCompleteMs, controller.signal)
         setMoment('surprise')
         setMinusOne(true)
-        booth.synth.play('knock', { volume: HORROR_TIMING.soundVolume, durationMs: 240 })
+        booth.synth.play('knock', { volume: timing.soundVolume, durationMs: 180 })
         await nextPaint(controller.signal)
-        await wait(HORROR_TIMING.reactionCaptureMs, controller.signal)
+        await wait(timing.reactionCaptureMs, controller.signal)
         await booth.capture({ silent: true })
         setMoment('quiet')
         setMinusOne(false)
@@ -152,9 +154,9 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
         <Window variant="device" title={config.title} headingLevel={1} className="app-window booth-window" sound>
           <div className="booth-grid"><div className="booth-left"><div className="preview-wrap">
             {starting ? <p className="camera-starting" role="status">starting camera…</p> : <><PreviewStage booth={booth} filter="none" amount={1} /><span className="live">● LIVE</span>{(minusOne || state.countdown !== null) && <div className="countdown-overlay">{minusOne ? -1 : state.countdown}</div>}</>}
-            {config.horror && <HorrorOverlay moment={minusOne ? 'surprise' : moment} side={horror.side} entity={horror.entity} />}
-          </div><p className="shot-counter">SHOT {String(Math.min(state.shots.length + 1, 4)).padStart(2, '0')} / 04</p><p className="prompt">{moment === 'fake-ending' ? 'all done ♡' : config.horror ? 'stay close…' : theme === 'christmas' ? 'make a little holiday memory ★' : theme === 'halloween' ? 'moonlight, camera, smile ☾' : 'smile for the camera (>ᴗ<)'}</p><div className="capture-actions"><ShutterButton onClick={start} disabled={controlsDisabled} /><button type="button" className="capture-secondary" onClick={exit}>Exit</button></div></div>
+          </div><p className="shot-counter">SHOT {String(Math.min(state.shots.length + 1, 4)).padStart(2, '0')} / 04</p><p className="prompt">{moment === 'fake-ending' ? 'your photos are ready ♡' : config.horror ? 'stay close…' : theme === 'christmas' ? 'make a little holiday memory ★' : theme === 'halloween' ? 'moonlight, camera, smile ☾' : 'smile for the camera (>ᴗ<)'}</p><div className="capture-actions"><ShutterButton onClick={start} disabled={controlsDisabled} /><button type="button" className="capture-secondary" onClick={exit}>Exit</button></div></div>
           <aside className="booth-panel"><h2 className="panel-title">Your photos ♡</h2><Tray shots={state.shots} filter="none" amount={1} layout={choice.layout} /><p className="panel-line">Timer {choice.timerMs / 1000}s</p></aside></div>
+          {config.horror && <HorrorOverlay moment={minusOne ? 'surprise' : moment} side={horror.side} entity={horror.entity} intensity={horror.intensity} />}
         </Window>
       </div><Flash booth={booth} />
     </main>

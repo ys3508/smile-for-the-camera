@@ -420,9 +420,13 @@ a.button {
 
 .analog-timestamp {
   position: absolute;
-  left: 18px;
-  bottom: 14px;
+  right: 12px;
+  bottom: 10px;
+  left: auto;
+  padding: 3px 6px;
   color: var(--color-text-muted);
+  background: var(--surface-browser-nav);
+  border: 1px solid var(--color-rule);
   font-family: var(--font-pixel);
   font-size: 14px;
   letter-spacing: 0.08em;
@@ -432,53 +436,93 @@ a.button {
 .shared-horror-overlay {
   position: absolute;
   inset: 0;
-  z-index: 12;
+  z-index: 42;
   pointer-events: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .horror-fake-ending {
   display: grid;
   place-items: center;
+  right: 192px;
+  bottom: 68px;
   color: var(--paper);
   background: var(--surface-horror-fake);
   font-family: var(--font-pixel);
   letter-spacing: .18em;
 }
+.horror-fake-ending p {
+  padding: 16px 22px;
+  color: var(--color-ink);
+  background: var(--paper);
+  border: 2px solid var(--color-hot);
+  box-shadow: var(--shadow-horror-done);
+}
 
-.corrupted-kawaii-visitor {
+.horror-primary-entity {
   position: absolute;
-  width: 54%;
-  height: 64%;
+  z-index: 3;
+  width: 42%;
+  max-height: 92%;
+  object-fit: contain;
+  filter: var(--filter-horror-entity);
+  will-change: transform;
+}
+
+.horror-first-scare.horror-gentle .horror-primary-entity { width: 40%; animation: horror-encounter-gentle 900ms linear both; }
+.horror-first-scare.horror-full .horror-primary-entity { width: 46%; animation: horror-encounter-full 690ms linear both; }
+.horror-surprise.horror-gentle .horror-primary-entity { width: 48%; animation: horror-arrives-gentle 160ms cubic-bezier(.12,.8,.2,1) both; }
+.horror-surprise.horror-full .horror-primary-entity { width: 54%; animation: horror-arrives-full 90ms steps(2, end) both; }
+
+.horror-left .horror-primary-entity { left: -2%; top: 8%; --entity-x: -108%; --entity-y: 0%; }
+.horror-right .horror-primary-entity { right: 13%; top: 7%; --entity-x: 108%; --entity-y: 0%; }
+.horror-top .horror-primary-entity { left: 18%; top: -8%; --entity-x: 0%; --entity-y: -112%; }
+.horror-bottom .horror-primary-entity { left: 17%; bottom: -7%; --entity-x: 0%; --entity-y: 112%; }
+
+.horror-support-asset {
+  position: absolute;
   z-index: 2;
-  color: var(--paper);
-  filter: drop-shadow(5px 5px 0 var(--color-ink)) drop-shadow(0 0 12px var(--lavender));
+  object-fit: contain;
+  pointer-events: none;
+}
+.horror-watching-motif {
+  top: -3%;
+  left: 9%;
+  width: 62%;
+  opacity: .72;
+  animation: horror-support-snap 120ms steps(2, end) both;
+}
+.horror-interface-invader {
+  right: -4%;
+  bottom: -4%;
+  width: 35%;
+  opacity: .86;
+  filter: var(--filter-horror-interface);
+  animation: horror-support-snap 100ms steps(2, end) both;
 }
 
-.horror-first-scare .corrupted-kawaii-visitor { animation: visitor-encounter 820ms steps(2, end) both; }
-.horror-surprise .corrupted-kawaii-visitor { width: 65%; height: 76%; animation: visitor-arrives 140ms steps(2, end) both; }
-.horror-left .corrupted-kawaii-visitor { left: -6%; top: 20%; --visitor-x: -70%; }
-.horror-right .corrupted-kawaii-visitor { right: -6%; top: 16%; --visitor-x: 70%; transform: scaleX(-1); }
-.horror-bottom .corrupted-kawaii-visitor { right: -4%; bottom: -18%; --visitor-x: 0%; --visitor-y: 72%; }
-.visitor-body { position: absolute; inset: 0; width: 100% !important; height: 100% !important; stroke: var(--color-ink); stroke-width: .55px; paint-order: stroke fill; }
-.visitor-bow { position: absolute; left: 26%; top: 3%; color: var(--color-hot); font: 700 34px var(--font-display); }
-.visitor-eye { position: absolute; width: 15%; aspect-ratio: 1; display: grid; place-items: center; border: 3px solid var(--paper); border-radius: 50%; color: var(--color-ink); background: var(--lavender); font-size: 14px; }
-.eye-one { left: 31%; top: 34%; }.eye-two { left: 51%; top: 37%; }.eye-three { left: 44%; top: 55%; width: 11%; }
-.visitor-mouth { position: absolute; left: 43%; top: 63%; color: var(--paper); font: 700 30px var(--font-display); }
-
-@keyframes visitor-arrives {
-  from { translate: var(--visitor-x, -45%) var(--visitor-y, 20%); opacity: .25; }
-  to { translate: 0 0; opacity: 1; }
+@keyframes horror-arrives-gentle {
+  from { transform: translate(var(--entity-x), var(--entity-y)) scale(.9); }
+  to { transform: translate(0, 0) scale(1); }
 }
-
-@keyframes visitor-encounter {
-  0% { translate: var(--visitor-x, -45%) var(--visitor-y, 20%); opacity: 0; }
-  18%, 80% { translate: 0 0; opacity: 1; }
-  100% { translate: var(--visitor-x, -45%) var(--visitor-y, 20%); opacity: 0; }
+@keyframes horror-arrives-full {
+  from { transform: translate(var(--entity-x), var(--entity-y)) scale(.92); }
+  to { transform: translate(0, 0) scale(1); }
 }
-
-.horror-entity-cat .visitor-body { color: var(--paper); }
-.horror-entity-pumpkin .visitor-body { color: var(--lavender); }
+@keyframes horror-encounter-gentle {
+  0% { transform: translate(var(--entity-x), var(--entity-y)) scale(.94); }
+  18%, 80% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(var(--entity-x), var(--entity-y)) scale(.94); }
+}
+@keyframes horror-encounter-full {
+  0% { transform: translate(var(--entity-x), var(--entity-y)) scale(.96); }
+  13%, 83% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(var(--entity-x), var(--entity-y)) scale(.96); }
+}
+@keyframes horror-support-snap {
+  from { visibility: hidden; transform: translateY(-8px); }
+  to { visibility: visible; transform: translateY(0); }
+}
 
 .shared-result-content { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(240px, 1.2fr); gap: 22px; align-items: center; padding: 22px; }
 .shared-result-content header { grid-column: 1 / -1; text-align: center; }
@@ -498,11 +542,41 @@ a.button {
 }
 .horror-consent-note strong { font-family: var(--font-pixel); letter-spacing: .08em; }
 .horror-consent-note p { margin: 7px 0 0; }
+.horror-intensity-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  max-width: 520px;
+  margin: 8px auto 0;
+}
+.horror-intensity-choice button {
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--color-ink);
+  background: var(--paper);
+  border: 1px solid var(--color-text-muted);
+  box-shadow: var(--shadow-horror-choice);
+  font-family: var(--font-pixel);
+}
+.horror-intensity-choice button[aria-checked='true'] {
+  color: var(--paper);
+  background: var(--color-ink);
+  border-color: var(--color-hot);
+  box-shadow: var(--shadow-horror-choice-selected);
+}
+.horror-intensity-choice small { display: block; margin-top: 2px; font: 11px var(--font-body); }
+.other-world-booth .booth-window .device-panel { overflow: visible; }
 
 @media (max-width: 760px) {
   .shared-result-content { grid-template-columns: 1fr; padding: 12px; }
   .shared-result-content header { grid-column: 1; }
   .shared-result-print { min-height: 300px; }
+  .horror-fake-ending { right: 0; bottom: 150px; }
+  .horror-first-scare.horror-gentle .horror-primary-entity { width: 47%; }
+  .horror-first-scare.horror-full .horror-primary-entity { width: 53%; }
+  .horror-surprise.horror-gentle .horror-primary-entity { width: 56%; }
+  .horror-surprise.horror-full .horror-primary-entity { width: 62%; }
+  .horror-right .horror-primary-entity { right: -3%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -510,7 +584,8 @@ a.button {
   .analog-timestamp {
     display: none;
   }
-  .corrupted-kawaii-visitor { animation: none !important; }
+  .horror-primary-entity,
+  .horror-support-asset { animation: none !important; }
 }
 
 /* Interactive homepage and seasonal desktop editions. */
@@ -3098,7 +3173,7 @@ a.device-round:hover {
 }
 
 .landing-world-status {
-  margin-top: -3px;
+  margin-top: clamp(5px, 1vh, 10px);
   color: currentColor;
   font-family: var(--font-pixel);
   font-size: clamp(8px, 1vw, 11px);
@@ -4013,7 +4088,6 @@ a.device-round:hover {
   .world-card {
     transition: none;
   }
-  .corrupted-kawaii-visitor { animation: none; }
 }
 
 /* Final homepage composition: a stable centre window with free desktop ephemera. */
@@ -4049,13 +4123,13 @@ a.device-round:hover {
   padding: 14px 28px 52px;
 }
 
-.screen-landing .world-choice-group { align-self: stretch; align-content: center; }
-.screen-landing .world-choice-group .landing-section-heading { grid-template-columns: auto 1fr; }
+.screen-landing .world-choice-group { align-self: start; align-content: start; }
+.screen-landing .world-choice-group .landing-section-heading { grid-template-columns: auto auto 1fr; }
 .screen-landing .world-choice-group .landing-section-heading small {
-  grid-column: 1 / -1;
-  justify-self: start;
+  grid-column: auto;
+  justify-self: end;
   max-width: 230px;
-  padding-left: 24px;
+  padding-left: 0;
 }
 .screen-landing .world-flip-scene {
   width: min(100%, 238px);
@@ -4107,8 +4181,8 @@ a.device-round:hover {
   pointer-events: none;
 }
 .screen-landing .landing-window .play-choice-group {
-  align-self: stretch;
-  align-content: center;
+  align-self: start;
+  align-content: start;
   padding: 0 0 0 24px;
   border-top: 0;
   border-left: 1px dashed var(--color-text-muted);
@@ -4172,89 +4246,135 @@ a.device-round:hover {
   opacity: 0;
 }
 
-/* Seasonal launchers float independently; they never affect centre-window geometry. */
+/* Limited-edition launchers read as two small photos taped to the main window. */
 .screen-landing .seasonal-desktop {
   position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: block;
-  width: auto;
+  left: calc(50% + 246px);
+  bottom: -20px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, 112px);
+  align-items: end;
+  width: 206px;
   pointer-events: none;
 }
+.screen-landing .season-caption {
+  grid-column: 1 / -1;
+  margin: 0 0 5px;
+  color: var(--color-text-muted);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: .12em;
+  text-align: center;
+  text-transform: uppercase;
+}
 .screen-landing .season-window {
-  position: absolute;
+  position: relative;
+  width: 112px;
+  padding: 4px;
   pointer-events: auto;
-}
-.screen-landing .christmas-season {
-  left: calc(50% + 430px);
-  top: -4%;
-  width: 178px;
-  transform: rotate(1.4deg);
-}
-.screen-landing .halloween-season {
-  left: max(12px, calc(50% - 750px));
-  top: 55%;
-  width: 150px;
-  transform: rotate(-1.8deg);
-}
-.screen-landing .christmas-season:hover,
-.screen-landing .christmas-season:focus-visible { transform: translateY(-5px) rotate(.4deg); }
-.screen-landing .halloween-season:hover,
-.screen-landing .halloween-season:focus-visible { transform: translateY(-5px) rotate(-.6deg); }
-.screen-landing .season-window {
-  padding: 5px;
   border-width: 1px;
   box-shadow: var(--shadow-season-window);
+  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+}
+.screen-landing .season-window::before {
+  content: '';
+  position: absolute;
+  left: 31%;
+  top: -7px;
+  z-index: 4;
+  width: 42%;
+  height: 13px;
+  background: var(--color-sweet);
+  border: 1px solid var(--color-rule);
+  opacity: .72;
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+.screen-landing .halloween-season {
+  z-index: 2;
+  transform: rotate(-3.5deg);
+}
+.screen-landing .christmas-season {
+  z-index: 1;
+  margin: 8px 0 0 -18px;
+  transform: rotate(3deg);
+}
+.screen-landing .christmas-season::before { transform: rotate(3deg); }
+.screen-landing .season-window:hover,
+.screen-landing .season-window:focus-visible {
+  z-index: 3;
+  box-shadow: var(--shadow-home-card);
+  transform: translateY(-4px) rotate(0);
 }
 .screen-landing .season-titlebar {
   min-height: 22px;
   align-items: center;
-  padding: 5px 6px;
+  padding: 4px 5px;
+  color: var(--color-bar-text);
+  background: var(--surface-bar-1);
+  border-bottom: 1px solid var(--color-silver-edge);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+.screen-landing .season-titlebar strong {
+  font-family: inherit;
+  font-size: inherit;
 }
 .screen-landing .season-teaser {
-  height: 222px;
-  padding: 8px;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 573 / 332;
+  padding: 0;
+  overflow: hidden;
   border: 1px inset var(--color-rule);
-  background-image: var(--grain);
-  background-blend-mode: soft-light;
+  background: var(--color-sweet);
+}
+.screen-landing .season-teaser::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--color-sweet);
+  opacity: .18;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 .screen-landing .season-teaser img {
   position: absolute;
-  inset: 8px;
-  width: calc(100% - 16px);
-  height: calc(100% - 16px);
+  left: -9.43%;
+  top: -378.62%;
+  width: 119.03%;
+  height: auto;
+  max-width: none;
   min-width: 0;
   min-height: 0;
-  object-fit: contain;
-  filter: var(--filter-season-art);
+  object-fit: initial;
+  transition: filter 200ms ease;
 }
-.screen-landing .christmas-season .season-teaser {
-  height: 260px;
-  background-color: var(--surface-christmas-teaser);
+.screen-landing .halloween-season .season-teaser img { filter: saturate(.4) sepia(.08) hue-rotate(-8deg); }
+.screen-landing .christmas-season .season-teaser img { filter: saturate(.3) sepia(.12) hue-rotate(-10deg); }
+.screen-landing .season-window:hover .season-teaser img,
+.screen-landing .season-window:focus-visible .season-teaser img { filter: saturate(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-landing .season-window {
+    transition: none;
+  }
+
+  .screen-landing .halloween-season:hover,
+  .screen-landing .halloween-season:focus-visible {
+    transform: rotate(-3.5deg);
+  }
+
+  .screen-landing .christmas-season:hover,
+  .screen-landing .christmas-season:focus-visible {
+    transform: rotate(3deg);
+  }
 }
-.screen-landing .halloween-season .season-teaser {
-  height: 230px;
-  padding: 6px 12px;
-  background-color: var(--surface-halloween-teaser);
-}
-.screen-landing .christmas-season .season-titlebar {
-  color: var(--christmas-accent);
-  background: linear-gradient(180deg, var(--christmas-cream), var(--christmas-champagne));
-}
-.screen-landing .halloween-season .season-titlebar {
-  color: var(--halloween-lilac);
-  background: linear-gradient(180deg, var(--halloween-violet), var(--halloween-plum));
-}
-.screen-landing .season-copy {
-  gap: 4px;
-  padding: 8px 7px 7px;
-  border-top: var(--border-season-copy);
-}
-.screen-landing .christmas-season .season-copy { background: var(--christmas-cream); }
-.screen-landing .halloween-season .season-copy { color: var(--halloween-lilac); background: var(--halloween-plum); }
-.screen-landing .season-copy strong { font-size: 16px; line-height: 1; }
-.screen-landing .halloween-season .season-copy strong { font-size: 18px; }
-.screen-landing .halloween-season .season-copy small { color: var(--halloween-lilac); }
 
 /* A selected seasonal edition is its own welcome application, not a Main Studio skin. */
 .screen-landing .edition-welcome {
@@ -4345,21 +4465,18 @@ a.device-round:hover {
 }
 
 @media (max-width: 1260px) {
-  .screen-landing .christmas-season { left: auto; right: 12px; top: -2%; width: 158px; }
-  .screen-landing .halloween-season { left: 8px; top: 65%; width: 154px; }
-  .screen-landing .christmas-season .season-teaser { height: 204px; }
-  .screen-landing .halloween-season .season-teaser { height: 180px; }
+  .screen-landing .seasonal-desktop { left: calc(50% + 220px); }
   .screen-landing .mode-strip { left: calc(50% - 540px); width: 164px; }
 }
 
 @media (max-width: 1040px) {
   .screen-landing .window.device-window.landing-window { width: min(74vw, 760px); }
-  .screen-landing .christmas-season,
-  .screen-landing .halloween-season { width: 120px; }
-  .screen-landing .christmas-season .season-teaser { height: 158px; padding: 5px; }
-  .screen-landing .halloween-season .season-teaser { height: 142px; padding: 4px 8px; }
-  .screen-landing .season-copy strong { font-size: 13px; }
-  .screen-landing .season-copy small { font-size: 6px; }
+  .screen-landing .seasonal-desktop {
+    left: calc(50% + 178px);
+    grid-template-columns: repeat(2, 104px);
+    width: 192px;
+  }
+  .screen-landing .season-window { width: 104px; }
 }
 
 @media (max-width: 820px) {
@@ -4371,20 +4488,19 @@ a.device-round:hover {
     position: relative;
     inset: auto;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    width: 100%;
-    padding: 0 5px 20px;
+    grid-template-columns: repeat(2, 112px);
+    gap: 0;
+    width: 206px;
+    margin: -6px 18px 18px auto;
+    padding: 0;
   }
   .screen-landing .season-window {
     position: relative;
     inset: auto;
-    width: 100%;
+    width: 112px;
   }
-  .screen-landing .christmas-season .season-teaser,
-  .screen-landing .halloween-season .season-teaser { height: 178px; padding: 7px; }
-  .screen-landing .christmas-season { transform: rotate(.7deg); }
-  .screen-landing .halloween-season { transform: rotate(-.7deg); }
+  .screen-landing .christmas-season { transform: rotate(3deg); }
+  .screen-landing .halloween-season { transform: rotate(-3.5deg); }
 }
 
 @media (max-width: 760px) {
@@ -4400,9 +4516,8 @@ a.device-round:hover {
 }
 
 @media (max-width: 480px) {
-  .screen-landing .seasonal-desktop { grid-template-columns: 1fr; }
-  .screen-landing .christmas-season .season-teaser,
-  .screen-landing .halloween-season .season-teaser { height: 152px; }
+  .screen-landing .seasonal-desktop { grid-template-columns: repeat(2, 104px); width: 192px; }
+  .screen-landing .season-window { width: 104px; }
 }
 
 /* P0 usability pass: one locked desktop, compact decisions, stable primary actions. */
@@ -4577,21 +4692,6 @@ a.device-round:hover {
   background: var(--surface-customizer);
 }
 .customize-actions .primary { min-width: 180px; }
-
-/* Seasonal launchers show one representative cell, not the whole strip. */
-.screen-landing .season-teaser {
-  padding: 0;
-  background: transparent;
-}
-.screen-landing .season-teaser img {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-}
-.screen-landing .christmas-season .season-teaser,
-.screen-landing .halloween-season .season-teaser { padding: 0; background-color: transparent; }
 
 @media (max-width: 760px) {
   .setup-content { grid-template-columns: 1fr; gap: 5px; padding: 6px; }
