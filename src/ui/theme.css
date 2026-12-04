@@ -346,8 +346,52 @@ html[data-theme='halloween'] {
   --win-focus: #f3e9ee;
 }
 
+/* Halloween: deep purple and pumpkin orange, taken from the Halloween art. */
+:root[data-theme='halloween'] .window {
+  --win-frame: #22162c;
+  --win-surface: #22162c;
+  --win-panel: #31213d;
+  --win-panel-hover: #43304f;
+  --win-bar: #31213d;
+  --win-bar-text: #f6ecdf;
+  --win-text: #f6ecdf;
+  --win-muted: #cdbbd6;
+  --win-border: #8e7aa0;
+  --win-accent: #f0a24a;
+  --win-accent-hover: #f5b871;
+  --win-on-accent: #22162c;
+  --win-check-bg: #22162c;
+  --win-check-fg: #f6ecdf;
+  --win-secondary-text: #f6ecdf;
+  --win-secondary-border: #f6ecdf;
+  --win-warning-border: #f0a24a;
+  --win-focus: #f6ecdf;
+}
+
+/* Christmas: cream paper, deep red and pine green, taken from the Christmas art. */
+:root[data-theme='christmas'] .window {
+  --win-frame: #f6eddc;
+  --win-surface: #f6eddc;
+  --win-panel: #ede1c9;
+  --win-panel-hover: #e3d3b5;
+  --win-bar: #2f4a3a;
+  --win-bar-text: #f6eddc;
+  --win-text: #2a1f1a;
+  --win-muted: #5c4a40;
+  --win-border: #b9a58a;
+  --win-accent: #9e2b2b;
+  --win-accent-hover: #852222;
+  --win-on-accent: #f6eddc;
+  --win-check-bg: #f6eddc;
+  --win-check-fg: #9e2b2b;
+  --win-secondary-text: #2f4a3a;
+  --win-secondary-border: #2f4a3a;
+  --win-warning-border: #9e2b2b;
+  --win-focus: #2f4a3a;
+}
+
 /* Shared semantic tokens follow the window theme inside themed windows. */
-:root[data-theme='other'] .window {
+:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window {
   --color-text: var(--win-text);
   --color-text-muted: var(--win-muted);
   --color-surface: var(--win-panel);
