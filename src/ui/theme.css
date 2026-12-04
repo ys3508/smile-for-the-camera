@@ -229,6 +229,7 @@
    * Window theme tokens. These values are the Sweet Side defaults; each world/edition overrides them
    * in a block scoped to .window below, so a whole window flips at once.
    */
+  --shadow-tab-selected: inset 0 -4px 0 currentColor;
   --win-frame: var(--paper);
   --win-surface: var(--paper-warm);
   --win-panel: var(--paper);

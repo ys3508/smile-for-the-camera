@@ -104,7 +104,7 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
   if (state.phase === 'error' && state.error) return <CameraErrorScreen kind={state.error} onRetry={() => booth.start().catch(() => {})} onBack={exit} />
   if (stage === 'result' && state.phase === 'done') return <SharedResultPreview booth={booth} layout={choice.layout} theme={theme} onReview={() => setStage('review')} onCustomize={() => setStage('customize')} onHome={exit} />
   if (stage === 'review' && state.phase === 'done') return <ReviewScreen booth={booth} state={state} layout={choice.layout} source={choice.source} original onRetake={(index) => { booth.setFilter('none'); booth.retake(index).then(() => { booth.setFilter(config.defaultResultLook); setStage('review') }).catch(() => {}) }} onRetakeAll={() => { setChoice(null); setStage('setup'); setSession((n) => n + 1) }} onCustomize={() => setStage('customize')} onHome={() => setStage('result')} homeLabel="Back to results" />
-  if (stage === 'customize' && state.phase === 'done') return <CustomizeScreen booth={booth} state={state} initialLayout={choice.layout} theme={theme} onBack={() => setStage('result')} onAgain={() => { setChoice(null); setStage('setup'); setSession((n) => n + 1) }} onHome={exit} />
+  if (stage === 'customize' && state.phase === 'done') return <CustomizeScreen booth={booth} state={state} initialLayout={choice.layout} theme={theme} onBack={() => setStage('result')} onAgain={() => { setChoice(null); setStage('setup'); setSession((n) => n + 1) }} />
 
   const start = async () => {
     if (state.phase !== 'ready' || state.shots.length) return

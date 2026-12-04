@@ -5056,13 +5056,13 @@ body:has(.screen-landing) .analog-timestamp {
   box-shadow: none;
 }
 :root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window :is(button.primary, a.button.primary, .capture-actions .shutter):hover:not(:disabled) { background: var(--win-accent-hover); }
-:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window :is(button, a.button):not(.primary):not(.shutter):not(.mini-btn):not(.play-choice):not(.flip-world-card):not(.thumb-button):not([aria-pressed]):not([aria-checked]):not([aria-selected='true']):not(.setup-choice-row > button) {
+:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window :is(button, a.button):not(.primary):not(.shutter):not(.mini-btn):not(.play-choice):not(.flip-world-card):not(.thumb-button):not(.sticker-handle):not(.tertiary):not([aria-pressed]):not([aria-checked]):not([aria-selected='true']):not(.setup-choice-row > button) {
   color: var(--win-secondary-text);
   background: transparent;
   border: 2px solid var(--win-secondary-border);
   box-shadow: none;
 }
-:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window :is(button, a.button):not(.primary):not(.shutter):not(.mini-btn):not(.play-choice):not(.flip-world-card):not(.thumb-button):not([aria-pressed]):not([aria-checked]):not([aria-selected='true']):not(.setup-choice-row > button):hover:not(:disabled) { background: var(--win-panel-hover); }
+:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window :is(button, a.button):not(.primary):not(.shutter):not(.mini-btn):not(.play-choice):not(.flip-world-card):not(.thumb-button):not(.sticker-handle):not(.tertiary):not([aria-pressed]):not([aria-checked]):not([aria-selected='true']):not(.setup-choice-row > button):hover:not(:disabled) { background: var(--win-panel-hover); }
 :root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window button:disabled { color: var(--win-muted); border-color: var(--win-border); }
 :root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window .flip-world-label,
 :root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .screen-landing .window .flip-world-card:is(:hover, :focus-visible) .flip-world-label {
@@ -5090,10 +5090,289 @@ body:has(.screen-landing) .analog-timestamp {
 /* Review fits at 1440x900: the strip scales to the viewport height; tabs keep a 44px target. */
 .review-layout .tray-strip { max-width: min(230px, calc((100dvh - 520px) / 3)); }
 .customizer-tabs button { min-height: 44px; }
-:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window :is(button, a.button):not(.primary):not(.shutter):not(.mini-btn):not(.play-choice):not(.flip-world-card):not(.thumb-button):not([aria-pressed]):not([aria-checked]):not([aria-selected='true']):not(.setup-choice-row > button):disabled {
+:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) .window :is(button, a.button):not(.primary):not(.shutter):not(.mini-btn):not(.play-choice):not(.flip-world-card):not(.thumb-button):not(.sticker-handle):not(.tertiary):not([aria-pressed]):not([aria-checked]):not([aria-selected='true']):not(.setup-choice-row > button):disabled {
   color: var(--win-muted);
   background: transparent;
   border: 2px dashed var(--win-border);
 }
 /* Themed windows show their token colours as measured (no desaturating filter over the Other Side windows). */
 :root[data-theme='other'] :is(.other-setup .setup-window, .other-customize .customize-window) { filter: none; }
+
+/* ===== Full-screen camera and customize ===== */
+/* Both screens fill the viewport with a 16px margin in every world; the window keeps its title bar and theme. */
+body:has(main.stage:is(.screen-booth, .customize-stage)) .analog-timestamp { display: none; }
+main.stage:is(.screen-booth, .customize-stage) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  padding: 16px;
+  overflow: hidden;
+}
+main.stage.screen-booth .device-scene {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+main.stage:is(.screen-booth, .customize-stage) .window.device-window {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+}
+main.stage:is(.screen-booth, .customize-stage) .window.device-window > .window-body {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+
+/* Camera: the preview as large as its aspect ratio allows, the tray on the right, controls under the preview. */
+main.stage.screen-booth .booth-window .window-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; }
+main.stage.screen-booth .booth-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(180px, 15vw, 260px);
+  align-items: stretch;
+  gap: 16px;
+}
+main.stage.screen-booth .booth-left {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+main.stage.screen-booth .preview-wrap {
+  flex: none;
+  width: min(100cqw, (100cqh - 156px) * 640 / 435);
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 640 / 435;
+}
+main.stage.screen-booth .preview-wrap canvas { width: 100%; height: 100%; object-fit: cover; }
+main.stage.screen-booth .shot-counter { margin: 4px 0 0; font-size: 15px; }
+main.stage.screen-booth .prompt { margin: 0; font-size: 20px; }
+main.stage.screen-booth .capture-actions { width: 100%; align-items: center; }
+main.stage.screen-booth .capture-actions .shutter {
+  min-width: 260px;
+  min-height: 64px;
+  padding: 12px 32px;
+  font-size: 20px;
+}
+main.stage.screen-booth .booth-panel { min-height: 0; overflow: auto; justify-content: flex-start; }
+main.stage.screen-booth .booth-panel .tray-strip { width: 100%; }
+main.stage.screen-booth .booth-panel .tray-strip .slot { width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: calc((100dvh - 290px) / 4); margin-inline: auto; }
+main.stage.screen-booth .booth-panel .tray-grid { width: 100%; }
+
+/* Customize: the strip/grid at its true aspect ratio on the left, the tools fill the rest. */
+main.stage.customize-stage .customize-window .device-panel { padding: 10px 14px 12px; }
+main.stage.customize-stage .customize-content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  height: 100%;
+  padding: 0;
+}
+main.stage.customize-stage .customize-content > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 14px;
+  row-gap: 2px;
+}
+main.stage.customize-stage .customize-content > header > * { margin: 0; }
+main.stage.customize-stage .customize-content h1 { font-size: clamp(26px, 2.4vw, 34px); }
+main.stage.customize-stage .customize-layout {
+  container-type: size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+main.stage.customize-stage .composition-preview { align-self: center; max-width: none; max-height: none; margin: 0; }
+main.stage.customize-stage .composition-preview.preview-strip { width: min(100cqh / 3, 40cqw); height: auto; aspect-ratio: 1 / 3; }
+main.stage.customize-stage .composition-preview.preview-grid { width: min(100cqh, 52cqw); height: auto; aspect-ratio: 1; }
+main.stage.customize-stage .composition-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+main.stage.customize-stage .customizer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+main.stage.customize-stage .customizer-panel { min-height: 0; padding: 16px; overflow-x: hidden; overflow-y: auto; }
+
+/* Tabs: 44px+, 14px labels, the selected tab filled and underlined. */
+main.stage.customize-stage .customizer-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+main.stage.customize-stage .customizer-tabs button { min-height: 48px; padding: 8px 6px; font-size: 14px; letter-spacing: 0.06em; }
+main.stage.customize-stage .customizer-tabs button[aria-selected='true'] { font-weight: 800; box-shadow: var(--shadow-tab-selected); }
+
+/* Filter categories: one horizontal row of chips, Original first. */
+main.stage.customize-stage .filter-editor { display: flex; flex-direction: column; gap: 14px; }
+main.stage.customize-stage .filter-picker { display: flex; flex-direction: column; gap: 14px; }
+main.stage.customize-stage .filter-category-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+main.stage.customize-stage .filter-category-tabs { display: flex; flex: none; gap: 8px; width: auto; overflow: visible; }
+main.stage.customize-stage :is(.filter-category-tab, .filter-option.filter-original) {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+}
+main.stage.customize-stage .filter-option.filter-original span { font-size: 13px; }
+
+/* Thumbnails: 140px+ in a grid that fills the panel; the selected look gets a thick accent border and a check. */
+main.stage.customize-stage .filter-thumbnail-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  overflow: visible;
+}
+main.stage.customize-stage .filter-thumbnail-row .filter-option {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px;
+  border-width: 4px;
+  border-color: transparent;
+}
+main.stage.customize-stage .filter-thumbnail-row .filter-option canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+main.stage.customize-stage .filter-thumbnail-row .filter-option span { display: block; padding-top: 6px; font-size: 12px; line-height: 1.25; white-space: normal; }
+main.stage.customize-stage .filter-thumbnail-row .filter-option.selected { border-color: var(--win-accent); }
+main.stage.customize-stage .filter-thumbnail-row .filter-option.selected::before { content: none; }
+main.stage.customize-stage .filter-thumbnail-row .filter-option.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--win-on-accent);
+  background: var(--win-accent);
+  border-radius: var(--radius-pill);
+}
+
+/* Intensity: full width, a 44px hit area, 14px label and value. */
+main.stage.customize-stage .filter-intensity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 3.5ch;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  font-size: 14px;
+}
+main.stage.customize-stage .filter-intensity :is(span, output) { font-size: 14px; }
+main.stage.customize-stage .filter-intensity input[type='range'] { width: 100%; min-height: 44px; margin: 0; }
+
+/* Stickers. */
+main.stage.customize-stage .tool-heading { margin: 4px 0 6px; font-size: 15px; }
+main.stage.customize-stage .sticker-controls > p { margin: 0 0 10px; font-size: 14px; }
+main.stage.customize-stage .sticker-set-row { margin-bottom: 16px; }
+main.stage.customize-stage .sticker-set-row > button,
+main.stage.customize-stage .sticker-grid > button { min-height: 44px; font-size: 14px; }
+main.stage.customize-stage .sticker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+main.stage.customize-stage .sticker-properties { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 16px; font-size: 14px; }
+main.stage.customize-stage .sticker-properties input[type='range'] { min-height: 44px; }
+
+/* Action row: Back bottom-left; Take another (tertiary), Share, Done · Save PNG bottom-right. */
+main.stage.customize-stage .customize-actions {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+main.stage.customize-stage .customize-actions-end { display: flex; align-items: center; gap: 10px; }
+main.stage.customize-stage .customize-actions .primary { min-width: 200px; }
+main.stage.customize-stage .customize-actions .window-body button.tertiary,
+main.stage.customize-stage .customize-actions button.tertiary,
+:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) main.stage.customize-stage .window .customize-actions button.tertiary {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+main.stage.customize-stage .composition-preview .sticker-handle,
+:root:is([data-theme='other'], [data-theme='halloween'], [data-theme='christmas']) main.stage.customize-stage .window .composition-preview .sticker-handle {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 1px dashed transparent;
+  box-shadow: none;
+}
+main.stage.customize-stage .composition-preview .sticker-handle.selected { border-color: var(--paper); outline: 2px solid var(--color-sticker-handle); }
+main.stage.customize-stage :is(.filter-category-tab, .filter-option.filter-original),
+main.stage.customize-stage .filter-option.filter-original span { color: var(--color-text); }
+main.stage.customize-stage .filter-option.filter-original span { padding: 0; }
+main.stage.customize-stage .filter-thumbnail-row .filter-option span { color: var(--color-text); }
+/* Chips and thumbnails take the window palette in every world, so text keeps 4.5:1. */
+:root main.stage.customize-stage .window :is(.filter-category-tab, .filter-option) {
+  color: var(--win-text);
+  background: var(--win-panel);
+  border-color: var(--win-border);
+  box-shadow: none;
+}
+:root main.stage.customize-stage .window .filter-thumbnail-row .filter-option { border-color: transparent; }
+:root main.stage.customize-stage .window :is(.filter-category-tab, .filter-option) span { color: inherit; background: transparent; }
+:root main.stage.customize-stage .window :is(.filter-category-tab, .filter-option):hover:not(:disabled) { background: var(--win-panel-hover); }
+:root main.stage.customize-stage .window :is(.filter-category-tab[aria-selected='true'], .filter-option.filter-original[aria-checked='true']) {
+  color: var(--win-on-accent);
+  background: var(--win-accent);
+  border-color: var(--win-accent);
+}
+:root main.stage.customize-stage .window .filter-thumbnail-row .filter-option[aria-checked='true'] {
+  color: var(--win-text);
+  background: var(--win-panel);
+  border-color: var(--win-accent);
+}
+:root main.stage.customize-stage .window .filter-editor { background: transparent; border: 0; padding: 0; }
+:root main.stage.customize-stage .window .filter-intensity :is(span, output) { color: var(--win-text); }
+main.stage.screen-booth .capture-actions .shutter .label { font-size: 20px; letter-spacing: 0.14em; }
+main.stage.screen-booth .capture-actions .shutter .label small { font-size: 13px; letter-spacing: 0; }
+main.stage.customize-stage .filter-option.filter-original { display: inline-flex; align-items: center; justify-content: center; }

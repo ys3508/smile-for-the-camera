@@ -10,6 +10,14 @@ export type {
   PlacedSticker,
   StickerShape,
 } from './composition.ts'
+export {
+  arrangeStickerSet,
+  edgeSpot,
+  STICKER_DEFAULT_WIDTH,
+  stickerSizeFor,
+  stickerWidthShare,
+} from './stickerSets.ts'
+export type { StickerSetItem } from './stickerSets.ts'
 export { CameraError } from './camera.ts'
 export { FRAME_IDS, SHOT_COUNT } from './types.ts'
 export type { BoothState, CameraErrorKind, FrameId, Img, Phase, Shot } from './types.ts'

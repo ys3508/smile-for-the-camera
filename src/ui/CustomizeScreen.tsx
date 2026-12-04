@@ -8,8 +8,10 @@ import type {
   Img,
   PhotoLayout,
   PlacedSticker,
+  StickerSetItem,
   StickerShape,
 } from '../booth/index.ts'
+import { arrangeStickerSet, edgeSpot, STICKER_DEFAULT_WIDTH, stickerSizeFor, stickerWidthShare } from '../booth/index.ts'
 import { BackButton } from './BackButton.tsx'
 import { FramePicker } from './FramePicker.tsx'
 import { FilterPicker } from './Toolbar.tsx'
@@ -23,18 +25,35 @@ const FRAME_LABEL: Record<CompositionFrame, string> = {
   christmas: 'Christmas keepsake', halloween: 'Moonlit Halloween',
 }
 
-function newSticker(shape: StickerShape, index: number): PlacedSticker {
-  return { id: `${shape}-${Date.now()}-${index}`, shape, x: 0.5, y: 0.5, size: 0.065, color: cssColor(shape === 'circle' ? '--memory-hot' : '--memory-violet') }
+/** One-tap sticker sets per world, built only from the existing sticker artwork. Colours are theme tokens. */
+type StickerSet = { id: string; label: string; items: readonly (readonly [StickerShape, string])[] }
+const STICKER_SETS: Record<ThemeId, readonly StickerSet[]> = {
+  sweet: [
+    { id: 'ribbons-hearts', label: 'Ribbons & hearts', items: [['bow', '--memory-hot'], ['heart', '--memory-hot'], ['heart', '--memory-pink'], ['bow', '--memory-violet']] },
+    { id: 'stars', label: 'Stars', items: [['star', '--memory-cream'], ['sparkle', '--memory-paper'], ['star', '--memory-hot'], ['sparkle', '--memory-blue']] },
+  ],
+  other: [
+    { id: 'bows-bats', label: 'Bows & bats', items: [['bow', '--memory-hot'], ['bat', '--memory-night'], ['heart', '--memory-hot'], ['bat', '--memory-night']] },
+    { id: 'stars', label: 'Stars', items: [['star', '--memory-violet'], ['sparkle', '--memory-paper'], ['star', '--memory-hot']] },
+  ],
+  halloween: [
+    { id: 'bats-moons', label: 'Bats & moons', items: [['bat', '--halloween-plum'], ['moon', '--memory-cream'], ['bat', '--halloween-violet'], ['star', '--halloween-lilac']] },
+    { id: 'ghosts-pumpkins', label: 'Ghosts & pumpkins', items: [['ghost', '--memory-paper'], ['pumpkin', '--halloween-rose'], ['ghost', '--halloween-lilac'], ['pumpkin', '--memory-pink']] },
+  ],
+  christmas: [
+    { id: 'bows-snow', label: 'Bows & snow', items: [['bow', '--christmas-accent'], ['sparkle', '--memory-paper'], ['circle', '--memory-paper'], ['sparkle', '--christmas-cream']] },
+    { id: 'stars', label: 'Stars', items: [['star', '--christmas-champagne'], ['sparkle', '--christmas-cream'], ['star', '--christmas-accent']] },
+  ],
 }
+const SINGLE_STICKERS: readonly (readonly [StickerShape, string, string])[] = [
+  ['circle', '● Add circle', '--memory-hot'], ['star', '★ Add star', '--memory-violet'], ['sparkle', '✦ Add sparkle', '--memory-violet'],
+  ['heart', '♥ Add heart', '--memory-hot'], ['bow', 'Add bow', '--memory-hot'], ['moon', '☾ Add moon', '--memory-cream'],
+  ['bat', 'Add bat', '--memory-night'], ['ghost', 'Add ghost', '--memory-paper'], ['pumpkin', 'Add pumpkin', '--halloween-rose'],
+  ['blossom', '✿ Add blossom', '--memory-pink'],
+]
 
-function stickerGroup(kind: 'dots' | 'sparkles', start: number): PlacedSticker[] {
-  const colors = ['--memory-hot', '--memory-blue', '--memory-violet', '--memory-cream']
-  const points = [[0.24, 0.22], [0.34, 0.18], [0.3, 0.3], [0.2, 0.32]]
-  return points.map(([x, y], index) => ({
-    id: `${kind}-${Date.now()}-${start + index}`,
-    shape: kind === 'dots' ? 'circle' : index % 2 ? 'sparkle' : 'star',
-    x: x!, y: y!, size: 0.035 + index * 0.008, color: cssColor(colors[index]!),
-  }))
+function newSticker(shape: StickerShape, token: string, index: number, layout: PhotoLayout): PlacedSticker {
+  return { id: `${shape}-${Date.now()}-${index}`, shape, ...edgeSpot(layout, index), size: stickerSizeFor(layout, STICKER_DEFAULT_WIDTH), rotation: 0, color: cssColor(token) }
 }
 
 function FilterSource({ image }: { image?: Img }) {
@@ -59,7 +78,6 @@ export function CustomizeScreen({
   theme = 'sweet',
   onBack,
   onAgain,
-  onHome,
 }: {
   booth: Booth
   state: BoothState
@@ -67,13 +85,14 @@ export function CustomizeScreen({
   theme?: ThemeId
   onBack: () => void
   onAgain: () => void
-  onHome: () => void
 }) {
   const config = WORLD_CONFIG[theme]
   const [layout, setLayout] = useState(initialLayout)
   const [background, setBackground] = useState(() => cssColor(config.backgroundToken))
   const [frame, setFrame] = useState<CompositionFrame>(config.defaultFrame)
   const [stickers, setStickers] = useState<PlacedSticker[]>([])
+  const [stickerSet, setStickerSet] = useState<{ id: string; seed: number } | null>(null)
+  const sets = STICKER_SETS[theme]
   const [selected, setSelected] = useState<string | null>(null)
   const [url, setUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -112,6 +131,28 @@ export function CustomizeScreen({
     event.currentTarget.addEventListener('pointerup', () => event.currentTarget.removeEventListener('pointermove', move), { once: true })
   }
   const chosen = stickers.find((sticker) => sticker.id === selected)
+  const setItems = (id: string): StickerSetItem[] => (sets.find((entry) => entry.id === id)?.items ?? []).map(([shape, token]) => ({ shape, color: cssColor(token) }))
+  const applySet = (id: string | null, seed = Math.floor(Math.random() * 2 ** 31), nextLayout = layout) => {
+    setSelected(null)
+    setStickerSet(id ? { id, seed } : null)
+    // A set replaces the previous set's stickers but keeps any added one by one.
+    setStickers((all) => [...all.filter((item) => !item.id.startsWith('set-')), ...(id ? arrangeStickerSet(setItems(id), nextLayout, seed) : [])])
+  }
+  const changeLayout = (next: PhotoLayout) => {
+    setLayout(next)
+    if (stickerSet) applySet(stickerSet.id, stickerSet.seed, next)
+  }
+  const addSticker = (shape: StickerShape, token: string) => {
+    const item = newSticker(shape, token, stickers.filter((entry) => !entry.id.startsWith('set-')).length, layout)
+    setStickers((all) => [...all, item])
+    setSelected(item.id)
+  }
+  const share = async () => {
+    if (!url) return
+    const blob = await fetch(url).then((response) => response.blob())
+    const file = new File([blob], 'smile-for-the-camera.png', { type: 'image/png' })
+    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Smile for the Camera' })
+  }
 
   return (
     <main className={`stage customize-stage theme-${theme} ${config.horror ? 'other-customize' : ''}`}>
@@ -139,16 +180,44 @@ export function CustomizeScreen({
                 {(['layout', 'filters', 'colors', 'frames', 'stickers'] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={panel === tab} onClick={() => setPanel(tab)}>{tab}</button>)}
               </div>
               <div className="customizer-panel">
-                {panel === 'layout' && <div className="compact-options"><button type="button" aria-pressed={layout === 'strip'} onClick={() => setLayout('strip')}>Classic Strip</button><button type="button" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}>2 × 2 Grid</button></div>}
+                {panel === 'layout' && <div className="compact-options"><button type="button" aria-pressed={layout === 'strip'} onClick={() => changeLayout('strip')}>Classic Strip</button><button type="button" aria-pressed={layout === 'grid'} onClick={() => changeLayout('grid')}>2 × 2 Grid</button></div>}
                 {panel === 'filters' && <FilterPicker value={state.filter} amount={state.filterAmount} side={config.filterSide} onChange={(look) => booth.setFilter(look)} onAmount={(amount) => booth.setFilterAmount(amount)} />}
                 {panel === 'colors' && <div className="color-controls"><div className="color-swatches">{COLOR_TOKENS.map((token) => { const color = cssColor(token); return <button key={token} type="button" aria-label={`Use ${color}`} aria-pressed={background === color} style={{ background: `var(${token})` }} onClick={() => setBackground(color)} /> })}</div><label>Custom color <input type="color" value={background} onChange={(e) => setBackground(e.currentTarget.value)} /></label><label>HEX <input value={background} pattern="#[0-9a-fA-F]{6}" maxLength={7} onChange={(e) => /^#[0-9a-fA-F]{0,6}$/.test(e.currentTarget.value) && setBackground(e.currentTarget.value)} /></label></div>}
                 {panel === 'frames' && <div className="frame-controls"><button type="button" className={frame === 'plain' ? 'selected' : ''} onClick={() => setFrame('plain')}>No frame · clean</button><FramePicker value={frame === 'plain' ? 'doodle' : frame} onChange={setFrame} /> <p>{FRAME_LABEL[frame]}</p></div>}
-                {panel === 'stickers' && <div className="sticker-controls"><p>Each shape is an independent, solid-color object.</p><div className="compact-options"><button type="button" onClick={() => { const item = newSticker('circle', stickers.length); setStickers((all) => [...all, item]); setSelected(item.id) }}>● Add circle</button><button type="button" onClick={() => { const item = newSticker('star', stickers.length); setStickers((all) => [...all, item]); setSelected(item.id) }}>★ Add star</button><button type="button" onClick={() => { const item = newSticker('sparkle', stickers.length); setStickers((all) => [...all, item]); setSelected(item.id) }}>✦ Add sparkle</button><button type="button" onClick={() => setStickers((all) => [...all, ...stickerGroup('dots', all.length)])}>Multicolor dot group</button><button type="button" onClick={() => setStickers((all) => [...all, ...stickerGroup('sparkles', all.length)])}>Multicolor star group</button></div>{chosen && <div className="sticker-properties"><label>Color <input type="color" value={chosen.color} onChange={(e) => updateSticker(chosen.id, { color: e.currentTarget.value })} /></label><label>Size <input type="range" min="3" max="18" value={chosen.size * 100} onChange={(e) => updateSticker(chosen.id, { size: Number(e.currentTarget.value) / 100 })} /></label><button type="button" onClick={() => { setStickers((all) => all.filter((item) => item.id !== chosen.id)); setSelected(null) }}>Remove sticker</button></div>}</div>}
+                {panel === 'stickers' && (
+                  <div className="sticker-controls">
+                    <h2 className="tool-heading">Sticker sets</h2>
+                    <p>One tap decorates every photo&apos;s corners and edges.</p>
+                    <div className="compact-options sticker-set-row">
+                      <button type="button" className="sticker-set" aria-pressed={!stickerSet} onClick={() => applySet(null)}>None</button>
+                      {sets.map((entry) => <button key={entry.id} type="button" className="sticker-set" aria-pressed={stickerSet?.id === entry.id} onClick={() => applySet(entry.id)}>{entry.label}</button>)}
+                      <button type="button" className="sticker-shuffle" disabled={!stickerSet} onClick={() => stickerSet && applySet(stickerSet.id)}>↻ Shuffle</button>
+                    </div>
+                    <h2 className="tool-heading">Add one</h2>
+                    <div className="compact-options sticker-grid">
+                      {SINGLE_STICKERS.map(([shape, label, token]) => <button key={shape} type="button" onClick={() => addSticker(shape, token)}>{label}</button>)}
+                    </div>
+                    {chosen && (
+                      <div className="sticker-properties">
+                        <label>Color <input type="color" value={chosen.color} onChange={(e) => updateSticker(chosen.id, { color: e.currentTarget.value })} /></label>
+                        <label>Size <input type="range" min="6" max="30" value={Math.round(stickerWidthShare(layout, chosen.size) * 100)} onChange={(e) => updateSticker(chosen.id, { size: stickerSizeFor(layout, Number(e.currentTarget.value) / 100) })} /></label>
+                        <button type="button" onClick={() => { setStickers((all) => all.filter((item) => item.id !== chosen.id)); setSelected(null) }}>Remove sticker</button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </section>
           </div>
           {failed && <p role="alert">The preview could not be rendered. Your originals are still safe.</p>}
-          <div className="customize-actions"><BackButton label="Back to review" onClick={onBack} /><button type="button" onClick={onHome}>Home</button><button type="button" onClick={onAgain}>Take another</button>{url && <a className="button primary" href={url} download={layout === 'grid' ? 'smile-for-the-camera-grid.png' : 'smile-for-the-camera-strip.png'}>Done · Save PNG</a>}{url && typeof navigator.share === 'function' && <button type="button" onClick={async () => { const blob = await fetch(url).then((response) => response.blob()); const file = new File([blob], 'smile-for-the-camera.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Smile for the Camera' }) }}>Share</button>}</div>
+          <div className="customize-actions">
+            <BackButton label="Back to review" onClick={onBack} />
+            <div className="customize-actions-end">
+              <button type="button" className="tertiary" onClick={onAgain}>Take another</button>
+              {url && typeof navigator.share === 'function' && <button type="button" onClick={share}>Share</button>}
+              {url && <a className="button primary" href={url} download={layout === 'grid' ? 'smile-for-the-camera-grid.png' : 'smile-for-the-camera-strip.png'}>Done · Save PNG</a>}
+            </div>
+          </div>
         </div>
       </Window>
     </main>

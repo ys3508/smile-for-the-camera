@@ -309,7 +309,6 @@ export function SweetSide({
           theme={sessionTheme}
           onBack={() => setSoloStage('review')}
           onAgain={() => { setChoice(null); setSoloStage('setup'); setSession((n) => n + 1) }}
-          onHome={onExit}
         />
       )
     }

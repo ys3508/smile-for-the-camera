@@ -1,4 +1,5 @@
 import { FRAME_PAINTERS, paintFrameTexture } from './frames.ts'
+import { bat, blossom, bow, heartPath, pinkPumpkin, sheetGhost } from './motifs.ts'
 import { applyLook } from './looks.ts'
 import type { Look } from './looks.ts'
 import { parseColor } from './palette.ts'
@@ -8,7 +9,9 @@ import type { FrameId, Img } from './types.ts'
 
 export type PhotoLayout = 'strip' | 'grid'
 export type CompositionFrame = 'plain' | FrameId
-export type StickerShape = 'circle' | 'star' | 'sparkle'
+export type StickerShape =
+  | 'circle' | 'star' | 'sparkle'
+  | 'heart' | 'bow' | 'bat' | 'moon' | 'ghost' | 'pumpkin' | 'blossom'
 
 export interface PlacedSticker {
   id: string
@@ -19,6 +22,8 @@ export interface PlacedSticker {
   /** Normalized against the shorter canvas side. */
   size: number
   color: string
+  /** Degrees, clockwise. */
+  rotation?: number
 }
 
 export interface CompositionOptions {
@@ -113,6 +118,46 @@ function paintSparkle(ctx: CanvasRenderingContext2D, x: number, y: number, radiu
   ctx.fill()
 }
 
+/** Draws one sticker centred on the origin; every shape stays inside `radius` so rotation never grows it. */
+function paintSticker(ctx: CanvasRenderingContext2D, shape: StickerShape, radius: number, color: string, ink: string) {
+  switch (shape) {
+    case 'circle':
+      ctx.beginPath()
+      ctx.arc(0, 0, radius, 0, Math.PI * 2)
+      ctx.fill()
+      return
+    case 'star':
+      return paintStar(ctx, 0, 0, radius)
+    case 'sparkle':
+      return paintSparkle(ctx, 0, 0, radius)
+    case 'heart':
+      heartPath(ctx, 0, 0.05 * radius, radius / 1.45)
+      ctx.fill()
+      return
+    case 'bow':
+      return bow(ctx, 0, 0, radius / 1.25, color, ink)
+    case 'bat':
+      return bat(ctx, 0, 0.25 * radius, radius / 1.35, color)
+    case 'ghost':
+      return sheetGhost(ctx, 0, -0.15 * radius, radius / 1.15, color, ink)
+    case 'pumpkin':
+      return pinkPumpkin(ctx, 0, 0.18 * radius, radius / 1.15, color, ink)
+    case 'blossom':
+      return blossom(ctx, 0, 0, radius, color, ink)
+    case 'moon': {
+      // Crescent: the full disc minus an offset disc (the Halloween frame's moon, as a sticker).
+      ctx.beginPath()
+      ctx.rect(-radius * 2, -radius * 2, radius * 4, radius * 4)
+      ctx.arc(radius * 0.42, -radius * 0.3, radius * 0.86, 0, Math.PI * 2)
+      ctx.clip('evenodd')
+      ctx.beginPath()
+      ctx.arc(0, 0, radius, 0, Math.PI * 2)
+      ctx.fill()
+      return
+    }
+  }
+}
+
 /** One deterministic renderer powers both customization preview and downloaded PNG. */
 export function composeMemory(
   input: CompositionInput,
@@ -143,19 +188,14 @@ export function composeMemory(
   })
 
   for (const sticker of input.options.stickers) {
-    const x = sticker.x * width
-    const y = sticker.y * height
     const radius = sticker.size * Math.min(width, height)
     ctx.save()
+    ctx.translate(sticker.x * width, sticker.y * height)
+    if (sticker.rotation) ctx.rotate((sticker.rotation * Math.PI) / 180)
     ctx.fillStyle = sticker.color
     ctx.shadowColor = input.palette.canvasShadow
     ctx.shadowBlur = radius * 0.16
-    if (sticker.shape === 'circle') {
-      ctx.beginPath()
-      ctx.arc(x, y, radius, 0, Math.PI * 2)
-      ctx.fill()
-    } else if (sticker.shape === 'star') paintStar(ctx, x, y, radius)
-    else paintSparkle(ctx, x, y, radius)
+    paintSticker(ctx, sticker.shape, radius, sticker.color, input.palette.canvasInk)
     ctx.restore()
   }
   // Printed text is the final layer so it stays readable above decoration.

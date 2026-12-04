@@ -119,8 +119,8 @@ export function FilterPicker({
               if (canvas) previews.current.set(look, canvas)
               else previews.current.delete(look)
             }}
-            width={64}
-            height={48}
+            width={160}
+            height={120}
             aria-hidden="true"
           />
         )}
@@ -139,14 +139,9 @@ export function FilterPicker({
   return (
     <div className="filter-editor">
       <div className="filter-picker" role="radiogroup" aria-label="Filter">
-        <div className="filter-category-bar">
+        <div className="filter-category-bar" onWheel={scrollHorizontally}>
           {radio('none', 'filter-option filter-original')}
-          <div
-            className="filter-category-tabs"
-            role="tablist"
-            aria-label="Look categories"
-            onWheel={scrollHorizontally}
-          >
+          <div className="filter-category-tabs" role="tablist" aria-label="Look categories">
             {categories.map((entry) => (
               <button
                 key={entry.id}
