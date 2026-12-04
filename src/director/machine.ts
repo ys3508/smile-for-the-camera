@@ -77,10 +77,9 @@ function coreEffects(beat: Beat): Effect[] {
         { delayMs: 0, source: 'core', kind: 'ui', op: 'kaomoji', text: '(>ᴗ<)' },
       ]
     case '0:30':
-      return [stopAudioFx(), audioFx('room-tone', 0.15)]
+      return [stopAudioFx()]
     case '1:19':
       return [
-        audioFx('printer-hum', 0.2),
         {
           delayMs: 0,
           source: 'core',

@@ -1,45 +1,36 @@
 # Visual style
 
 Concept: a sticker photo booth from a 2003 Japanese shopping mall, abandoned for twenty years, still working.
-Style: Y2K digital scrapbook, uncanny kawaii, kawaii analog horror. Unsettling, never terrifying.
-The cuter it is, the less those things should be happening.
+Style: Y2K digital scrapbook, uncanny kawaii, kawaii analog horror. Cute first, then genuinely scary once, never gory.
+Cutegore contrast: the cuter the frame, the darker the centre.
 
-Reference images live in design-references/ and are for mood only. Never copy, trace, embed or commit them.
+Reference images live in design-references/. Use them as style references: match their techniques, density and
+layering closely. Never copy, trace, embed or commit them, and never reproduce other people's characters, mascots,
+logos, consoles, album art or text from them. That includes Sanrio characters, Miffy, Rilakkuma, anime characters,
+game consoles such as the DS, album covers, posters and brand names. Do not rebuild any single reference layout
+one to one; each screen combines techniques from at least two references.
 No existing characters, mascots, brand logos, consoles or product designs. Every motif below is generic and
 drawn in CSS, SVG or canvas.
 
 ## Palette
-Mostly white paper and soft greys, with dusty pink. One hot accent, used rarely.
-
-| Token | Hex | Use |
-|---|---|---|
-| --paper | #FFFFFF | page background |
-| --paper-warm | #F5F3F0 | cards, windows, strip paper |
-| --pink-milk | #ECD9E2 | large soft areas, window title bars |
-| --pink-dust | #DCCACF | borders, lace, secondary fills |
-| --mauve | #BD9CAF | pressed states, shadows on pink |
-| --ice | #DAE3E8 | halftone fields, cool highlights |
-| --mint | #D3E5E5 | tiny accents only |
-| --grey-soft | #CEC6C0 | dividers, dotted lines, disabled |
-| --grey-ink | #706763 | secondary text, engraving ornaments |
-| --plum-black | #25151D | text, outlines, black bows and hearts |
-| --marker | #FF7FC6 | the one hot accent: marker scribbles, connector lines, pixel edges |
-
-No orange, no red, no pure #000. Halloween is expressed in pink, white and plum-black.
+Bubblegum pink against near-black, with static grey. Cute and wrong from the first screen. --signal red is only for UI lies (tracking boxes, crosshairs, REC dot), never blood or gore.
 
 ## Texture
-- Paper grain on the page background and UI surfaces (subtle SVG noise), never over the camera image.
+- Paper grain on the page background and UI surfaces (subtle SVG noise), never over the Sweet Side camera image.
 - Halftone dot fields and dither gradients in --ice or --pink-milk, fading to white.
 - Low-resolution feel: visible pixels, nearest-neighbour scaling on small graphics, light JPEG-like blockiness.
 - Stipple and soft sooty spray for anything dark. Hard-edged black shapes only for bows, hearts and outlines.
-- Lots of white space. The page should feel airy, not crowded edge to edge.
+- The page is a full-bleed collage, not white: soft painted washes in --pink-milk, --ice and --mint cover the
+  viewport, with faded photo fragments, large hard-edged halftone dot grids, engraved ironwork and key line art,
+  pearl chains and sparkles layered on top. White areas larger than 15% of the viewport are not allowed. Inside
+  windows, keep content readable with clear spacing.
 
 ## Typography
 A scrapbook mixes voices. Use exactly four roles (Google Fonts unless noted):
 - Pixel: "DotGothic16". Counters, countdown, labels, date stamp, receipt, address bar.
 - Hand: "Yomogi" (fallback "Gaegu"). Sticker captions, booth prompts, scribbled notes. Slightly rotated.
 - Display serif: "Playfair Display" italic 800. The logo, polaroid titles and the result headline.
-  The outline treatment (-webkit-text-stroke, no fill, with a --pink-milk offset layer) is for the logo only.
+  The outline treatment is for the logo and the address bar only.
   Everywhere else, and on the strip, Display serif is filled. Never outline text under 24px.
 - Old-web serif: Times New Roman (system). Underlined link-style lines such as "CLICK to enter".
 Kaomoji are part of the type system. The booth speaks through them: (>ᴗ<) (｡•ᴗ•｡) :3
@@ -47,9 +38,24 @@ Small stars and hearts may sit on letters. Mixed English with a little Japanese 
 
 ## Layout
 The page is an old desktop turned into a scrapbook, not a web page and not a SaaS screen.
-- Each screen is one large retro application window with a title bar and window buttons. Everything sits inside it.
-- Tilt rule: main application windows are straight. Only polaroids, stickers, tape and at most one small
-  decorative window per screen are tilted (-2 to 2 degrees). Nothing is perfectly aligned, nothing is chaotic.
+Density: every screen reads as a layered collage, like the references. Behind the main window at least 4 large
+layers are visible around it: faded halftone photo panels, a lace or doily ring, dot-matrix wings, and blossom
+branches or engraved ornament line art. The main window takes at most 72% of the viewport width. One small tilted
+secondary window overlaps a corner of the main window. Each main window has sticker clusters of 4-7 pieces on at
+least three corners, overlapping its edge. A browser-chrome strip (window dots, back and forward arrows, an address
+bar in Pixel type) runs across the top of the page.
+- The main window is a glossy media-player device: rounded corners, a silver bevel made of --paper and --grey-soft
+  gradients, an inner darker content panel, and big round glossy buttons. It sits on a white lace doily that shows
+  around its top and left.
+- The small tilted secondary window is a Win95-style 'Notepad' window that overlaps the device's top-left corner
+  from outside.
+- The address bar text is very large (40-48 px), outline only.
+- Corner notes use the Hand font in --marker or --pink-dust with a 3 px --paper outline.
+- Each screen centers one large retro application window with a title bar and window buttons. Primary content sits
+  inside it; the background collage, secondary window, browser-chrome strip and sticker clusters layer around it.
+- Tilt rule: main application windows are straight on the front side; on the back side the whole booth is rotated
+  180 degrees. Only polaroids, stickers, tape and at most one small decorative window per screen are tilted (-2 to
+  2 degrees). Nothing is perfectly aligned, nothing is chaotic.
 - Lace or doily edges and pixel borders of bows, roses and hearts frame windows and section edges.
 - Thin --marker connector lines with small square nodes may link related elements.
 - Sticker clusters sit on window corners and overlap the window edge.
@@ -58,18 +64,29 @@ The page is an old desktop turned into a scrapbook, not a web page and not a Saa
 A full-page collage behind the window. No blurred gradient blobs anywhere.
 - Paper grain, as the page's own background (never an overlay on top of content).
 - Halftone dot fields with hard edges, in --ice or --pink-milk.
-- A faint repeating lace/doily pattern.
+- A clearly visible lace/doily pattern and one large doily ring.
 - Engraved ornament line art in --grey-ink, soft blossoms, translucent butterflies.
+
+## The back side (Other Side after the Flip)
+The back side uses the same layout rotated 180 degrees. Palette swap: window surfaces --plum-black; text and lines
+--pink-dust and --grey-soft; title bars --grey-ink; accent --marker. Bows and hearts invert: paper-white ones become
+--plum-black with --pink-dust outlines, and plum-black ones become --pink-dust. Lace edges look torn, with regular
+gaps. Halftone turns into coarse soot dots. Stickers sag. The Exit button and a small "esc to leave" note are never
+rotated and always readable, fixed to the viewport's top-right corner.
+
 ## Camera image
-The camera image (live preview and captured photos) is never affected by UI grain, tint or overlays.
+The Sweet Side camera image (live preview and captured photos) is never affected by UI grain, tint or overlays.
 Only the user-selected photo filter touches it. The selected frame is drawn over it, in the outer ring only.
+On the Other Side, from the Flip until shot 4, the live preview and the prints get the Other Side camera look
+(desaturated toward warm grey, crushed blacks, coarse pixels, grain, a 1-2 px --marker edge trace) and the double
+composited into them. The Sweet Side rule is unchanged.
 ## Decorations (stickers)
 Generic motifs only, drawn in code: bows (pink gingham, black lace), glossy hearts (black, pink), pearl heart,
 lilies and cherry blossoms, glossy and crayon-outline stars, dot-matrix angel wings, halo, tiny bat wings,
 spider web corner, pixel black cat silhouette, strawberry, button, bandage, lace strip, speech bubble ":3",
 hand-drawn eyes with lashes, footprints. Cute Halloween = wings, halo, web and bats in pink and plum-black.
 Sweet Side only: a cute sheet-ghost sticker with dot eyes and a pink pumpkin. They are stickers, drawn flat and
-friendly, and are never used as the shade on The Other Side.
+friendly, and are never used as the double or the soot blob on The Other Side.
 
 ## Photo frames
 Four frames. Each has its own palette, texture and decoration placement, not just a different border colour.
@@ -92,21 +109,26 @@ pixel-based path (not only canvas ctx.filter) so Safari matches.
 - Vintage: warm fade, lowered contrast, light grain, soft vignette.
 - B&W: neutral greyscale, slightly raised contrast.
 - None.
-The Other Side adds, in this order as --decay rises: desaturation toward warm grey, coarser pixels,
-posterization, and pixelated edges traced in --marker around the subject. Mirror symmetry may appear briefly.
-## The shade
-It is never a face, a figure with features, or a monster.
-- In prints: the darkened, blurred copy of the user (see horror-direction) with a sooty, grainy edge.
-- On the page: a soft black spray blob with grain, like charcoal dust on pastel paper. It has no eyes.
-- Stickers react to it instead of it acting scary: eyes stickers turn toward it, kaomoji change mood.
+The Other Side camera look is present from the Flip until shot 4 and follows the rules in Camera image.
+## The double and the soot blob
+The double is never a drawn monster and never has a face, features or eyes.
+- In the live preview and prints, it is composited only from the user's own shot 1, darkened toward --plum-black,
+  desaturated, heavily blurred and edged with film grain. It appears behind and over the user's shoulder.
+- On the page, the separate soot blob is a soft --plum-black spray shape with grain, like charcoal dust on pastel
+  paper. It has no eyes and crawls from the tray to the preview edge in five steps.
+- Stickers react to the soot blob instead of the blob acting scary: eye stickers turn toward it and kaomoji change mood.
 
 ## Decay
-The Other Side is the same scrapbook going wrong, driven by one CSS variable --decay from 0 to 1.
-- 0.0 to 0.3: pink drains toward --grey-soft; sparkles slow; one sticker is slightly out of place.
-- 0.3 to 0.6: kaomoji shift from (>ᴗ<) to (o_o) to ( . . ); bows droop; eye stickers multiply quietly;
-  hand-written captions get scribbled over in --plum-black with --marker stars left on top.
-- 0.6 to 1.0: body text blurs until unreadable; windows drift and overlap; dot-matrix wings lose dots;
-  halftone dots grow; the address bar text changes; grain and vignette deepen; title bars turn dark plum.
+--decay drives the back-side deterioration from 0 to 1 without changing the Sweet Side before the Flip.
+- Before the Flip: --decay is 0. Shots 1-2 look exactly like the Sweet Side; shot 3 changes only the timed details
+  in the beat sheet.
+- At the Flip: the back-side palette appears at once. Bows droop, stickers sag, lace gains regular gaps, and
+  halftone fields become coarse soot dots.
+- As the double moves closer: body text softens, windows drift slightly, dot-matrix wings lose dots, eye stickers
+  multiply quietly, and hand-written captions are scribbled over in --plum-black with --marker stars left on top.
+- At the peak: the back side reaches --decay 1. Title bars stay --grey-ink and the Exit controls stay fixed,
+  unrotated and readable.
+- When the page turns back to the front side, the back-side deterioration ends.
 Never switch to red-and-black horror, dripping fonts, skulls, blood or gore. No screamer imagery.
 
 ## Motion

@@ -124,7 +124,8 @@ describe('Director core reducer', () => {
     expect(out.state.clockMs).toBe(22_000)
     const out2 = reduce({ ...out.state, shots: 1 }, { type: 'shot', index: 1 })
     expect(out2.state.phase).toBe('UNEASE')
-    expect(out2.effects).toContainEqual(expect.objectContaining({ kind: 'audio', sound: 'room-tone' }))
+    expect(out2.effects).toContainEqual(expect.objectContaining({ kind: 'audio', sound: 'stop' }))
+    expect(out2.effects).not.toContainEqual(expect.objectContaining({ kind: 'audio', sound: 'room-tone' }))
     expect(out2.effects).toContainEqual(expect.objectContaining({ kind: 'decay', value: 0.2 }))
   })
 
@@ -147,7 +148,7 @@ describe('Director core reducer', () => {
       const out = reduce(stateAt('1:13', intensity), { type: 'shot', index: 3 })
       expect(out.effects[0]).toMatchObject({ kind: 'audio', sound: 'shutter' })
       const volume = (out.effects[0] as { volume: number }).volume
-      expect(volume).toBe(Math.min(SHUTTER_VOLUME[intensity], intensity === 'gentle' ? 0.3 : 1))
+      expect(volume).toBe(Math.min(SHUTTER_VOLUME[intensity], intensity === 'gentle' ? 0.2 : 1))
       expect(out.effects).toContainEqual(expect.objectContaining({ kind: 'stop-camera', reason: 'shot-4' }))
     }
   })
@@ -157,7 +158,7 @@ describe('Director core reducer', () => {
     const develop = reduce(afterShot, { type: 'tick', dtMs: 6000 })
     expect(develop.state.phase).toBe('DEVELOP')
     expect(develop.effects).toContainEqual(expect.objectContaining({ kind: 'decay', value: 1 }))
-    expect(develop.effects).toContainEqual(expect.objectContaining({ kind: 'audio', sound: 'printer-hum' }))
+    expect(develop.effects).not.toContainEqual(expect.objectContaining({ kind: 'audio', sound: 'printer-hum' }))
     expect(develop.effects).toContainEqual(
       expect.objectContaining({
         kind: 'compositor',
@@ -187,10 +188,10 @@ describe('finalize', () => {
     const state = stateAt('1:13', 'gentle')
     const out = finalize(state, state, [
       fx({ kind: 'ui', op: 'fade', level: 0, ms: 200, holdUntil: 'shot', sudden: true }),
-      fx({ kind: 'audio', sound: 'drone', volume: 0.9 }),
+      fx({ kind: 'audio', sound: 'knock', volume: 0.9 }),
     ])
     expect(out.effects).toHaveLength(1)
-    expect((out.effects[0] as { volume: number }).volume).toBe(0.3)
+    expect((out.effects[0] as { volume: number }).volume).toBe(0.2)
   })
 
   it('Full keeps sudden effects', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CELL_H, CELL_W, cellRect, composeStrip, coverRect, formatDate, STRIP_H, STRIP_W } from './strip.ts'
 import { testPalette } from './testPalette.ts'
-import { FILTER_IDS, FRAME_IDS } from './types.ts'
+import { FRAME_IDS } from './types.ts'
 import type { Img } from './types.ts'
 
 /** A canvas whose 2D context records calls and assignments. */
@@ -24,8 +24,16 @@ function fakeCanvas(w: number, h: number) {
       return true
     },
   }) as unknown as CanvasRenderingContext2D
-  const canvas = { width: w, height: h, getContext: () => ctx } as unknown as HTMLCanvasElement
-  return { canvas, calls, texts }
+  const contextCalls: unknown[][] = []
+  const canvas = {
+    width: w,
+    height: h,
+    getContext: (...args: unknown[]) => {
+      contextCalls.push(args)
+      return ctx
+    },
+  } as unknown as HTMLCanvasElement
+  return { canvas, calls, texts, contextCalls }
 }
 
 const img = (id: number, w = 1280, h = 720) => ({ id, width: w, height: h }) as unknown as Img
@@ -101,19 +109,22 @@ describe('composeStrip', () => {
   })
 
   it('applies the chosen filter to each photo through a cell-sized scratch canvas', () => {
-    const { made, main } = compose({ filter: 'bw' })
+    const { made, main } = compose({ filter: 'filter:japanese-sakura' })
     const scratch = made.slice(1)
     expect(scratch).toHaveLength(4)
     for (const s of scratch) expect([s.canvas.width, s.canvas.height]).toEqual([0, 0]) // released after use
     const drawn = main.calls.filter(([k]) => k === 'drawImage').map(([, a]) => a[0])
     expect(drawn).toEqual(scratch.map((s) => s.canvas))
-    for (const s of scratch) expect(s.calls.some(([k]) => k === 'putImageData')).toBe(true)
+    for (const s of scratch) {
+      expect(s.contextCalls[0]).toEqual(['2d', { willReadFrequently: true }])
+    }
   })
 
-  it('None draws the originals directly and every filter id is accepted', () => {
+  it('Original draws directly and curated filter and effect ids are accepted', () => {
     const { made } = compose({ filter: 'none' })
     expect(made).toHaveLength(1)
-    for (const f of FILTER_IDS) expect(() => compose({ filter: f })).not.toThrow()
+    expect(() => compose({ filter: 'filter:japanese-sakura' })).not.toThrow()
+    expect(() => compose({ filter: 'effect:vhs' })).not.toThrow()
   })
 
   it('rejects anything but four photos, or an unknown frame or filter', () => {

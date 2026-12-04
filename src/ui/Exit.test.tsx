@@ -61,7 +61,7 @@ describe('exit from OtherSide', () => {
 describe('director store exit', () => {
   it('stops audio and the camera and resets decay', async () => {
     const t = makeTestBooth()
-    const synth = { unlock: vi.fn(), play: vi.fn(), stopAll: vi.fn(), shutter: vi.fn() } as unknown as Synth
+    const synth = { unlock: vi.fn(), play: vi.fn(), stopAll: vi.fn(), shutter: vi.fn(), setCap: vi.fn() } as unknown as Synth
     const store = createDirectorStore(() => t.make(), () => undefined, synth)
     document.documentElement.style.setProperty('--decay', '0.4')
     store.dispatch({ type: 'enter' })

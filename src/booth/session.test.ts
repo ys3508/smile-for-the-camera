@@ -84,10 +84,12 @@ describe('session reducer', () => {
     }
   })
 
-  it('goes to done on the fourth shot and ignores a fifth', () => {
+  it('shows the complete tray before going to done and ignores a fifth shot', () => {
     let s = run(initialState, [{ type: 'starting' }, { type: 'ready' }])
     for (let i = 0; i < 5; i++) s = reduce(s, { type: 'shot', bitmap: bmp(i) })
     expect(s.shots).toHaveLength(4)
+    expect(s.phase).toBe('reviewing')
+    s = reduce(s, { type: 'complete' })
     expect(s.phase).toBe('done')
   })
 
@@ -100,18 +102,42 @@ describe('session reducer', () => {
 
   it('filter follows the same lock rule and unlocks when all four shots exist', () => {
     let s = run(initialState, [{ type: 'starting' }, { type: 'ready' }])
-    expect(s.filter).toBe('soft-glow')
-    s = reduce(s, { type: 'set-filter', filter: 'vintage' })
-    expect(s.filter).toBe('vintage')
+    expect(s.filter).toBe('none')
+    s = reduce(s, { type: 'set-filter', filter: 'filter:japanese-sakura' })
+    expect(s.filter).toBe('filter:japanese-sakura')
     s = reduce(s, { type: 'shot', bitmap: bmp(0) })
-    s = reduce(s, { type: 'set-filter', filter: 'bw' })
-    expect(s.filter).toBe('vintage')
+    s = reduce(s, { type: 'set-filter', filter: 'effect:vhs' })
+    expect(s.filter).toBe('filter:japanese-sakura')
     for (let i = 1; i < 4; i++) s = reduce(s, { type: 'shot', bitmap: bmp(i) })
+    expect(s.phase).toBe('reviewing')
+    s = reduce(s, { type: 'complete' })
     expect(s.phase).toBe('done')
-    s = reduce(s, { type: 'set-filter', filter: 'bw' })
+    s = reduce(s, { type: 'set-filter', filter: 'effect:vhs' })
     s = reduce(s, { type: 'set-frame', frame: 'diary' })
-    expect(s).toMatchObject({ filter: 'bw', frame: 'diary' })
+    expect(s).toMatchObject({ filter: 'effect:vhs', frame: 'diary' })
     expect(s.shots).toHaveLength(4)
+  })
+
+  it('retake preserves three shots and replaces only the selected index', () => {
+    let s = run(initialState, [{ type: 'starting' }, { type: 'ready' }])
+    for (let i = 0; i < 4; i++) s = reduce(s, { type: 'shot', bitmap: bmp(i) })
+    s = reduce(s, { type: 'complete' })
+    const before = s.shots
+    s = reduce(s, { type: 'retake', index: 2 })
+    expect(s).toMatchObject({ phase: 'starting', retakeIndex: 2 })
+    s = reduce(s, { type: 'ready' })
+    s = reduce(s, { type: 'countdown', value: 3 })
+    s = reduce(s, { type: 'capturing' })
+    const replacement = bmp(9)
+    s = reduce(s, { type: 'shot', bitmap: replacement })
+    expect(s.phase).toBe('reviewing')
+    expect(s.retakeIndex).toBeNull()
+    expect(s.shots.map((shot) => shot.captured)).toEqual([
+      before[0].captured,
+      before[1].captured,
+      replacement,
+      before[3].captured,
+    ])
   })
 
   it('ignores everything after end', () => {

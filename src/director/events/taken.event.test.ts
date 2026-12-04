@@ -55,13 +55,10 @@ describe('TAKEN events', () => {
     ])
   })
 
-  it('peak-dim dims to 0.5 over 200 ms with a low dim-hum and no silence', () => {
+  it('peak-dim dims to 0.5 over 200 ms with no sound', () => {
     const fx = dim.run(ctx('gentle'))
     expect(fx).toContainEqual(expect.objectContaining({ kind: 'ui', op: 'fade', level: 0.5, ms: 200 }))
-    const hum = fx.find((e) => e.kind === 'audio')
-    expect(hum).toMatchObject({ sound: 'dim-hum' })
-    expect((hum as { volume: number }).volume).toBeLessThanOrEqual(0.3)
-    expect(fx.some((e) => e.kind === 'audio' && e.sound === 'silence')).toBe(false)
+    expect(fx.some((e) => e.kind === 'audio')).toBe(false)
     expect(fx.some((e) => e.sudden)).toBe(false)
   })
 

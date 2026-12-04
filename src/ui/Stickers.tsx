@@ -27,10 +27,53 @@ export function Heart({ className }: P) {
   )
 }
 
+export function PawPrint({ className }: P) {
+  return (
+    <svg {...common} className={cls('sticker-paw', className)} viewBox="0 0 24 24">
+      <ellipse cx="12" cy="15" rx="6.5" ry="5.5" fill="currentColor" />
+      <circle cx="5" cy="9" r="2.3" fill="currentColor" />
+      <circle cx="10" cy="5.5" r="2.4" fill="currentColor" />
+      <circle cx="16" cy="5.5" r="2.4" fill="currentColor" />
+      <circle cx="20" cy="10" r="2.2" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function PixelHeart({ className }: P) {
+  return (
+    <svg {...common} className={cls('sticker-pixel-heart', className)} viewBox="0 0 14 13" shapeRendering="crispEdges">
+      <path d="M1 2 H3 V1 H6 V3 H8 V1 H11 V2 H13 V7 H11 V9 H9 V11 H7 V13 H6 V11 H4 V9 H2 V7 H1Z" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function Bandage({ className }: P) {
+  return (
+    <svg {...common} className={cls('sticker-bandage', className)} viewBox="0 0 34 14">
+      <rect x="1" y="2" width="32" height="10" rx="5" fill="currentColor" />
+      <rect x="12" y="1" width="10" height="12" rx="2" className="bandage-pad" />
+      <circle cx="6" cy="7" r="1" className="bandage-hole" />
+      <circle cx="28" cy="7" r="1" className="bandage-hole" />
+    </svg>
+  )
+}
+
+export function EyeHeart({ className }: P) {
+  return (
+    <svg {...common} className={cls('sticker-eye-heart', className)} viewBox="0 0 28 26">
+      <path d="M14 24 C4 16 1 10 5 6 C8 3 12 5 14 8 C16 5 20 3 23 6 C27 10 24 16 14 24Z" fill="currentColor" />
+      <path className="eye-heart-white" d="M7 12 Q14 6 21 12 Q14 18 7 12Z" />
+      <circle className="eye-heart-pupil" cx="14" cy="12" r="2.6" />
+      <path className="eye-heart-lashes" d="M9 8 L7 5 M12 7 L11 4 M16 7 L17 4 M19 8 L21 5" />
+    </svg>
+  )
+}
+
 export function Star({ className }: P) {
   return (
     <svg {...common} className={cls('sticker-star', className)} viewBox="0 0 24 24">
       <path d="M12 2 L14.8 9 L22 9.4 L16.4 14 L18.3 21.2 L12 17.2 L5.7 21.2 L7.6 14 L2 9.4 L9.2 9 Z" fill="currentColor" />
+      <path d="M9 8 Q12 5 15 8" fill="none" className="sticker-shine-line" />
     </svg>
   )
 }
@@ -149,6 +192,57 @@ export function PinkPumpkin({ className }: P) {
       <ellipse cx="19" cy="15" rx="7" ry="9" fill="currentColor" />
       <ellipse cx="14" cy="15" rx="6" ry="10" fill="currentColor" className="sticker-shine" />
       <path d="M14 6 Q14 2 17 1" fill="none" strokeWidth="2" className="sticker-line" />
+    </svg>
+  )
+}
+
+/** Soft feathered wings without a character or product silhouette. */
+export function AngelWings({ className }: P) {
+  return (
+    <svg {...common} className={cls('sticker-angel-wings', className)} viewBox="0 0 92 52">
+      <path d="M44 40 C28 49 7 48 4 37 C18 40 25 34 8 31 C20 31 25 27 10 23 C24 25 31 18 21 12 C35 17 40 27 44 40Z" />
+      <path d="M48 40 C64 49 85 48 88 37 C74 40 67 34 84 31 C72 31 67 27 82 23 C68 25 61 18 71 12 C57 17 52 27 48 40Z" />
+      <path d="M13 37 Q29 34 42 40 M19 29 Q32 29 43 39 M73 29 Q60 29 49 39 M79 37 Q63 34 50 40" className="wing-lines" />
+    </svg>
+  )
+}
+
+export function Key({ className }: P) {
+  return (
+    <svg {...common} className={cls('sticker-key', className)} viewBox="0 0 40 96">
+      <circle cx="20" cy="18" r="12" fill="none" />
+      <circle cx="20" cy="18" r="5" fill="none" />
+      <path d="M20 30 V83 M20 56 H31 V66 H25 V75 H34" fill="none" />
+      <path d="M12 33 Q20 39 28 33 M15 86 L20 92 L25 86" fill="none" />
+    </svg>
+  )
+}
+
+export function KeyholePlate({ className }: P) {
+  return (
+    <svg {...common} className={cls('sticker-keyhole', className)} viewBox="0 0 52 78">
+      <path d="M26 3 C42 3 49 15 44 30 C39 44 43 56 48 72 H4 C9 56 13 44 8 30 C3 15 10 3 26 3Z" />
+      <path d="M26 25 C20 25 18 32 22 36 L18 53 H34 L30 36 C34 32 32 25 26 25Z" className="keyhole-cut" />
+      <path d="M13 15 Q26 7 39 15 M10 65 Q26 58 42 65" className="keyhole-line" />
+    </svg>
+  )
+}
+
+export function PearlChain({ className }: P) {
+  const pearls = Array.from({ length: 23 }, (_, i) => {
+    const x = 4 + i * 4
+    const y = 8 + Math.sin((i / 22) * Math.PI) * 18
+    return [x, y] as const
+  })
+  return (
+    <svg {...common} className={cls('sticker-pearls', className)} viewBox="0 0 96 36">
+      <path d="M4 8 Q48 44 92 8" fill="none" className="pearl-thread" />
+      {pearls.map(([x, y], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r="2.8" />
+          <circle cx={x - 0.8} cy={y - 0.8} r="0.8" className="pearl-shine" />
+        </g>
+      ))}
     </svg>
   )
 }

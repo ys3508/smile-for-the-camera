@@ -8,7 +8,7 @@ describe('fade timing (safety-privacy.md)', () => {
     expect(FADE_OUT_MS).toBeGreaterThanOrEqual(200)
     expect(FADE_PEAK).toBeLessThan(1)
     expect(MIN_FADE_GAP_MS).toBeGreaterThanOrEqual(1000)
-    expect(COUNT_STEP_MS).toBe(1000)
+    expect(COUNT_STEP_MS).toBe(700)
   })
 })
 

@@ -52,7 +52,10 @@ export function FramePicker({ value, onChange, disabled }: FramePickerProps) {
           tabIndex={id === value ? 0 : -1}
           disabled={disabled}
           className={id === value ? 'frame-option selected' : 'frame-option'}
-          onClick={() => onChange(id)}
+          onClick={(event) => {
+            onChange(id)
+            if (event.detail > 0) event.currentTarget.blur()
+          }}
           onKeyDown={(e) => move(e, i)}
         >
           <FrameSwatch id={id} />

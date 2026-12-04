@@ -1,5 +1,6 @@
 /** All sounds are synthesized with Web Audio. No audio files. */
 
+import { mute } from './mute.ts'
 import type { SoundName } from './sounds.ts'
 
 export interface PlayOptions {
@@ -13,11 +14,13 @@ export interface Synth {
   shutter(volume?: number): void
   /** Play a named synthesized sound. `silence` ducks master gain; `stop` stops everything. */
   play(name: SoundName, opts?: PlayOptions): void
-  /** Stop all loops and one-shots and clear any duck. */
+  /** Stop all one-shots and clear any duck. */
   stopAll(): void
   tick(): void
   /** One step of the strip printer: a short, soft mechanical click and rattle. */
-  printerStep(): void
+  printerStep(volume?: number): void
+  /** Clamp the master gain to a value from 0 to 1. */
+  setCap(value: number): void
   setMuted(muted: boolean): void
   readonly muted: boolean
   close(): void
@@ -35,8 +38,8 @@ function defaultFactory(): AudioContext {
 
 export function createSynth(factory: CtxFactory = defaultFactory): Synth {
   let ctx: AudioContext | null = null
-  let muted = false
   let unavailable = false
+  let cap = 0.3
 
   const safe = (fn: () => void) => {
     try {
@@ -46,7 +49,7 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
     }
   }
 
-  const active = (): AudioContext | null => (muted || unavailable ? null : ctx)
+  const active = (): AudioContext | null => (mute.get() || unavailable ? null : ctx)
 
   let master: GainNode | null = null
   const sources = new Set<AudioScheduledSourceNode>()
@@ -54,15 +57,15 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
   const out = (c: AudioContext): AudioNode => {
     if (!master) {
       master = c.createGain()
-      master.gain.value = 1
+      master.gain.value = cap
       master.connect(c.destination)
     }
     return master
   }
 
-  const track = (n: AudioScheduledSourceNode) => {
-    sources.add(n)
-    n.onended = () => sources.delete(n)
+  const track = (node: AudioScheduledSourceNode) => {
+    sources.add(node)
+    node.onended = () => sources.delete(node)
   }
 
   const tone = (
@@ -73,43 +76,26 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
     peak: number,
     type: OscillatorType = 'sine',
   ) => {
-    const o = c.createOscillator()
-    const g = c.createGain()
-    o.type = type
-    o.frequency.value = freq
-    g.gain.setValueAtTime(0.0001, start)
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + 0.02)
-    g.gain.exponentialRampToValueAtTime(0.001, start + dur)
-    o.connect(g).connect(out(c))
-    o.start(start)
-    o.stop(start + dur + 0.02)
-    track(o)
-  }
-
-  const loop = (c: AudioContext, freqs: number[], peak: number, cutoff: number) => {
-    const lp = c.createBiquadFilter()
-    lp.type = 'lowpass'
-    lp.frequency.value = cutoff
-    const g = c.createGain()
-    g.gain.value = peak
-    lp.connect(g).connect(out(c))
-    for (const f of freqs) {
-      const o = c.createOscillator()
-      o.type = 'sine'
-      o.frequency.value = f
-      o.connect(lp)
-      o.start(c.currentTime)
-      track(o)
-    }
+    const oscillator = c.createOscillator()
+    const gain = c.createGain()
+    oscillator.type = type
+    oscillator.frequency.value = freq
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur)
+    oscillator.connect(gain).connect(out(c))
+    oscillator.start(start)
+    oscillator.stop(start + dur + 0.02)
+    track(oscillator)
   }
 
   // A minor pentatonic phrase (A4 C5 D5 E5 G5)
   const PHRASE = [440, 523.25, 587.33, 659.25, 783.99]
 
   const stopAllNow = () => {
-    for (const n of sources) {
+    for (const source of sources) {
       try {
-        n.stop()
+        source.stop()
       } catch {
         /* already stopped */
       }
@@ -117,9 +103,13 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
     sources.clear()
     if (master && ctx) {
       master.gain.cancelScheduledValues(ctx.currentTime)
-      master.gain.setValueAtTime(1, ctx.currentTime)
+      master.gain.setValueAtTime(cap, ctx.currentTime)
     }
   }
+
+  const unsubscribeMute = mute.subscribe(() => {
+    if (mute.get()) safe(stopAllNow)
+  })
 
   const api: Synth = {
     play(name, opts) {
@@ -128,59 +118,56 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
       safe(() => {
         const t = c.currentTime
         const v = opts?.volume
-        const vol = (d: number) => (typeof v === 'number' && v >= 0 ? v : d)
+        const vol = (fallback: number) => (typeof v === 'number' && v >= 0 ? v : fallback)
         switch (name) {
           case 'jingle':
           case 'jingle-detuned': {
             const k = name === 'jingle' ? 1 : Math.pow(2, 40 / 1200)
-            PHRASE.forEach((f, i) => tone(c, f * k, t + i * 0.16, 0.3, vol(0.1), 'triangle'))
+            PHRASE.forEach((frequency, i) =>
+              tone(c, frequency * k, t + i * 0.16, 0.3, vol(0.1), 'triangle'),
+            )
             break
           }
           case 'jingle-flat': {
             // the last note a quarter tone (50 cents) low
             const flat = Math.pow(2, -50 / 1200)
-            PHRASE.forEach((f, i) =>
-              tone(c, i === PHRASE.length - 1 ? f * flat : f, t + i * 0.16, 0.3, vol(0.1), 'triangle'),
+            PHRASE.forEach((frequency, i) =>
+              tone(
+                c,
+                i === PHRASE.length - 1 ? frequency * flat : frequency,
+                t + i * 0.16,
+                0.3,
+                vol(0.1),
+                'triangle',
+              ),
             )
             break
           }
-          case 'room-tone':
-            loop(c, [55, 82.5], vol(0.05), 220)
-            break
-          case 'drone':
-            loop(c, [40, 60.2], vol(0.08), 160)
-            break
-          case 'printer-hum':
-            loop(c, [120, 180], vol(0.025), 400)
-            break
-          case 'dim-hum':
-            loop(c, [60], vol(0.03), 200)
-            break
           case 'tick':
             tone(c, 880, t, 0.07, vol(0.12))
             break
           case 'knock': {
-            const o = c.createOscillator()
-            const g = c.createGain()
-            o.frequency.setValueAtTime(110, t)
-            o.frequency.exponentialRampToValueAtTime(45, t + 0.12)
-            g.gain.setValueAtTime(vol(0.4), t)
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.15)
-            o.connect(g).connect(out(c))
-            o.start(t)
-            o.stop(t + 0.16)
-            track(o)
+            const oscillator = c.createOscillator()
+            const gain = c.createGain()
+            oscillator.frequency.setValueAtTime(110, t)
+            oscillator.frequency.exponentialRampToValueAtTime(45, t + 0.12)
+            gain.gain.setValueAtTime(vol(0.4), t)
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15)
+            oscillator.connect(gain).connect(out(c))
+            oscillator.start(t)
+            oscillator.stop(t + 0.16)
+            track(oscillator)
             break
           }
           case 'shutter':
             api.shutter(v)
             break
           case 'silence': {
-            const dur = Math.max(0, (opts?.durationMs ?? 1000) / 1000)
-            const m = out(c) as GainNode
-            m.gain.cancelScheduledValues(t)
-            m.gain.setValueAtTime(0, t)
-            m.gain.setValueAtTime(1, t + dur)
+            const duration = Math.max(0, (opts?.durationMs ?? 1000) / 1000)
+            const output = out(c) as GainNode
+            output.gain.cancelScheduledValues(t)
+            output.gain.setValueAtTime(0, t)
+            output.gain.setValueAtTime(cap, t + duration)
             break
           }
           case 'stop':
@@ -193,19 +180,28 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
       safe(stopAllNow)
     },
     get muted() {
-      return muted
+      return mute.get()
     },
-    setMuted(m) {
-      muted = m
+    setMuted(value) {
+      mute.set(value)
+    },
+    setCap(value) {
+      cap = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0
+      if (master && ctx) {
+        safe(() => {
+          master!.gain.cancelScheduledValues(ctx!.currentTime)
+          master!.gain.setValueAtTime(cap, ctx!.currentTime)
+        })
+      }
     },
     unlock() {
       if (unavailable) return
       safe(() => {
         try {
           ctx ??= factory()
-        } catch (e) {
+        } catch (error) {
           unavailable = true
-          throw e
+          throw error
         }
         if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
       })
@@ -214,66 +210,71 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
       const c = active()
       if (!c) return
       safe(() => {
-        const k = typeof volume === 'number' && volume >= 0 ? volume / 0.5 : 1
+        const scale = typeof volume === 'number' && volume >= 0 ? volume / 0.5 : 1
         const t = c.currentTime
         const len = Math.max(1, Math.floor(c.sampleRate * 0.08))
-        const buf = c.createBuffer(1, len, c.sampleRate)
-        const data = buf.getChannelData(0)
+        const buffer = c.createBuffer(1, len, c.sampleRate)
+        const data = buffer.getChannelData(0)
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
         const noise = c.createBufferSource()
-        noise.buffer = buf
+        noise.buffer = buffer
         const band = c.createBiquadFilter()
         band.type = 'bandpass'
         band.frequency.value = 2400
-        const g = c.createGain()
-        g.gain.setValueAtTime(Math.max(0.0002, 0.5 * k), t)
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.08)
-        noise.connect(band).connect(g).connect(out(c))
+        const gain = c.createGain()
+        gain.gain.setValueAtTime(Math.max(0.0002, 0.5 * scale), t)
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08)
+        noise.connect(band).connect(gain).connect(out(c))
         noise.start(t)
         noise.stop(t + 0.09)
+        track(noise)
 
         const click = c.createOscillator()
-        const cg = c.createGain()
+        const clickGain = c.createGain()
         click.frequency.setValueAtTime(180, t)
         click.frequency.exponentialRampToValueAtTime(60, t + 0.04)
-        cg.gain.setValueAtTime(Math.max(0.0002, 0.4 * k), t)
-        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.05)
-        click.connect(cg).connect(out(c))
+        clickGain.gain.setValueAtTime(Math.max(0.0002, 0.4 * scale), t)
+        clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.05)
+        click.connect(clickGain).connect(out(c))
         click.start(t)
         click.stop(t + 0.06)
+        track(click)
       })
     },
-    printerStep() {
+    printerStep(volume = 1) {
       const c = active()
       if (!c) return
       safe(() => {
+        const scale = Number.isFinite(volume) ? Math.max(0, volume) : 1
         const t = c.currentTime
         const len = Math.max(1, Math.floor(c.sampleRate * 0.035))
-        const buf = c.createBuffer(1, len, c.sampleRate)
-        const data = buf.getChannelData(0)
+        const buffer = c.createBuffer(1, len, c.sampleRate)
+        const data = buffer.getChannelData(0)
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
         const noise = c.createBufferSource()
-        noise.buffer = buf
+        noise.buffer = buffer
         const band = c.createBiquadFilter()
         band.type = 'bandpass'
         band.frequency.value = 1400
         band.Q.value = 2
-        const g = c.createGain()
-        g.gain.setValueAtTime(0.16, t)
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.035)
-        noise.connect(band).connect(g).connect(c.destination)
+        const gain = c.createGain()
+        gain.gain.setValueAtTime(0.16 * scale, t)
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035)
+        noise.connect(band).connect(gain).connect(out(c))
         noise.start(t)
         noise.stop(t + 0.04)
+        track(noise)
 
         const blip = c.createOscillator()
-        const bg = c.createGain()
+        const blipGain = c.createGain()
         blip.type = 'square'
         blip.frequency.setValueAtTime(90, t)
-        bg.gain.setValueAtTime(0.05, t)
-        bg.gain.exponentialRampToValueAtTime(0.001, t + 0.025)
-        blip.connect(bg).connect(c.destination)
+        blipGain.gain.setValueAtTime(0.05 * scale, t)
+        blipGain.gain.exponentialRampToValueAtTime(0.001, t + 0.025)
+        blip.connect(blipGain).connect(out(c))
         blip.start(t)
         blip.stop(t + 0.03)
+        track(blip)
       })
     },
     tick() {
@@ -281,18 +282,20 @@ export function createSynth(factory: CtxFactory = defaultFactory): Synth {
       if (!c) return
       safe(() => {
         const t = c.currentTime
-        const o = c.createOscillator()
-        const g = c.createGain()
-        o.type = 'sine'
-        o.frequency.value = 880
-        g.gain.setValueAtTime(0.12, t)
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.06)
-        o.connect(g).connect(c.destination)
-        o.start(t)
-        o.stop(t + 0.07)
+        const oscillator = c.createOscillator()
+        const gain = c.createGain()
+        oscillator.type = 'sine'
+        oscillator.frequency.value = 880
+        gain.gain.setValueAtTime(0.12, t)
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06)
+        oscillator.connect(gain).connect(out(c))
+        oscillator.start(t)
+        oscillator.stop(t + 0.07)
+        track(oscillator)
       })
     },
     close() {
+      unsubscribeMute()
       const c = ctx
       ctx = null
       master = null

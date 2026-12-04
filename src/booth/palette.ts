@@ -23,6 +23,26 @@ export interface Palette {
   frames: Record<FrameId, FrameColors>
 }
 
+export type RGB = readonly [number, number, number]
+
+export function parseColor(input: string): RGB {
+  const value = input.trim()
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)
+  if (hex) {
+    const expanded = hex[1].length === 3
+      ? [...hex[1]].map((channel) => channel + channel).join('')
+      : hex[1]
+    return [
+      parseInt(expanded.slice(0, 2), 16),
+      parseInt(expanded.slice(2, 4), 16),
+      parseInt(expanded.slice(4, 6), 16),
+    ]
+  }
+  const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(value)
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
+  return [255, 255, 255]
+}
+
 export function readPalette(el: Element = document.documentElement): Palette {
   const cs = getComputedStyle(el)
   const v = (name: string) => cs.getPropertyValue(name).trim()

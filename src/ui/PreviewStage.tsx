@@ -1,64 +1,81 @@
 import { useEffect, useRef } from 'react'
-import { filterCanvas, parseColor, readPalette } from '../booth/index.ts'
-import type { Booth, FilterId } from '../booth/index.ts'
+import { applyLook } from '../booth/index.ts'
+import type { Booth, Look } from '../booth/index.ts'
 import { PREVIEW_H, PREVIEW_W } from './FrameOverlay.tsx'
 
 /**
  * The live image. The camera `<video>` stays mounted but invisible. Every frame is drawn mirrored and
- * cover-cropped into a canvas, then run through the same pixel filter the captured photos get.
- * Nothing else (no CSS tint, grain or overlay) touches the image.
+ * cover-cropped into a canvas, then rendered through the same look pipeline as tray and strip output.
  */
-export function PreviewStage({ booth, filter }: { booth: Booth; filter: FilterId }) {
+export function PreviewStage({ booth, filter, amount = 1 }: { booth: Booth; filter: Look; amount?: number }) {
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const filterSource = useRef<HTMLCanvasElement>(null)
   const filterRef = useRef(filter)
+  const amountRef = useRef(amount)
 
   useEffect(() => {
     filterRef.current = filter
   }, [filter])
 
   useEffect(() => {
-    const el = host.current
-    if (!el) return
+    amountRef.current = amount
+  }, [amount])
+
+  useEffect(() => {
+    const element = host.current
+    if (!element) return
     const video = booth.video
-    el.appendChild(video)
-    return () => {
-      video.remove()
-    }
+    element.appendChild(video)
+    return () => video.remove()
   }, [booth])
 
   useEffect(() => {
-    const c = canvas.current
-    const ctx = c?.getContext('2d', { willReadFrequently: true })
-    if (!c || !ctx || typeof requestAnimationFrame !== 'function') return
+    const output = canvas.current
+    const context = output?.getContext('2d', { willReadFrequently: true })
+    if (!output || !context || typeof requestAnimationFrame !== 'function') return
     const video = booth.video
-    const tint = parseColor(readPalette().photoTint)
-    let raf = 0
+    let frame = 0
     let last = 0
-    const tick = (t: number) => {
-      raf = requestAnimationFrame(tick)
-      if (t - last < 40) return // about 24 fps keeps the pixel filter cheap
-      last = t
-      const vw = video.videoWidth
-      const vh = video.videoHeight
-      if (!vw || !vh || video.readyState < 2) return
-      const k = Math.max(PREVIEW_W / vw, PREVIEW_H / vh)
-      const sw = PREVIEW_W / k
-      const sh = PREVIEW_H / k
-      ctx.save()
-      ctx.translate(PREVIEW_W, 0)
-      ctx.scale(-1, 1)
-      ctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, PREVIEW_W, PREVIEW_H)
-      ctx.restore()
-      filterCanvas(c, filterRef.current, tint)
+
+    const tick = (time: number) => {
+      frame = requestAnimationFrame(tick)
+      if (time - last < 40) return
+      last = time
+      const videoWidth = video.videoWidth
+      const videoHeight = video.videoHeight
+      if (!videoWidth || !videoHeight || video.readyState < 2) return
+      const scale = Math.max(PREVIEW_W / videoWidth, PREVIEW_H / videoHeight)
+      const sourceWidth = PREVIEW_W / scale
+      const sourceHeight = PREVIEW_H / scale
+      context.save()
+      context.translate(PREVIEW_W, 0)
+      context.scale(-1, 1)
+      context.drawImage(
+        video,
+        (videoWidth - sourceWidth) / 2,
+        (videoHeight - sourceHeight) / 2,
+        sourceWidth,
+        sourceHeight,
+        0,
+        0,
+        PREVIEW_W,
+        PREVIEW_H,
+      )
+      context.restore()
+
+      filterSource.current?.getContext('2d')?.drawImage(output, 0, 0, 64, 48)
+      applyLook(output, filterRef.current, amountRef.current)
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
   }, [booth])
 
   return (
     <div className="preview">
       <div className="video-source" ref={host} />
+      <canvas ref={filterSource} className="filter-source-canvas" width={64} height={48} hidden aria-hidden="true" />
       <canvas ref={canvas} className="preview-canvas" width={PREVIEW_W} height={PREVIEW_H} aria-label="Live camera preview" />
     </div>
   )

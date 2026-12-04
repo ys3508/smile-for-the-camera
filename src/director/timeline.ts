@@ -65,7 +65,7 @@ export const BEATS: readonly Beat[] = [
   { id: '1:31', atMs: 91000, phase: 'RECEIPT', decay: 1.0, advance: 'timer', entryShots: 4, events: [] },
 ]
 
-export const GENTLE_VOLUME_CAP = 0.3
+export const GENTLE_VOLUME_CAP = 0.2
 export const BLOB_STEPS = 12
 export const BLOB_STEP_MS = { gentle: 1500, full: 1200 } as const
 export const FADE_MS = 200

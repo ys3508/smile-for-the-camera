@@ -45,13 +45,13 @@ describe('UNEASE events', () => {
     expect(b!.delayMs - a!.delayMs).toBe(400)
   })
 
-  it('ramps mirror delay 0 to 350 and plays a drone', () => {
+  it('ramps mirror delay 0 to 350 with no sound', () => {
     const fx = mirror.run(ctx('0:38'))
     const ms = fx.flatMap((e) => (e.kind === 'compositor' && e.op === 'setMirrorDelay' ? [e.ms] : []))
     expect(ms[0]).toBe(0)
     expect(ms.at(-1)).toBe(350)
     expect(ms).toEqual([...ms].sort((x, y) => x - y))
-    expect(fx).toContainEqual(expect.objectContaining({ kind: 'audio', sound: 'drone' }))
+    expect(fx.some((e) => e.kind === 'audio')).toBe(false)
   })
 
   it('sets the kaomoji per beat', () => {

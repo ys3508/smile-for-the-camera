@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createPrinter } from './printer.ts'
+import { createPrinter, PRINT_STEPS, PRINT_STEP_MS } from './printer.ts'
 
 function setup(steps = 4) {
   const synth = { printerStep: vi.fn() }
@@ -14,25 +14,34 @@ function setup(steps = 4) {
 }
 
 describe('printer', () => {
-  it('feeds a full strip in small steps with a sound per step', async () => {
-    const t = setup(4)
+  it('uses the fast default print timing', () => {
+    expect(PRINT_STEPS).toBe(12)
+    expect(PRINT_STEP_MS).toBe(110)
+  })
+
+  it('feeds a full strip in small steps with four half-volume clicks', async () => {
+    const t = setup(24)
     const seen: number[] = []
-    t.printer.onChange((p) => seen.push(p))
+    t.printer.onChange((progress) => seen.push(progress))
     await t.printer.feed()
-    expect(seen).toEqual([0.25, 0.5, 0.75, 1])
+    expect(seen).toHaveLength(24)
+    expect(seen[0]).toBeCloseTo(1 / 24)
+    expect(seen.at(-1)).toBe(1)
     expect(t.synth.printerStep).toHaveBeenCalledTimes(4)
-    expect(t.log).toEqual([100, 100, 100, 100])
+    expect(t.synth.printerStep.mock.calls).toEqual([[0.5], [0.5], [0.5], [0.5]])
+    expect(t.log).toHaveLength(24)
     expect(t.printer.progress).toBe(1)
   })
 
-  it('extra feeds beyond a full strip still play, emit onFeed, and keep progress at 1', async () => {
+  it('extra feeds click only on every sixth step, emit onFeed, and keep progress at 1', async () => {
     const t = setup(4)
     const fed: number[] = []
     t.printer.onFeed((n) => fed.push(n))
     await t.printer.feed()
     await t.printer.feed(2)
     expect(fed).toEqual([1, 2, 3, 4, 5, 6])
-    expect(t.synth.printerStep).toHaveBeenCalledTimes(6)
+    expect(t.synth.printerStep).toHaveBeenCalledTimes(1)
+    expect(t.synth.printerStep).toHaveBeenCalledWith(0.5)
     expect(t.printer.progress).toBe(1)
   })
 
@@ -43,6 +52,37 @@ describe('printer', () => {
     await Promise.all([t.printer.feed(1), t.printer.feed(2)])
     expect(order).toEqual(['step1', 'step2', 'step3'])
     expect(t.printer.progress).toBe(0.75)
+    expect(t.synth.printerStep).not.toHaveBeenCalled()
+  })
+
+  it('finish() ends active and queued feeds at once', async () => {
+    let release!: () => void
+    const sleep = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve
+        }),
+    )
+    const seen: number[] = []
+    const printer = createPrinter({
+      synth: { printerStep: vi.fn() },
+      sleep,
+      signal: () => new AbortController().signal,
+      steps: 12,
+      stepMs: 110,
+    })
+    printer.onFeed((n) => seen.push(n))
+    const active = printer.feed()
+    const queued = printer.feed(3)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(seen).toEqual([1])
+    printer.finish()
+    expect(printer.progress).toBe(1)
+    release()
+    await active
+    await queued
+    expect(seen).toEqual([1])
   })
 
   it('finish() jumps to a full strip silently; reset() pulls it back', () => {
@@ -59,22 +99,22 @@ describe('printer', () => {
     const p = t.printer.feed()
     t.abort()
     await expect(p).rejects.toMatchObject({ name: 'AbortError' })
-    expect(t.synth.printerStep.mock.calls.length).toBeLessThan(4)
     t.fresh()
     t.printer.reset()
     await t.printer.feed(1)
     expect(t.printer.progress).toBe(0.25)
+    expect(t.synth.printerStep).not.toHaveBeenCalled()
   })
 
   it('unsubscribe stops notifications; zero or negative steps do nothing', async () => {
     const t = setup(4)
-    const l = vi.fn()
-    const off = t.printer.onChange(l)
+    const listener = vi.fn()
+    const off = t.printer.onChange(listener)
     off()
     await t.printer.feed(0)
     await t.printer.feed(-3)
     await t.printer.feed(1)
-    expect(l).not.toHaveBeenCalled()
-    expect(t.synth.printerStep).toHaveBeenCalledTimes(1)
+    expect(listener).not.toHaveBeenCalled()
+    expect(t.synth.printerStep).not.toHaveBeenCalled()
   })
 })

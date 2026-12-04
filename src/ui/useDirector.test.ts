@@ -73,19 +73,21 @@ describe('director store', () => {
   afterEach(() => vi.useRealTimers())
 
   it('builds the booth and starts the camera only after `start`', () => {
-    const synth = { unlock: vi.fn(), play: vi.fn(), stopAll: vi.fn(), shutter: vi.fn() } as unknown as Synth
+    const synth = { unlock: vi.fn(), play: vi.fn(), stopAll: vi.fn(), shutter: vi.fn(), setCap: vi.fn() } as unknown as Synth
     const booth = fakeBooth()
     const make = vi.fn(() => booth as unknown as Booth)
     const store = createDirectorStore(make, () => undefined, synth)
 
     store.dispatch({ type: 'enter' })
     store.dispatch({ type: 'setIntensity', intensity: 'full' })
+    expect(synth.setCap).toHaveBeenLastCalledWith(0.35)
     expect(store.getSnapshot().state.phase).toBe('CONSENT')
     expect(store.getSnapshot().view.consentOpen).toBe(true)
     expect(make).not.toHaveBeenCalled()
     expect(booth.start).not.toHaveBeenCalled()
 
     store.dispatch({ type: 'start' })
+    expect(synth.setCap).toHaveBeenLastCalledWith(0.35)
     expect(store.getSnapshot().state.phase).toBe('SWEET')
     expect(make).toHaveBeenCalledTimes(1)
     expect(booth.start).toHaveBeenCalledTimes(1)
@@ -100,10 +102,11 @@ describe('director store', () => {
   it('surfaces the navigate effect on exit', () => {
     const booth = fakeBooth()
     const onNavigate = vi.fn()
-    const synth = { unlock: vi.fn(), play: vi.fn(), stopAll: vi.fn(), shutter: vi.fn() } as unknown as Synth
+    const synth = { unlock: vi.fn(), play: vi.fn(), stopAll: vi.fn(), shutter: vi.fn(), setCap: vi.fn() } as unknown as Synth
     const store = createDirectorStore(() => booth as unknown as Booth, () => onNavigate, synth)
     store.dispatch({ type: 'enter' })
     store.dispatch({ type: 'start' })
+    expect(synth.setCap).toHaveBeenLastCalledWith(0.2)
     store.dispatch({ type: 'exit' })
     expect(onNavigate).toHaveBeenCalledWith('sweet')
     expect(store.getSnapshot().view.navigateTo).toBe('sweet')

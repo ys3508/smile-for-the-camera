@@ -4,7 +4,7 @@
  * Palette tokens are the source; semantic aliases below are what other files use.
  */
 :root {
-  /* Palette (visual-style.md). No orange, no red, no pure black. */
+  /* Palette (visual-style.md). */
   --paper: #ffffff;
   --paper-warm: #f5f3f0;
   --pink-milk: #ecd9e2;
@@ -15,7 +15,14 @@
   --grey-soft: #cec6c0;
   --grey-ink: #706763;
   --plum-black: #25151d;
-  --marker: #ff7fc6; /* the one hot accent, used rarely */
+  --ink-black: #0B0709;
+  --bubble: #FF8CC6;
+  --baby: #FFC9E3;
+  --candy: #FFE4F1;
+  --static: #9A9497;
+  --ash: #3A3337;
+  --signal: #E8243C;
+  --marker: #FF4FA8;
 
   /* Decay: 0 = sweet. The Other Side drives this from 0 to 1 in a later spec. */
   --decay: 0;
@@ -27,31 +34,42 @@
   --decay-slow: calc(1 + var(--decay) * 3 + var(--decay-3) * 1000); /* ambient motion slows, then stops */
   --decay-pink: color-mix(in srgb, var(--pink-milk) calc((1 - var(--decay-1)) * 100%), var(--grey-soft));
   --decay-bg: color-mix(in srgb, var(--color-bg) calc((1 - var(--decay-3) * 0.4) * 100%), var(--grey-soft));
-  --decay-bar: color-mix(in srgb, var(--color-bar) calc((1 - var(--decay-3)) * 100%), var(--plum-black));
+  --decay-bar: color-mix(in srgb, var(--surface-silver-1) calc((1 - var(--decay-3)) * 100%), var(--plum-black));
   --decay-bar-text: color-mix(in srgb, var(--plum-black) calc((1 - var(--decay-3)) * 100%), var(--paper));
   /* Fonts: four roles */
-  --font-pixel: 'DotGothic16', 'Courier New', monospace;
-  --font-hand: 'Yomogi', 'Gaegu', 'Comic Sans MS', cursive;
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-pixel: 'Silkscreen', 'DotGothic16', monospace;
+  --font-hand: 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Grenze Gotisch', Georgia, serif;
   --font-serif: 'Times New Roman', Times, serif;
-  --font-body: var(--font-hand);
+  --font-body: 'Helvetica Neue', Arial, sans-serif;
 
   /* Semantic colors */
-  --color-bg: var(--paper);
+  --color-bg: var(--candy);
   --color-surface: var(--paper-warm);
-  --color-bar: var(--pink-milk);
+  --color-bar: var(--bubble);
   --color-bar-pressed: var(--mauve);
   --color-sweet: var(--pink-dust);
   --color-mist: var(--ice);
   --color-tiny: var(--mint);
   --color-rule: var(--grey-soft);
-  --color-text: var(--plum-black);
+  --color-silver-edge: #6d6773;
+  --color-bar-text: #3a2a33;
+  --color-bar-text-other: #f2c6d9;
+  --color-on-graphite: #e4dfe8;
+  --color-on-graphite-muted: #b9b2bf;
+  --color-filter-label: #716b76;
+  --color-filter-label-other: #c6aebe;
+  --color-filter-edge: #766f7b;
+  --color-filter-arrow: #a44976;
+  --color-text: var(--ink-black);
   --color-text-muted: var(--grey-ink);
-  --color-ink: var(--plum-black);
-  --color-primary: var(--plum-black);
-  --color-primary-text: var(--paper);
-  --color-border: var(--plum-black);
+  --color-ink: var(--ink-black);
+  --color-primary: var(--ink-black);
+  --color-primary-text: var(--bubble);
+  --color-border: var(--ink-black);
   --color-focus: var(--plum-black);
+  --shadow-focus: 0 0 0 2px var(--color-focus);
+  --shadow-url: 2px 2px 0 var(--grey-ink);
   --color-hot: var(--marker);
   --color-flash: var(--paper);
   --color-wing: var(--mauve);
@@ -64,6 +82,60 @@
   --radius-sm: 2px;
   --radius-md: 4px;
   --radius-lg: 6px;
+  --radius-device: 18px;
+  --radius-device-outer: 40px;
+  --radius-window: 6px;
+  --radius-consent: 10px;
+  --radius-pill: 999px;
+
+  /* Device and collage surfaces, composed only from palette colors. */
+  --surface-silver-1: #f4f2f6;
+  --surface-silver-2: #c9c4cf;
+  --surface-silver-3: #a9a3b0;
+  --surface-graphite-1: #5d5862;
+  --surface-graphite-2: #3b3740;
+  --surface-bar-1: #f6f1f4;
+  --surface-bar-2: #d9b8c8;
+  --surface-bar-other-1: #2e2a33;
+  --surface-bar-other-2: #5e4f6b;
+  --surface-bar-noise: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px);
+  --surface-filter-frame: #d8d4dc;
+  --surface-filter-face: #f1eef2;
+  --surface-filter-selected: #d5a8bc;
+  --surface-filter-other-frame: #29262e;
+  --surface-filter-other-face: #453b4d;
+  --surface-filter-other-selected: #b96f94;
+  --surface-browser-nav: color-mix(in srgb, var(--paper) 68%, transparent);
+  --surface-collage-page: color-mix(in srgb, var(--screen-wash, var(--pink-milk)) 88%, var(--paper));
+  --surface-paint-screen: color-mix(in srgb, var(--screen-wash, var(--pink-milk)) 86%, var(--paper));
+  --surface-paint-pink: color-mix(in srgb, var(--pink-milk) 75%, var(--paper));
+  --surface-paint-ice: color-mix(in srgb, var(--ice) 78%, var(--paper));
+  --surface-paint-mint: color-mix(in srgb, var(--mint) 72%, var(--paper));
+  --surface-fragment-pink: color-mix(in srgb, var(--pink-milk) 78%, var(--paper));
+  --surface-fragment-ice: color-mix(in srgb, var(--ice) 82%, var(--grey-soft));
+  --surface-fragment-mint: color-mix(in srgb, var(--mint) 76%, var(--paper));
+  --surface-device-strip: color-mix(in srgb, var(--paper) 76%, var(--grey-soft));
+  --surface-device-landing: color-mix(in srgb, var(--pink-milk) 78%, var(--paper));
+  --surface-booth-panel: color-mix(in srgb, var(--ice) 82%, var(--paper));
+  --surface-toolbar: color-mix(in srgb, var(--paper) 78%, var(--ice));
+  --surface-sticker-wing: color-mix(in srgb, var(--paper) 80%, var(--ice));
+  --surface-sticker-keyhole: color-mix(in srgb, var(--grey-soft) 74%, var(--paper));
+  --device-ice-soft: color-mix(in srgb, var(--ice) 78%, var(--grey-soft));
+  --device-mint-paper: color-mix(in srgb, var(--mint) 76%, var(--paper));
+  --device-bevel: linear-gradient(145deg, var(--paper), var(--grey-soft) 45%, var(--paper));
+  --device-panel-booth: linear-gradient(160deg, var(--ice), var(--device-ice-soft));
+  --device-panel-result: linear-gradient(160deg, var(--mint), var(--device-mint-paper));
+  --device-gloss: radial-gradient(circle at 34% 26%, var(--paper) 0 14%, var(--grey-soft) 42%, var(--paper) 72%, var(--grey-ink));
+
+  /* Shadows */
+  --shadow-window: inset 0 2px 0 #fff, inset 0 -3px 6px rgba(0,0,0,.25), 0 18px 40px rgba(0,0,0,.45);
+  --shadow-bevel: inset 1px 1px 0 #fff, inset -1px -1px 0 #7d6f78;
+  --shadow-consent-title: 1px 1px 0 var(--bubble);
+  --shadow-graphite-inset: inset 0 1px 0 var(--color-on-graphite-muted), inset 0 -4px 10px var(--ink-black);
+  --shadow-browser-dot: 2px 2px 0 var(--grey-soft);
+  --shadow-device: inset 0 0 0 2px var(--grey-ink), inset 0 0 12px var(--plum-black), 8px 10px 0 color-mix(in srgb, var(--grey-ink) 38%, transparent);
+  --shadow-device-panel: inset 0 0 10px var(--grey-ink);
+  --shadow-device-control: inset -3px -4px 0 var(--grey-soft), 2px 3px 0 var(--grey-ink);
 
   /* Shadows: hard pixel offset, like old OS windows */
   --shadow-sm: 2px 2px 0 var(--pink-dust);

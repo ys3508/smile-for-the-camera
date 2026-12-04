@@ -1,9 +1,16 @@
 import { render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const applyLookMock = vi.hoisted(() => vi.fn())
+vi.mock('../booth/index.ts', () => ({ applyLook: applyLookMock }))
+
 import type { Booth } from '../booth/index.ts'
 import { PreviewStage } from './PreviewStage.tsx'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  applyLookMock.mockReset()
+  vi.restoreAllMocks()
+})
 
 function setup() {
   const calls: Array<[string, unknown[]]> = []
@@ -32,16 +39,19 @@ function setup() {
 }
 
 describe('PreviewStage', () => {
-  it('mounts the video invisibly and draws it mirrored through the pixel filter', () => {
+  it('mounts the video invisibly and draws it mirrored through the Photoditor look pipeline', () => {
     const t = setup()
-    const { container } = render(<PreviewStage booth={t.booth} filter="vintage" />)
+    const { container } = render(<PreviewStage booth={t.booth} filter="filter:japanese-sakura" />)
     expect(container.querySelector('.preview .video-source video')).toBe(t.video)
     t.tick()
     const names = t.calls.map(([k]) => k)
-    expect(t.calls.find(([k]) => k === 'scale')?.[1]).toEqual([-1, 1]) // mirrored
+    expect(t.calls.find(([k]) => k === 'scale')?.[1]).toEqual([-1, 1])
     expect(names).toContain('drawImage')
-    expect(names).toContain('getImageData') // pixel filter path, not ctx.filter
-    expect(names).toContain('putImageData')
+    expect(applyLookMock).toHaveBeenCalledWith(
+      expect.any(HTMLCanvasElement),
+      'filter:japanese-sakura',
+      1,
+    )
   })
 
   it('None draws the mirrored image without touching pixels', () => {
@@ -55,7 +65,7 @@ describe('PreviewStage', () => {
 
   it('removes the video again on unmount', () => {
     const t = setup()
-    const { unmount } = render(<PreviewStage booth={t.booth} filter="bw" />)
+    const { unmount } = render(<PreviewStage booth={t.booth} filter="effect:vhs" />)
     unmount()
     expect(t.video.isConnected).toBe(false)
   })

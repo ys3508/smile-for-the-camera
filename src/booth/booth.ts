@@ -5,14 +5,16 @@ import type { CameraHandle, GetUserMedia } from './camera.ts'
 import { grabFrame } from './capture.ts'
 import { createPrinter } from './printer.ts'
 import type { Printer } from './printer.ts'
+import { isLook } from './looks.ts'
+import type { Look } from './looks.ts'
 import { initialState, reduce } from './session.ts'
 import type { Action } from './session.ts'
 import { readPalette } from './palette.ts'
 import type { Palette } from './palette.ts'
 import { canvasToPng, composeStrip } from './strip.ts'
-import { COUNT_STEP_MS, MIN_FADE_GAP_MS } from './timing.ts'
-import { FILTER_IDS, FRAME_IDS, SHOT_COUNT } from './types.ts'
-import type { BoothState, FilterId, FrameId, Img, Phase } from './types.ts'
+import { COUNT_STEP_MS, FINAL_TRAY_MS, MIN_FADE_GAP_MS } from './timing.ts'
+import { FRAME_IDS, SHOT_COUNT } from './types.ts'
+import type { BoothState, FrameId, Img, Phase } from './types.ts'
 
 export interface RunOptions {
   /** Total number of shots after which the run stops. 1..4, default 4. */
@@ -37,11 +39,14 @@ export interface Booth {
   start(): Promise<void>
   /** Allowed before the first shot and again after the fourth. */
   setFrame(id: FrameId): void
-  setFilter(id: FilterId): void
+  setFilter(id: Look): void
+  setFilterAmount(amount: number): void
   /** Take one shot now, with shutter sound, fade and tray drop. Rejects after end() or after four shots. */
   capture(opts?: CaptureOptions): Promise<ImageBitmap>
   /** Standard flow: 3-2-1 countdown and capture for each remaining shot. */
   runSequence(opts?: RunOptions): Promise<void>
+  /** Reopen the camera, count down once, and replace one completed shot. */
+  retake(index: number): Promise<void>
   onShot(listener: (index: number, bitmap: ImageBitmap) => void): () => void
   /** Changes only what the tray displays. */
   setThumbnail(index: number, image: Img): void
@@ -87,6 +92,10 @@ function defaultSleep(ms: number, signal: AbortSignal): Promise<void> {
     }
     signal.addEventListener('abort', onAbort, { once: true })
   })
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 function defaultVideo(): HTMLVideoElement {
@@ -163,7 +172,8 @@ export function createBooth(deps: BoothDeps = {}): Booth {
 
   async function capture(opts: CaptureOptions = {}): Promise<ImageBitmap> {
     assertLive()
-    if (state.shots.length >= SHOT_COUNT) throw new RangeError('All four shots are taken')
+    const replacing = state.retakeIndex
+    if (state.shots.length >= SHOT_COUNT && replacing === null) throw new RangeError('All four shots are taken')
     if (capturing) throw new Error('A capture is already in progress')
     if (!camera || (state.phase !== 'ready' && state.phase !== 'counting')) {
       throw new Error('Camera is not ready')
@@ -182,8 +192,9 @@ export function createBooth(deps: BoothDeps = {}): Booth {
         bitmap.close?.()
         throw abortError()
       }
+      const index = replacing ?? state.shots.length
+      const replaced = replacing === null ? null : state.shots[replacing]?.captured
       dispatch({ type: 'shot', bitmap })
-      const index = state.shots.length - 1
       if (!opts.silent) synth.shutter()
       for (const l of [...flashListeners]) l()
       // With all four shots taken the camera is no longer needed.
@@ -194,6 +205,11 @@ export function createBooth(deps: BoothDeps = {}): Booth {
         } catch (e) {
           console.error(e)
         }
+      }
+      replaced?.close?.()
+      if (phase() === 'reviewing') {
+        if (!prefersReducedMotion()) await sleep(FINAL_TRAY_MS, abort.signal)
+        if (phase() === 'reviewing') dispatch({ type: 'complete' })
       }
       return bitmap
     } finally {
@@ -224,7 +240,6 @@ export function createBooth(deps: BoothDeps = {}): Booth {
       while (state.shots.length < upTo) {
         for (const n of [3, 2, 1] as const) {
           dispatch({ type: 'countdown', value: n })
-          synth.tick()
           await sleep(COUNT_STEP_MS, abort.signal)
         }
         if (opts.beforeShutter) await withAbort(opts.beforeShutter(state.shots.length))
@@ -239,12 +254,7 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     }
   }
 
-  async function start(): Promise<void> {
-    if (state.phase !== 'idle' && state.phase !== 'error') throw new Error(`Cannot start from ${state.phase}`)
-    synth.unlock()
-    // A previous failure (for example an unplugged camera) aborted the old controller.
-    if (abort.signal.aborted) abort = new AbortController()
-    dispatch({ type: 'starting' })
+  async function connectCamera(): Promise<void> {
     let handle: CameraHandle
     try {
       handle = await openCamera(deps.getUserMedia)
@@ -260,7 +270,7 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     }
     camera = handle
     handle.onEnded(() => {
-      if (state.phase === 'done' || state.phase === 'ended') return
+      if (state.phase === 'reviewing' || state.phase === 'done' || state.phase === 'ended') return
       abort.abort()
       releaseCamera()
       dispatch({ type: 'error', kind: 'no-device' })
@@ -281,6 +291,57 @@ export function createBooth(deps: BoothDeps = {}): Booth {
     dispatch({ type: 'ready' })
   }
 
+  async function countAndCapture(): Promise<void> {
+    for (const n of [3, 2, 1] as const) {
+      dispatch({ type: 'countdown', value: n })
+      await sleep(COUNT_STEP_MS, abort.signal)
+    }
+    await capture()
+  }
+
+  async function start(): Promise<void> {
+    if (state.phase !== 'idle' && state.phase !== 'error') throw new Error(`Cannot start from ${state.phase}`)
+    const resumeRetake = state.retakeIndex !== null
+    synth.unlock()
+    // A previous failure (for example an unplugged camera) aborted the old controller.
+    if (abort.signal.aborted) abort = new AbortController()
+    dispatch({ type: 'starting' })
+    await connectCamera()
+    if (resumeRetake) {
+      if (running) throw new Error('A sequence is already running')
+      running = true
+      try {
+        await countAndCapture()
+      } catch (e) {
+        if (phase() === 'counting') dispatch({ type: 'ready' })
+        throw e
+      } finally {
+        running = false
+      }
+    }
+  }
+
+  async function retake(index: number): Promise<void> {
+    assertLive()
+    if (!Number.isInteger(index) || index < 0 || index >= state.shots.length) {
+      throw new RangeError(`No captured shot at index ${index}`)
+    }
+    if (state.phase !== 'done') throw new Error(`Cannot retake from ${state.phase}`)
+    if (running) throw new Error('A sequence is already running')
+    running = true
+    synth.unlock()
+    dispatch({ type: 'retake', index })
+    try {
+      await connectCamera()
+      await countAndCapture()
+    } catch (e) {
+      if (phase() === 'counting') dispatch({ type: 'ready' })
+      throw e
+    } finally {
+      running = false
+    }
+  }
+
   return {
     get state() {
       return state
@@ -294,11 +355,16 @@ export function createBooth(deps: BoothDeps = {}): Booth {
       dispatch({ type: 'set-frame', frame: id })
     },
     setFilter(id) {
-      if (!FILTER_IDS.includes(id)) throw new RangeError(`Unknown filter ${String(id)}`)
+      if (!isLook(id)) throw new RangeError(`Unknown look ${String(id)}`)
       dispatch({ type: 'set-filter', filter: id })
+    },
+    setFilterAmount(amount) {
+      if (!Number.isFinite(amount)) throw new RangeError('Filter amount must be finite')
+      dispatch({ type: 'set-filter-amount', amount })
     },
     capture,
     runSequence,
+    retake,
     onShot(l) {
       shotListeners.add(l)
       return () => void shotListeners.delete(l)
@@ -319,6 +385,7 @@ export function createBooth(deps: BoothDeps = {}): Booth {
         prints: state.shots.map((x) => x.print),
         frame: state.frame,
         filter: state.filter,
+        filterAmount: state.filterAmount,
         date: (deps.now ?? (() => new Date()))(),
         palette,
       })

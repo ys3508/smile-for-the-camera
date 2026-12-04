@@ -28,6 +28,16 @@ describe('Landing', () => {
     expect(screen.getByText('made with Kiro for Kiroween 2026')).toBeTruthy()
   })
 
+  it('uses one layered photo-strip slot for both worlds', () => {
+    render(<Landing onSweet={() => {}} onOther={() => {}} />)
+    const slots = document.querySelectorAll('.mode-strip')
+    expect(slots).toHaveLength(1)
+    const images = slots[0].querySelectorAll('img')
+    expect(images).toHaveLength(2)
+    expect(images[0].getAttribute('src')).toBe('/arts/sweet-photo.webp')
+    expect(images[1].getAttribute('src')).toBe('/arts/bitter-photo.webp')
+  })
+
   it('The Other Side is an enabled, focusable button that calls onOther only', () => {
     const onSweet = vi.fn()
     const onOther = vi.fn()

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AnalogLayer } from './ui/AnalogLayer.tsx'
 import { Collage } from './ui/Collage.tsx'
 import { Landing } from './ui/Landing.tsx'
 import { OtherSide } from './ui/OtherSide.tsx'
@@ -8,10 +9,14 @@ export default function App() {
   return (
     <>
       <Collage />
+      <AnalogLayer />
       {screen === 'sweet' ? (
         <SweetSide onExit={() => setScreen('landing')} />
       ) : screen === 'other' ? (
-        <OtherSide onNavigate={() => setScreen('sweet')} />
+        <>
+          <div className="other-world" aria-hidden="true" />
+          <OtherSide onNavigate={() => setScreen('sweet')} />
+        </>
       ) : (
         <Landing onSweet={() => setScreen('sweet')} onOther={() => setScreen('other')} />
       )}

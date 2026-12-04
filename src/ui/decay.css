@@ -4,14 +4,7 @@
  * Bands (visual-style.md): 0-0.3 drain, 0.3-0.6 droop, 0.6-1.0 break down.
  */
 
-/* Band 1 (0 to 0.3): pink drains toward grey, one sticker slightly out of place */
-.window-bar {
-  background: var(--decay-bar);
-  color: var(--decay-bar-text);
-}
-.window-title {
-  color: var(--decay-bar-text);
-}
+/* Band 1 (0 to 0.3): one sticker slightly out of place */
 body {
   background-color: var(--decay-bg);
 }
@@ -29,7 +22,6 @@ body {
 /* Band 3 (0.6 to 1.0): text blurs, windows drift, wings lose dots, halftone grows */
 .note,
 .panel-line,
-.notepad p,
 .landing-footer {
   filter: blur(calc(var(--decay-3) * 6px));
 }

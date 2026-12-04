@@ -5,8 +5,7 @@ export function ShutterButton({ onClick, disabled }: { onClick: () => void; disa
       <span className="ring" aria-hidden="true" />
       <span className="label" aria-hidden="true">
         START
-        <br />
-        SHOOTING
+        <small>space</small>
       </span>
     </button>
   )

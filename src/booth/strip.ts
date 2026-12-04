@@ -1,9 +1,10 @@
 import { FRAME_PAINTERS, paintFrameTexture } from './frames.ts'
-import { filterCanvas, parseColor } from './filters.ts'
+import { applyLook, isLook } from './looks.ts'
 import { bat, blossom, bow, butterfly, heartPath, pinkPumpkin, pixelHeart, sheetGhost, starPath } from './motifs.ts'
 import type { Palette } from './palette.ts'
-import { FILTER_IDS, FRAME_IDS, SHOT_COUNT } from './types.ts'
-import type { FilterId, FrameId, Img } from './types.ts'
+import type { Look } from './looks.ts'
+import { FRAME_IDS, SHOT_COUNT } from './types.ts'
+import type { FrameId, Img } from './types.ts'
 
 /** Fixed export size, independent of screen size. */
 export const STRIP_W = 600
@@ -34,7 +35,8 @@ export function coverRect(sw: number, sh: number, dw: number, dh: number) {
 export interface StripInput {
   prints: readonly Img[]
   frame: FrameId
-  filter: FilterId
+  filter: Look
+  filterAmount?: number
   date: Date
   palette: Palette
 }
@@ -103,15 +105,14 @@ export function composeStrip(
   createCanvas: (w: number, h: number) => HTMLCanvasElement = (w, h) =>
     Object.assign(document.createElement('canvas'), { width: w, height: h }),
 ): HTMLCanvasElement {
-  const { prints, frame, filter, date, palette } = input
+  const { prints, frame, filter, filterAmount = 1, date, palette } = input
   if (prints.length !== SHOT_COUNT) throw new RangeError(`A strip needs exactly ${SHOT_COUNT} photos`)
   if (!FRAME_IDS.includes(frame)) throw new RangeError(`Unknown frame ${String(frame)}`)
-  if (!FILTER_IDS.includes(filter)) throw new RangeError(`Unknown filter ${String(filter)}`)
+  if (!isLook(filter)) throw new RangeError(`Unknown look ${String(filter)}`)
   const canvas = createCanvas(STRIP_W, STRIP_H)
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D unavailable')
   const c = palette.frames[frame]
-  const tint = parseColor(palette.photoTint)
 
   // Paper, texture and grain in the frame's palette carry through the whole strip.
   ctx.fillStyle = c.bg
@@ -127,10 +128,12 @@ export function composeStrip(
     if (filter === 'none') {
       ctx.drawImage(img, cv.sx, cv.sy, cv.sw, cv.sh, r.x, r.y, r.w, r.h)
     } else {
-      // Same pixel filter as the live preview, run on a cell-sized scratch canvas.
+      // Same Photoditor look as the live preview, run on a cell-sized scratch canvas.
       const scratch = createCanvas(r.w, r.h)
-      scratch.getContext('2d')?.drawImage(img, cv.sx, cv.sy, cv.sw, cv.sh, 0, 0, r.w, r.h)
-      filterCanvas(scratch, filter, tint)
+      scratch
+        .getContext('2d', { willReadFrequently: true })
+        ?.drawImage(img, cv.sx, cv.sy, cv.sw, cv.sh, 0, 0, r.w, r.h)
+      applyLook(scratch, filter, filterAmount)
       ctx.drawImage(scratch, 0, 0, r.w, r.h, r.x, r.y, r.w, r.h)
       scratch.width = 0
       scratch.height = 0

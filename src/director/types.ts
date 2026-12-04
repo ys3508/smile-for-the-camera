@@ -27,13 +27,9 @@ export type SoundName =
   | 'jingle'
   | 'jingle-flat'
   | 'jingle-detuned'
-  | 'room-tone'
-  | 'drone'
   | 'tick'
   | 'knock'
   | 'shutter'
-  | 'printer-hum'
-  | 'dim-hum'
   | 'silence'
   | 'stop'
 

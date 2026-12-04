@@ -36,6 +36,7 @@ export interface DirectorStore {
 }
 
 const PLAYING = new Set(['SWEET', 'UNEASE', 'BREACH', 'TAKEN', 'DEVELOP', 'RECEIPT'])
+const OTHER_CAP = { gentle: 0.2, full: 0.35 } as const
 
 export function createDirectorStore(
   makeBooth: MakeBooth,
@@ -48,6 +49,9 @@ export function createDirectorStore(
   let detach: (() => void) | null = null
   let muted = false
   let snapshot: DirectorSnapshot
+
+  // The Other Side defaults to Gentle before the consent choice is confirmed.
+  synth.setCap(OTHER_CAP.gentle)
 
   // The timer scheduler is wrapped so that state changes made by ticks reach React.
   const scheduler: Scheduler = {
@@ -153,6 +157,13 @@ export function createDirectorStore(
     },
     getSnapshot: () => snapshot,
     dispatch(input) {
+      if (runtime.state.phase === 'IDLE' && input.type === 'enter') synth.setCap(OTHER_CAP.gentle)
+      if (runtime.state.phase === 'CONSENT' && input.type === 'setIntensity') {
+        synth.setCap(OTHER_CAP[input.intensity])
+      }
+      if (runtime.state.phase === 'CONSENT' && input.type === 'start') {
+        synth.setCap(OTHER_CAP[runtime.state.intensity])
+      }
       if (input.type === 'enter' || input.type === 'start') synth.unlock() // inside the user gesture
       if (input.type === 'enter') view = initialView
       runtime.dispatch(input)

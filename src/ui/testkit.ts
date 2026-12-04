@@ -18,7 +18,7 @@ export function makeTestBooth(over: Partial<BoothDeps> = {}) {
   video.play = vi.fn().mockResolvedValue(undefined)
   video.pause = vi.fn()
   const synth: Synth = { unlock: vi.fn(), shutter: vi.fn(), tick: vi.fn(),
-    printerStep: vi.fn(), play: vi.fn(), stopAll: vi.fn(), setMuted: vi.fn(), muted: false, close: vi.fn() }
+    printerStep: vi.fn(), play: vi.fn(), stopAll: vi.fn(), setCap: vi.fn(), setMuted: vi.fn(), muted: false, close: vi.fn() }
   let n = 0
   const grab = vi.fn(async () => ({ id: n++, width: 640, height: 480, close: vi.fn() }) as unknown as ImageBitmap)
   const sleep = vi.fn(async (_ms: number, signal: AbortSignal) => {

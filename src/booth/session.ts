@@ -1,15 +1,19 @@
 import { SHOT_COUNT } from './types.ts'
-import type { BoothState, CameraErrorKind, FilterId, FrameId, Img } from './types.ts'
+import type { Look } from './looks.ts'
+import type { BoothState, CameraErrorKind, FrameId, Img } from './types.ts'
 
 export type Action =
   | { type: 'starting' }
   | { type: 'ready' }
   | { type: 'error'; kind: CameraErrorKind }
   | { type: 'set-frame'; frame: FrameId }
-  | { type: 'set-filter'; filter: FilterId }
+  | { type: 'set-filter'; filter: Look }
+  | { type: 'set-filter-amount'; amount: number }
   | { type: 'countdown'; value: 3 | 2 | 1 | null }
   | { type: 'capturing' }
   | { type: 'shot'; bitmap: ImageBitmap }
+  | { type: 'complete' }
+  | { type: 'retake'; index: number }
   | { type: 'set-thumb'; index: number; image: Img }
   | { type: 'set-print'; index: number; image: Img }
   | { type: 'end' }
@@ -17,9 +21,11 @@ export type Action =
 export const initialState: BoothState = {
   phase: 'idle',
   frame: 'doodle',
-  filter: 'soft-glow',
+  filter: 'none',
+  filterAmount: 1,
   shots: [],
   countdown: null,
+  retakeIndex: null,
 }
 
 function checkIndex(state: BoothState, index: number): void {
@@ -43,7 +49,11 @@ export function reduce(state: BoothState, action: Action): BoothState {
     case 'ready':
       // Also restores 'ready' after a countdown is interrupted or a capture fails.
       if (state.phase !== 'starting' && state.phase !== 'counting' && state.phase !== 'capturing') return state
-      return { ...state, phase: state.shots.length >= SHOT_COUNT ? 'done' : 'ready', countdown: null }
+      return {
+        ...state,
+        phase: state.shots.length >= SHOT_COUNT && state.retakeIndex === null ? 'done' : 'ready',
+        countdown: null,
+      }
     case 'error':
       return { ...state, phase: 'error', countdown: null, error: action.kind }
     case 'set-frame':
@@ -52,29 +62,45 @@ export function reduce(state: BoothState, action: Action): BoothState {
     case 'set-filter':
       if (!canRestyle(state)) return state
       return { ...state, filter: action.filter }
+    case 'set-filter-amount':
+      if (!canRestyle(state)) return state
+      return { ...state, filterAmount: Math.max(0, Math.min(1, action.amount)) }
+    case 'retake':
+      if (state.phase !== 'done') return state
+      checkIndex(state, action.index)
+      return { ...state, phase: 'starting', countdown: null, retakeIndex: action.index, error: undefined }
     case 'countdown':
-      if (state.shots.length >= SHOT_COUNT) return state
+      if (state.shots.length >= SHOT_COUNT && state.retakeIndex === null) return state
       if (action.value === null) {
         return state.phase === 'counting' ? { ...state, phase: 'ready', countdown: null } : state
       }
       if (state.phase !== 'ready' && state.phase !== 'counting') return state
       return { ...state, phase: 'counting', countdown: action.value }
     case 'capturing':
-      if (state.shots.length >= SHOT_COUNT) return state
+      if (state.shots.length >= SHOT_COUNT && state.retakeIndex === null) return state
       return { ...state, phase: 'capturing', countdown: null }
     case 'shot': {
+      const nextShot = { captured: action.bitmap, thumb: action.bitmap, print: action.bitmap }
+      if (state.retakeIndex !== null) {
+        const shots = state.shots.map((shot, i) =>
+          i === state.retakeIndex ? nextShot : shot,
+        )
+        return { ...state, shots, countdown: null, retakeIndex: null, phase: 'reviewing' }
+      }
       if (state.shots.length >= SHOT_COUNT) return state
       const shots = [
         ...state.shots,
-        { captured: action.bitmap, thumb: action.bitmap, print: action.bitmap },
+        nextShot,
       ]
       return {
         ...state,
         shots,
         countdown: null,
-        phase: shots.length === SHOT_COUNT ? 'done' : 'ready',
+        phase: shots.length === SHOT_COUNT ? 'reviewing' : 'ready',
       }
     }
+    case 'complete':
+      return state.phase === 'reviewing' ? { ...state, phase: 'done' } : state
     case 'set-thumb':
       checkIndex(state, action.index)
       return {
@@ -88,6 +114,6 @@ export function reduce(state: BoothState, action: Action): BoothState {
         shots: state.shots.map((s, i) => (i === action.index ? { ...s, print: action.image } : s)),
       }
     case 'end':
-      return { ...state, phase: 'ended', countdown: null }
+      return { ...state, phase: 'ended', countdown: null, retakeIndex: null }
   }
 }

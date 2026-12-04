@@ -1,58 +1,216 @@
-import { FILTER_IDS, FILTER_LABELS } from '../booth/index.ts'
-import type { FilterId, FrameId } from '../booth/index.ts'
+import { useEffect, useRef, useState } from 'react'
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  WheelEvent as ReactWheelEvent,
+} from 'react'
+import { applyLook, lookCategories, lookLabel } from '../booth/index.ts'
+import type { Look, LookSide, FrameId } from '../booth/index.ts'
 import { FramePicker } from './FramePicker.tsx'
 
 export interface ToolbarProps {
   frame: FrameId
-  filter: FilterId
+  filter: Look
+  amount: number
   disabled: boolean
+  side?: LookSide
   onFrame: (id: FrameId) => void
-  onFilter: (id: FilterId) => void
+  onFilter: (id: Look) => void
+  onAmount: (amount: number) => void
 }
 
-export function FilterPicker({ value, onChange, disabled }: { value: FilterId; onChange: (id: FilterId) => void; disabled?: boolean }) {
-  const move = (e: React.KeyboardEvent, i: number) => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
-    if (!d) return
-    e.preventDefault()
-    const next = FILTER_IDS[(i + d + FILTER_IDS.length) % FILTER_IDS.length]
+interface FilterPickerProps {
+  value: Look
+  amount?: number
+  onChange: (id: Look) => void
+  onAmount?: (amount: number) => void
+  disabled?: boolean
+  side?: LookSide
+}
+
+export function FilterPicker({
+  value,
+  amount = 1,
+  onChange,
+  onAmount,
+  disabled,
+  side = 'sweet',
+}: FilterPickerProps) {
+  const categories = lookCategories(side)
+  const [activeCategory, setActiveCategory] = useState(categories[0]!.id)
+  const previews = useRef(new Map<Look, HTMLCanvasElement>())
+
+  useEffect(() => {
+    setActiveCategory(categories[0]!.id)
+  }, [side])
+
+  useEffect(() => {
+    if (value === 'none') return
+    const containing = categories.find((category) => category.looks.includes(value))
+    if (containing) setActiveCategory(containing.id)
+  }, [value, side])
+
+  const category = categories.find((entry) => entry.id === activeCategory) ?? categories[0]!
+  const looks = category.looks
+
+  useEffect(() => {
+    const renderPreviews = () => {
+      const source =
+        document.querySelector<HTMLCanvasElement>('.filter-source-canvas') ??
+        document.querySelector<HTMLCanvasElement>('.slot canvas')
+      if (!source?.width || !source.height) return
+      for (const look of looks) {
+        const canvas = previews.current.get(look)
+        const context = canvas?.getContext('2d')
+        if (!canvas || !context) continue
+        context.clearRect(0, 0, canvas.width, canvas.height)
+        context.drawImage(source, 0, 0, canvas.width, canvas.height)
+        applyLook(canvas, look, amount)
+      }
+    }
+
+    renderPreviews()
+    const timer = window.setInterval(renderPreviews, 600)
+    return () => window.clearInterval(timer)
+  }, [activeCategory, side, amount])
+
+  const visibleRadios: readonly Look[] = ['none', ...looks]
+  const move = (event: ReactKeyboardEvent, look: Look) => {
+    const direction =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? -1
+          : 0
+    if (!direction) return
+    event.preventDefault()
+    const index = visibleRadios.indexOf(look)
+    const next = visibleRadios[(index + direction + visibleRadios.length) % visibleRadios.length]!
     onChange(next)
-    const group = e.currentTarget.parentElement
-    requestAnimationFrame(() => group?.querySelector<HTMLElement>(`[data-filter="${next}"]`)?.focus())
+    requestAnimationFrame(() =>
+      event.currentTarget
+        .closest('[role="radiogroup"]')
+        ?.querySelector<HTMLElement>(`[data-filter="${next}"]`)
+        ?.focus(),
+    )
   }
+
+  const radio = (look: Look, className = 'filter-option') => {
+    const label = lookLabel(look)
+    return (
+      <button
+        key={look}
+        type="button"
+        role="radio"
+        aria-label={label}
+        data-filter={look}
+        aria-checked={look === value}
+        tabIndex={look === value ? 0 : -1}
+        disabled={disabled}
+        className={look === value ? `${className} selected` : className}
+        onClick={(event) => {
+          onChange(look)
+          if (event.detail > 0) event.currentTarget.blur()
+        }}
+        onKeyDown={(event) => move(event, look)}
+      >
+        {look !== 'none' && (
+          <canvas
+            ref={(canvas) => {
+              if (canvas) previews.current.set(look, canvas)
+              else previews.current.delete(look)
+            }}
+            width={64}
+            height={48}
+            aria-hidden="true"
+          />
+        )}
+        <span>{label}</span>
+      </button>
+    )
+  }
+
+  const scrollHorizontally = (event: ReactWheelEvent<HTMLDivElement>) => {
+    const row = event.currentTarget
+    if (row.scrollWidth <= row.clientWidth) return
+    event.preventDefault()
+    row.scrollLeft += Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+  }
+
   return (
-    <div className="filter-picker" role="radiogroup" aria-label="Filter">
-      {FILTER_IDS.map((id, i) => (
-        <button
-          key={id}
-          type="button"
-          role="radio"
-          data-filter={id}
-          aria-checked={id === value}
-          tabIndex={id === value ? 0 : -1}
-          disabled={disabled}
-          className={id === value ? 'filter-option selected' : 'filter-option'}
-          onClick={() => onChange(id)}
-          onKeyDown={(e) => move(e, i)}
-        >
-          {FILTER_LABELS[id]}
-        </button>
-      ))}
+    <div className="filter-editor">
+      <div className="filter-picker" role="radiogroup" aria-label="Filter">
+        <div className="filter-category-bar">
+          {radio('none', 'filter-option filter-original')}
+          <div
+            className="filter-category-tabs"
+            role="tablist"
+            aria-label="Look categories"
+            onWheel={scrollHorizontally}
+          >
+            {categories.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                role="tab"
+                aria-selected={entry.id === category.id}
+                className={entry.id === category.id ? 'filter-category-tab selected' : 'filter-category-tab'}
+                onClick={() => setActiveCategory(entry.id)}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="filter-thumbnail-row" onWheel={scrollHorizontally}>
+          {looks.map((look) => radio(look))}
+        </div>
+      </div>
+      {value !== 'none' && (
+        <label className="filter-intensity">
+          <span>Intensity</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={Math.round(amount * 100)}
+            disabled={disabled}
+            aria-label="Intensity"
+            onChange={(event) => onAmount?.(Number(event.currentTarget.value) / 100)}
+          />
+          <output>{Math.round(amount * 100)}</output>
+        </label>
+      )}
     </div>
   )
 }
 
 /** One horizontal toolbar with two groups: Frames and Filter. */
-export function Toolbar({ frame, filter, disabled, onFrame, onFilter }: ToolbarProps) {
+export function Toolbar({
+  frame,
+  filter,
+  amount,
+  disabled,
+  side = 'sweet',
+  onFrame,
+  onFilter,
+  onAmount,
+}: ToolbarProps) {
   return (
     <div className="toolbar">
       <div className="toolbar-group">
         <span className="toolbar-label">Frames:</span>
         <FramePicker value={frame} onChange={onFrame} disabled={disabled} />
       </div>
-      <div className="toolbar-group">
+      <div className="toolbar-group filter-toolbar-group">
         <span className="toolbar-label">Filter:</span>
-        <FilterPicker value={filter} onChange={onFilter} disabled={disabled} />
+        <FilterPicker
+          value={filter}
+          amount={amount}
+          onChange={onFilter}
+          onAmount={onAmount}
+          disabled={disabled}
+          side={side}
+        />
       </div>
     </div>
   )

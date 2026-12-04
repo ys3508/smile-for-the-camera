@@ -46,7 +46,6 @@ function useCountdownOverride(override: OtherView['countdownOverride']): number 
 export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothProps) {
   const state = useBoothState(booth)
   const override = useCountdownOverride(view.countdownOverride)
-  const [muted, setMuted] = useState(false)
 
   const back = (
     <button type="button" className="mini-btn" onClick={() => dispatch({ type: 'exit' })}>
@@ -83,7 +82,7 @@ export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothP
   if (state.phase === 'idle' || state.phase === 'starting') {
     return (
       <main className="stage">
-        <Window title={TITLE} headingLevel={1} className="app-window booth-window" actions={back}>
+        <Window sound title={TITLE} headingLevel={1} className="app-window booth-window" actions={back}>
           <p role="status">Starting the camera… (｡•ᴗ•｡)</p>
         </Window>
         <Flash booth={booth} />
@@ -93,7 +92,7 @@ export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothP
 
   return (
     <main className="stage" data-eyes={view.eyes}>
-      <Window title={TITLE} headingLevel={1} className="app-window booth-window other-booth" actions={back}>
+      <Window sound title={TITLE} headingLevel={1} className="app-window booth-window other-booth" actions={back}>
         <div className="booth-grid">
           <div className="booth-left">
             <div
@@ -101,7 +100,7 @@ export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothP
               data-testid="preview-wrap"
               style={{ opacity: view.fade, transition: `opacity ${Math.max(MIN_FADE_MS, view.fadeMs)}ms linear` }}
             >
-              <PreviewStage booth={booth} filter={state.filter} />
+              <PreviewStage booth={booth} filter={state.filter} amount={state.filterAmount} />
               <FrameOverlay frame={state.frame} />
               <span className="live">{cameraOff ? 'camera off' : '● LIVE'}</span>
               {glyph !== null && (
@@ -127,32 +126,21 @@ export function OtherBooth({ booth, view, dispatch, beforeShutter }: OtherBoothP
             <h2 id="panel-title" className="panel-title">
               Your photos ♡
             </h2>
-            <Tray shots={state.shots} filter={state.filter} />
+            <Tray shots={state.shots} filter={state.filter} amount={state.filterAmount} />
             <ShutterButton onClick={start} disabled={shooting} />
-            <p className="panel-line">
-              <button
-                type="button"
-                className="link-btn"
-                aria-pressed={!muted}
-                onClick={() => {
-                  booth.synth.setMuted(!muted)
-                  setMuted(!muted)
-                }}
-              >
-                Sound ♫{muted ? ' off' : ''}
-              </button>
-              <span aria-hidden="true">·</span>
-              <span>Timer 3s</span>
-            </p>
+            <p className="panel-line">Timer 3s</p>
           </aside>
         </div>
 
         <Toolbar
           frame={state.frame}
           filter={state.filter}
+          amount={state.filterAmount}
           disabled={shooting}
+          side="other"
           onFrame={(id) => booth.setFrame(id)}
           onFilter={(id) => booth.setFilter(id)}
+          onAmount={(amount) => booth.setFilterAmount(amount)}
         />
         {view.blob && <BlobOverlay step={view.blob.step} of={view.blob.of} />}
       </Window>

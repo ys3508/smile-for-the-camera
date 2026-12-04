@@ -27,7 +27,7 @@ export function ConsentCard({ lines, intensity, onIntensity, onStart, onExit }: 
   return (
     <main className="stage" aria-labelledby="consent-title">
       <Window
-        title="before-you-enter.txt"
+        title="before-you-enter.exe"
         className="app-window consent-window"
         headingLevel={1}
         actions={

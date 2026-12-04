@@ -9,3 +9,9 @@ never backed by a hidden capture or a real detection claim. Show "camera off" on
 Never imitate OS dialogs, browser permission prompts, security alerts or a camera leak. No alert()/confirm().
 Privacy: no network request may carry image, video or audio data. Nothing is stored except an optional
 user-initiated PNG download.
+
+Sound: master volume caps are Sweet Side 0.3, Other Side Gentle 0.2, Other Side Full 0.35. No sound loops. A
+sound on/off toggle is visible on every screen; its state is kept in memory only.
+
+The Flip counts as one full-screen luminance change. It is a turn of at least 700 ms, and a 700 ms crossfade
+under prefers-reduced-motion.

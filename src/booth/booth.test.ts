@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import fc from 'fast-check'
 import { createBooth } from './booth.ts'
 import type { BoothDeps } from './booth.ts'
@@ -25,6 +25,7 @@ function setup(over: Partial<BoothDeps> = {}) {
     printerStep: vi.fn(),
     play: vi.fn(),
     stopAll: vi.fn(),
+    setCap: vi.fn(),
     setMuted: vi.fn(),
     muted: false,
     close: vi.fn(),
@@ -54,6 +55,10 @@ function setup(over: Partial<BoothDeps> = {}) {
 }
 
 describe('booth', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('start() opens the camera, attaches the stream and becomes ready', async () => {
     const t = setup()
     await t.booth.start()
@@ -97,10 +102,52 @@ describe('booth', () => {
     expect(seen.map(([, b]) => b)).toEqual(t.bitmaps)
     expect(flashes).toBe(4)
     expect(t.synth.shutter).toHaveBeenCalledTimes(4)
+    expect(t.synth.tick).not.toHaveBeenCalled()
     expect(counts.filter((c) => c !== null)).toEqual([3, 2, 1, 3, 2, 1, 3, 2, 1, 3, 2, 1])
-    // 12 countdown steps of 1000 ms, plus 3 gaps of >= 1000 ms between shots.
-    expect(t.sleeps.filter((ms) => ms === 1000)).toHaveLength(15)
+    // 12 countdown steps of 700 ms, three 1000 ms fade gaps, then 900 ms showing the full tray.
+    expect(t.sleeps.filter((ms) => ms === 700)).toHaveLength(12)
+    expect(t.sleeps.filter((ms) => ms === 1000)).toHaveLength(3)
+    expect(t.sleeps.filter((ms) => ms === 900)).toHaveLength(1)
+    expect(t.sleeps.reduce((sum, ms) => sum + ms, 0)).toBe(12_300)
     expect(t.stopped()).toBe(true)
+  })
+
+  it('skips the final tray delay under reduced motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    const t = setup()
+    await t.booth.start()
+    await t.booth.runSequence()
+    expect(t.sleeps).not.toContain(900)
+    expect(t.booth.state.phase).toBe('done')
+  })
+
+  it('retake counts down once, replaces only one shot, and emits onShot', async () => {
+    const t = setup()
+    await t.booth.start()
+    await t.booth.runSequence()
+    const original = [...t.booth.state.shots]
+    const onShot = vi.fn()
+    t.booth.onShot(onShot)
+    await t.booth.retake(1)
+    expect(t.booth.state.phase).toBe('done')
+    expect(t.booth.state.shots).toHaveLength(4)
+    expect(t.booth.state.shots[0]).toBe(original[0])
+    expect(t.booth.state.shots[1].captured).toBe(t.bitmaps[4])
+    expect(t.booth.state.shots[2]).toBe(original[2])
+    expect(t.booth.state.shots[3]).toBe(original[3])
+    expect(original[1].captured.close).toHaveBeenCalled()
+    expect(onShot).toHaveBeenCalledWith(1, t.bitmaps[4])
+    expect(t.video.play).toHaveBeenCalledTimes(2)
+    expect(t.sleeps.slice(-4)).toEqual([700, 700, 700, 900])
+  })
+
+  it('retake validates the index and requires a completed session', async () => {
+    const t = setup()
+    await t.booth.start()
+    await expect(t.booth.retake(0)).rejects.toThrow()
+    await t.booth.runSequence()
+    await expect(t.booth.retake(-1)).rejects.toThrow(RangeError)
+    await expect(t.booth.retake(4)).rejects.toThrow(RangeError)
   })
 
   it('rejects a fifth capture and never grabs a fifth frame', async () => {
