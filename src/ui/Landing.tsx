@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Window } from './Window.tsx'
 import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
 
@@ -7,6 +7,7 @@ export type LandingWorld = ThemeId
 export interface LandingProps {
   onSolo: (theme: ThemeId) => void
   onTogether: (theme: ThemeId) => void
+  onThemeChange?: (theme: ThemeId) => void
 }
 
 interface PlayChoicesProps extends LandingProps {
@@ -41,25 +42,27 @@ function PlayChoices({ theme, onSolo, onTogether }: PlayChoicesProps) {
   )
 }
 
-export function Landing({ onSolo, onTogether }: LandingProps) {
+export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
   const [theme, setTheme] = useState<ThemeId>('sweet')
   const [cardFace, setCardFace] = useState<'sweet' | 'other'>('sweet')
   const config = WORLD_CONFIG[theme]
   const other = theme === 'other'
   const seasonal = theme === 'christmas' || theme === 'halloween'
 
+  useEffect(() => onThemeChange?.(theme), [onThemeChange, theme])
+
   const flipWorld = () => {
     const next = cardFace === 'sweet' ? 'other' : 'sweet'
     setCardFace(next)
     setTheme(next)
+    onThemeChange?.(next)
   }
 
-  const chooseSeason = (next: 'christmas' | 'halloween') => setTheme(next)
-  const returnToMain = () => setTheme(cardFace)
+  const chooseSeason = (next: 'christmas' | 'halloween') => { setTheme(next); onThemeChange?.(next) }
+  const returnToMain = () => { setTheme(cardFace); onThemeChange?.(cardFace) }
 
   return (
     <main className={`stage screen-landing landing-theme-${theme} landing-world-${other ? 'other' : 'sweet'}`} data-theme={theme} data-world={theme}>
-      <div className="landing-wallpaper" style={{ backgroundImage: `url(${config.background})` }} aria-hidden="true" />
       <div className="landing-shell">
         <header className="landing-identity">
           <p className="caps">A LITTLE PHOTO STUDIO</p>
@@ -75,7 +78,11 @@ export function Landing({ onSolo, onTogether }: LandingProps) {
               {seasonal ? (
                 <section className="edition-welcome" aria-labelledby="edition-welcome-title">
                   <div className={`edition-emblem edition-emblem-${theme}`} aria-hidden="true">
-                    <span className="edition-glyph">{theme === 'christmas' ? '🎁' : '👻'}</span>
+                    <img
+                      className="edition-art"
+                      src={theme === 'christmas' ? '/arts/christmas-transparent.webp' : '/arts/halloween-transparent.webp'}
+                      alt=""
+                    />
                     <span>{theme === 'christmas' ? '✦ BELLS & BOWS ✦' : '☾ GHOSTS & BOWS ☾'}</span>
                   </div>
                   <div className="edition-intro">
@@ -149,13 +156,13 @@ export function Landing({ onSolo, onTogether }: LandingProps) {
             <aside className="seasonal-desktop" aria-label="Seasonal editions">
               <button type="button" className="season-window christmas-season" onClick={() => chooseSeason('christmas')}>
                 <span className="season-titlebar">CHRISTMAS.EXE <i>×</i></span>
-                <span className="season-teaser" aria-hidden="true"><b>🎁</b><i>♪</i><em>✦</em></span>
-                <span className="season-copy"><strong>Christmas Edition</strong><small>Special Edition · open</small></span>
+                <span className="season-teaser" aria-hidden="true"><img src="/arts/christmas-transparent.webp" alt="" /></span>
+                <span className="season-copy"><strong>Christmas Edition</strong><small>Special Edition · open ↗</small></span>
               </button>
               <button type="button" className="season-window halloween-season" onClick={() => chooseSeason('halloween')}>
                 <span className="season-titlebar">HALLOWEEN.EXE <i>×</i></span>
-                <span className="season-teaser" aria-hidden="true"><b>👻</b><i>☾</i><em>✦</em></span>
-                <span className="season-copy"><strong>Halloween Edition</strong><small>Special Edition · open</small></span>
+                <span className="season-teaser" aria-hidden="true"><img src="/arts/halloween-transparent.webp" alt="" /></span>
+                <span className="season-copy"><strong>Halloween Edition</strong><small>After dark · open ↗</small></span>
               </button>
             </aside>
           )}

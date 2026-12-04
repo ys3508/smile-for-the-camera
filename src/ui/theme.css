@@ -193,6 +193,27 @@
   --surface-halloween-panel: color-mix(in srgb, var(--halloween-plum) 94%, var(--halloween-violet));
   --filter-card-hover: drop-shadow(0 8px 5px color-mix(in srgb, var(--color-ink) 26%, transparent));
   --shadow-seasonal-title: 0 1px 0 var(--color-surface), 2px 2px 0 color-mix(in srgb, var(--color-ink) 30%, transparent);
+  --color-home-card-border: color-mix(in srgb, var(--color-border) 72%, var(--color-surface));
+  --shadow-home-card: 0 1px 0 var(--color-surface), 4px 6px 0 var(--pink-dust), 0 10px 18px color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --border-home-photo: 1px solid color-mix(in srgb, var(--color-border) 48%, transparent);
+  --surface-home-photo: color-mix(in srgb, var(--paper) 78%, var(--ice));
+  --surface-home-photo-other: color-mix(in srgb, var(--color-night) 88%, var(--mauve));
+  --surface-flip-hint: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  --border-home-footer: 1px dotted color-mix(in srgb, var(--color-text-muted) 54%, transparent);
+  --color-home-logo: color-mix(in srgb, var(--paper) 84%, var(--pink-milk));
+  --color-home-logo-offset: var(--pink-milk);
+  --stroke-home-logo: 1px color-mix(in srgb, var(--color-ink) 74%, var(--mauve));
+  --shadow-home-logo: 0 1px 0 var(--color-surface), 0 2px 0 var(--pink-dust), 2px 4px 0 color-mix(in srgb, var(--color-ink) 42%, transparent), 0 8px 14px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  --color-home-logo-other: color-mix(in srgb, var(--paper) 72%, var(--grey-soft));
+  --color-home-logo-other-stroke: color-mix(in srgb, var(--color-bar-text-other) 80%, var(--halloween-rose));
+  --shadow-home-logo-other: 0 1px 0 var(--color-on-graphite), 2px 3px 0 color-mix(in srgb, var(--signal) 52%, transparent), 0 8px 16px var(--color-ink);
+  --filter-home-strip: brightness(.94) contrast(1.36) saturate(1.18) drop-shadow(7px 10px 7px color-mix(in srgb, var(--color-ink) 40%, transparent));
+  --shadow-season-window: inset 1px 1px 0 var(--color-surface), inset -1px -1px 0 var(--grey-ink), 8px 10px 18px color-mix(in srgb, var(--color-ink) 34%, transparent);
+  --filter-season-art: contrast(1.07) saturate(1.04) drop-shadow(3px 4px 3px color-mix(in srgb, var(--color-ink) 24%, transparent));
+  --surface-christmas-teaser: color-mix(in srgb, var(--christmas-cream) 86%, var(--paper));
+  --surface-halloween-teaser: color-mix(in srgb, var(--halloween-plum) 88%, var(--halloween-violet));
+  --border-season-copy: 1px solid color-mix(in srgb, var(--color-border) 42%, transparent);
+  --filter-edition-art: contrast(1.08) saturate(1.05) drop-shadow(4px 5px 4px color-mix(in srgb, var(--color-ink) 30%, transparent));
   /* 1 Doodle Purikura: plum border, marker-pink doodles */
   --frame-1-bg: var(--plum-black);
   --frame-1-ink: var(--paper);
@@ -229,4 +250,39 @@
   --frame-6-a: #b56bd2;
   --frame-6-b: #e6c9f0;
   --frame-6-c: #f1d7ff;
+}
+
+/* Active-edition control palette. The wallpaper and controls now share one global theme state. */
+html[data-theme='other'] {
+  --color-bar: var(--surface-bar-other-2);
+  --color-bar-pressed: var(--surface-bar-other-1);
+  --color-primary: var(--color-ink);
+  --color-primary-text: var(--color-bar-text-other);
+  --color-border: var(--color-on-graphite-muted);
+  --surface-setup-choice: color-mix(in srgb, var(--surface-bar-other-1) 88%, transparent);
+  --surface-setup-soft: color-mix(in srgb, var(--surface-bar-other-2) 72%, transparent);
+  --surface-customizer: color-mix(in srgb, var(--surface-bar-other-1) 88%, var(--color-on-graphite));
+}
+
+html[data-theme='christmas'] {
+  --color-bar: var(--christmas-accent);
+  --color-bar-pressed: var(--christmas-pine);
+  --color-primary: var(--christmas-pine);
+  --color-primary-text: var(--christmas-cream);
+  --color-hot: var(--christmas-accent);
+  --surface-setup-choice: color-mix(in srgb, var(--christmas-cream) 92%, transparent);
+  --surface-setup-soft: color-mix(in srgb, var(--christmas-cream) 78%, transparent);
+  --surface-customizer: color-mix(in srgb, var(--christmas-cream) 94%, var(--paper));
+}
+
+html[data-theme='halloween'] {
+  --color-bar: var(--halloween-violet);
+  --color-bar-pressed: var(--halloween-rose);
+  --color-primary: var(--halloween-violet);
+  --color-primary-text: var(--halloween-lilac);
+  --color-hot: var(--halloween-rose);
+  --color-border: var(--halloween-lilac);
+  --surface-setup-choice: color-mix(in srgb, var(--halloween-plum) 88%, transparent);
+  --surface-setup-soft: color-mix(in srgb, var(--halloween-violet) 55%, transparent);
+  --surface-customizer: color-mix(in srgb, var(--halloween-plum) 90%, var(--halloween-violet));
 }

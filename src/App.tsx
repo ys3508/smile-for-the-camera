@@ -6,7 +6,7 @@ import type { LandingWorld } from './ui/Landing.tsx'
 import { createDemoBooth } from './ui/demoBooth.ts'
 import { SweetSide } from './ui/SweetSide.tsx'
 import { WorldPhotoBooth } from './ui/WorldPhotoBooth.tsx'
-import type { ThemeId } from './ui/worldConfig.ts'
+import { WORLD_CONFIG, type ThemeId } from './ui/worldConfig.ts'
 export default function App() {
   const query = new URLSearchParams(location.search)
   const demo = import.meta.env.DEV && query.get('mock') === '1'
@@ -61,14 +61,19 @@ export default function App() {
   }
   return (
     <>
+      <div
+        className="theme-wallpaper"
+        style={{ backgroundImage: `url(${WORLD_CONFIG[activeTheme].background})` }}
+        aria-hidden="true"
+      />
       <Collage />
       <AnalogLayer />
       {screen === 'sweet' ? (
-        <SweetSide onExit={exitSweet} inviteToken={inviteToken} initialExperience={sweetEntry} guidedSetup theme={activeTheme} />
+        <SweetSide onExit={exitSweet} inviteToken={inviteToken} initialExperience={sweetEntry} guidedSetup theme={activeTheme} onThemeChange={setActiveTheme} />
       ) : screen === 'solo' ? (
         <WorldPhotoBooth theme={activeTheme} onExit={() => setScreen('landing')} makeBooth={demo ? () => createDemoBooth() : undefined} horrorSeed={horrorSeed} />
       ) : (
-        <Landing onSolo={enterSolo} onTogether={enterTogether} />
+        <Landing onSolo={enterSolo} onTogether={enterTogether} onThemeChange={setActiveTheme} />
       )}
     </>
   )

@@ -44,7 +44,7 @@ export function SessionSetup({
           <header>
             <p className="eyebrow">Before the camera</p>
             <h1>Make your little photo memory</h1>
-            <p>Choose the shape first, then decide whether to take new photos or bring four you already love.</p>
+            <p>Choose a layout and photo source, then continue to the camera.</p>
           </header>
           <fieldset className="setup-group">
             <legend>1 · Choose a layout</legend>
@@ -88,7 +88,7 @@ export function SessionSetup({
             <div className="setup-choice-row timer-choice-row">
               {([1500, 3000, 4500] as const).map((value) => (
                 <button key={value} type="button" aria-pressed={timerMs === value} onClick={() => setTimerMs(value)}>
-                  <strong>{value / 1000}s</strong><small>{value === 1500 ? 'quick' : value === 3000 ? 'classic' : 'unhurried'}</small>
+                  <strong>{value / 1000}s</strong>
                 </button>
               ))}
             </div>
@@ -104,6 +104,7 @@ export function SessionSetup({
             <button
               type="button"
               className="primary"
+              aria-label={source === 'camera' ? 'Open camera' : 'Review my photos'}
               disabled={source === 'upload' && (files.length !== 4 || Boolean(validateUpload(files)))}
               onClick={() => {
                 const issue = source === 'upload' ? validateUpload(files) : null
@@ -111,7 +112,7 @@ export function SessionSetup({
                 onContinue({ layout, source, timerMs, files: source === 'upload' ? files : undefined })
               }}
             >
-              {source === 'camera' ? 'Open camera' : 'Review my photos'}
+              {source === 'camera' ? 'Continue to camera' : 'Continue to review'}
             </button>
           </div>
         </div>

@@ -32,6 +32,7 @@ export interface SweetSideProps {
   /** App navigation uses the new staged journey; direct legacy embeds remain compatible. */
   guidedSetup?: boolean
   theme?: ThemeId
+  onThemeChange?: (theme: ThemeId) => void
 }
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
@@ -51,6 +52,7 @@ export function SweetSide({
   initialExperience = 'solo',
   guidedSetup = false,
   theme = 'sweet',
+  onThemeChange,
 }: SweetSideProps) {
   const query = new URLSearchParams(location.search)
   const mockInviteUrl = import.meta.env.DEV ? query.get('mockInvite') : null
@@ -75,9 +77,8 @@ export function SweetSide({
   const togetherTheme = sessionTheme === 'other' ? 'sweet' : sessionTheme
 
   useEffect(() => {
-    document.documentElement.dataset.theme = sessionTheme
-    return () => { document.documentElement.dataset.theme = theme }
-  }, [sessionTheme, theme])
+    onThemeChange?.(sessionTheme)
+  }, [onThemeChange, sessionTheme])
 
   useEffect(() => {
     if (!booth) return
@@ -251,29 +252,6 @@ export function SweetSide({
           headingLevel={level}
           className="app-window booth-window"
           sound
-          deviceControls={
-            <>
-              <ShutterButton onClick={start} disabled={controlsDisabled} />
-              <button
-                type="button"
-                className="device-round device-back"
-                onClick={experience === 'solo' ? onExit : () => setExperience('together-intro')}
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                className="device-round device-fullscreen"
-                aria-label="Toggle fullscreen camera"
-                onClick={() => {
-                  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
-                  else document.documentElement.requestFullscreen?.().catch(() => {})
-                }}
-              >
-                Full
-              </button>
-            </>
-          }
         >
           {children}
           <div className="device-cluster cluster-top-right">
@@ -376,6 +354,27 @@ export function SweetSide({
           </div>
           <p className="shot-counter">SHOT {shotNo} / 04</p>
           <p className="prompt">smile for the camera (&gt;ᴗ&lt;)</p>
+          <div className="capture-actions">
+            <ShutterButton onClick={start} disabled={controlsDisabled} />
+            <button
+              type="button"
+              className="capture-secondary"
+              onClick={experience === 'solo' ? onExit : () => setExperience('together-intro')}
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              className="capture-secondary"
+              aria-label="Toggle fullscreen camera"
+              onClick={() => {
+                if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+                else document.documentElement.requestFullscreen?.().catch(() => {})
+              }}
+            >
+              Full screen
+            </button>
+          </div>
           <p className="sr-only" role="status" aria-live="polite">
             {state.countdown ?? ''}
           </p>

@@ -5,6 +5,7 @@ import type {
   BoothState,
   CompositionFrame,
   CompositionOptions,
+  Img,
   PhotoLayout,
   PlacedSticker,
   StickerShape,
@@ -35,6 +36,21 @@ function stickerGroup(kind: 'dots' | 'sparkles', start: number): PlacedSticker[]
   }))
 }
 
+function FilterSource({ image }: { image?: Img }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const context = canvas?.getContext('2d')
+    if (!canvas || !context || !image) return
+    const scale = Math.max(canvas.width / image.width, canvas.height / image.height)
+    const width = canvas.width / scale
+    const height = canvas.height / scale
+    context.clearRect(0, 0, canvas.width, canvas.height)
+    context.drawImage(image, (image.width - width) / 2, (image.height - height) / 2, width, height, 0, 0, canvas.width, canvas.height)
+  }, [image])
+  return <canvas ref={ref} className="filter-source-canvas" width={320} height={240} aria-hidden="true" />
+}
+
 export function CustomizeScreen({
   booth,
   state,
@@ -63,6 +79,10 @@ export function CustomizeScreen({
   const [panel, setPanel] = useState<'layout' | 'filters' | 'colors' | 'frames' | 'stickers'>('layout')
   const preview = useRef<HTMLDivElement>(null)
   const options = useMemo<CompositionOptions>(() => ({ layout, background, frame, stickers }), [layout, background, frame, stickers])
+
+  useEffect(() => {
+    document.getElementById('root')?.scrollTo({ top: 0, left: 0 })
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -96,6 +116,7 @@ export function CustomizeScreen({
     <main className={`stage customize-stage theme-${theme} ${config.horror ? 'other-customize' : ''}`}>
       <Window variant="device" title="decorate your memory.exe" headingLevel={1} className="app-window customize-window">
         <div className="customize-content">
+          <FilterSource image={state.shots[0]?.thumb} />
           <header><p className="eyebrow">Step 5 of 6</p><h1>Make it yours</h1><p>The preview is the file you’ll save — no surprise decorations later.</p></header>
           <div className="customize-layout">
             <div className={`composition-preview preview-${layout}`} ref={preview}>
@@ -126,7 +147,7 @@ export function CustomizeScreen({
             </section>
           </div>
           {failed && <p role="alert">The preview could not be rendered. Your originals are still safe.</p>}
-          <div className="customize-actions"><button type="button" onClick={onBack}>Back to review</button><button type="button" onClick={onHome}>Home</button><button type="button" onClick={onAgain}>Take another</button>{url && <a className="button primary" href={url} download={layout === 'grid' ? 'smile-for-the-camera-grid.png' : 'smile-for-the-camera-strip.png'}>Save PNG</a>}{url && typeof navigator.share === 'function' && <button type="button" onClick={async () => { const blob = await fetch(url).then((response) => response.blob()); const file = new File([blob], 'smile-for-the-camera.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Smile for the Camera' }) }}>Share</button>}</div>
+          <div className="customize-actions"><button type="button" onClick={onBack}>Back to review</button><button type="button" onClick={onHome}>Home</button><button type="button" onClick={onAgain}>Take another</button>{url && <a className="button primary" href={url} download={layout === 'grid' ? 'smile-for-the-camera-grid.png' : 'smile-for-the-camera-strip.png'}>Done · Save PNG</a>}{url && typeof navigator.share === 'function' && <button type="button" onClick={async () => { const blob = await fetch(url).then((response) => response.blob()); const file = new File([blob], 'smile-for-the-camera.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Smile for the Camera' }) }}>Share</button>}</div>
         </div>
       </Window>
     </main>

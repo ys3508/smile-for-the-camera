@@ -149,11 +149,11 @@ export function WorldPhotoBooth({ theme, onExit, makeBooth, horrorSeed }: { them
     <main className={`stage screen-booth shared-world-booth theme-${theme} ${config.horror ? 'other-world-booth' : ''}`}>
       {config.horror && <div className="other-world" aria-hidden="true" />}
       <div className="device-scene booth-scene">
-        <Window variant="device" title={config.title} headingLevel={1} className="app-window booth-window" sound deviceControls={<><ShutterButton onClick={start} disabled={controlsDisabled} /><button type="button" className="device-round device-back" onClick={exit}>Exit</button></>}>
+        <Window variant="device" title={config.title} headingLevel={1} className="app-window booth-window" sound>
           <div className="booth-grid"><div className="booth-left"><div className="preview-wrap">
             {starting ? <p className="camera-starting" role="status">starting camera…</p> : <><PreviewStage booth={booth} filter="none" amount={1} /><span className="live">● LIVE</span>{(minusOne || state.countdown !== null) && <div className="countdown-overlay">{minusOne ? -1 : state.countdown}</div>}</>}
             {config.horror && <HorrorOverlay moment={minusOne ? 'surprise' : moment} side={horror.side} entity={horror.entity} />}
-          </div><p className="shot-counter">SHOT {String(Math.min(state.shots.length + 1, 4)).padStart(2, '0')} / 04</p><p className="prompt">{moment === 'fake-ending' ? 'all done ♡' : config.horror ? 'stay close…' : theme === 'christmas' ? 'make a little holiday memory ★' : theme === 'halloween' ? 'moonlight, camera, smile ☾' : 'smile for the camera (>ᴗ<)'}</p></div>
+          </div><p className="shot-counter">SHOT {String(Math.min(state.shots.length + 1, 4)).padStart(2, '0')} / 04</p><p className="prompt">{moment === 'fake-ending' ? 'all done ♡' : config.horror ? 'stay close…' : theme === 'christmas' ? 'make a little holiday memory ★' : theme === 'halloween' ? 'moonlight, camera, smile ☾' : 'smile for the camera (>ᴗ<)'}</p><div className="capture-actions"><ShutterButton onClick={start} disabled={controlsDisabled} /><button type="button" className="capture-secondary" onClick={exit}>Exit</button></div></div>
           <aside className="booth-panel"><h2 className="panel-title">Your photos ♡</h2><Tray shots={state.shots} filter="none" amount={1} layout={choice.layout} /><p className="panel-line">Timer {choice.timerMs / 1000}s</p></aside></div>
         </Window>
       </div><Flash booth={booth} />

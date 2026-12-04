@@ -518,17 +518,6 @@ a.button {
   display: grid;
   place-items: center;
   isolation: isolate;
-  background: var(--color-bg);
-}
-
-.landing-wallpaper {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  transition: opacity 240ms ease, background-image 0s linear 240ms;
 }
 
 .landing-shell {
@@ -661,11 +650,7 @@ a.button {
   overflow: hidden;
   border: 2px inset var(--color-rule);
 }
-.season-teaser b { position: relative; z-index: 2; font-size: 42px; filter: drop-shadow(2px 3px 0 var(--color-shadow)); }
-.season-teaser i,
-.season-teaser em { position: absolute; font-style: normal; }
-.season-teaser i { left: 14%; top: 18%; font-size: 18px; transform: rotate(-12deg); }
-.season-teaser em { right: 14%; bottom: 16%; font-size: 17px; }
+.season-teaser img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .christmas-season .season-teaser { color: var(--christmas-accent); background: var(--christmas-cream); }
 .halloween-season .season-teaser { color: var(--halloween-lilac); background: var(--halloween-plum); }
 .season-copy { display: grid; gap: 2px; padding: 7px 5px 5px; background: var(--color-surface); }
@@ -685,10 +670,6 @@ a.button {
 .landing-theme-halloween .play-choice { color: var(--halloween-lilac); background: var(--halloween-plum); border-color: var(--halloween-lilac); box-shadow: none; }
 .landing-theme-halloween .landing-section-heading > span { color: var(--halloween-rose); }
 
-html[data-theme='christmas'] .stage:not(.screen-landing),
-html[data-theme='halloween'] .stage:not(.screen-landing) { background-position: center; background-repeat: no-repeat; background-size: cover; }
-html[data-theme='christmas'] .stage:not(.screen-landing) { background-image: url('/arts/christmas-desktop-3344x1882.webp'); }
-html[data-theme='halloween'] .stage:not(.screen-landing) { background-image: url('/arts/halloween-wallpaper-3344x1882.webp'); }
 html[data-theme='christmas'] .device-panel { background-color: var(--christmas-cream); }
 html[data-theme='halloween'] .device-panel { background-color: var(--halloween-plum); color: var(--halloween-lilac); }
 
@@ -2377,13 +2358,6 @@ body {
   overflow: hidden;
 }
 
-.screen-landing {
-  background-image: url("/arts/bg-sweet.webp");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
 .landing-bitter {
   position: fixed;
   inset: 0;
@@ -2396,14 +2370,6 @@ body {
 
 .screen-landing.landing-world-other .landing-bitter {
   opacity: 1;
-}
-
-.screen-booth,
-.screen-result {
-  background-image: url("/arts/bg-sweet.webp");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
 }
 
 .collage {
@@ -2426,9 +2392,7 @@ body:has(.screen-landing) .collage {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: url("/arts/bg-bitter.webp");
-  background-position: center;
-  background-size: cover;
+  background: transparent;
   animation: world-morph-arrive 650ms ease-out 1;
 }
 
@@ -4078,11 +4042,11 @@ a.device-round:hover {
 }
 
 .screen-landing .landing-window .device-panel {
-  grid-template-columns: minmax(240px, .8fr) minmax(320px, 1.2fr);
+  grid-template-columns: minmax(270px, .94fr) minmax(300px, 1.06fr);
   align-items: center;
-  gap: 12px;
-  min-height: 350px;
-  padding: 16px 24px 58px;
+  gap: 10px 28px;
+  min-height: 0;
+  padding: 14px 28px 52px;
 }
 
 .screen-landing .world-choice-group { align-self: stretch; align-content: center; }
@@ -4093,29 +4057,119 @@ a.device-round:hover {
   max-width: 230px;
   padding-left: 24px;
 }
+.screen-landing .world-flip-scene {
+  width: min(100%, 238px);
+  height: 234px;
+  margin-top: 8px;
+}
+.screen-landing .flip-card-face {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  padding: 10px 10px 13px;
+  border-color: var(--color-home-card-border);
+  box-shadow: var(--shadow-home-card);
+}
+.screen-landing .flip-card-face .polaroid-photo {
+  height: auto;
+  min-height: 0;
+  align-self: stretch;
+  border: var(--border-home-photo);
+  background-color: var(--surface-home-photo);
+  background-position: 50% 3%;
+  background-size: 114% auto;
+}
+.screen-landing .flip-card-back .polaroid-photo {
+  background-color: var(--surface-home-photo-other);
+}
+.screen-landing .flip-card-face strong {
+  line-height: 1.2;
+  text-align: center;
+}
+.screen-landing .flip-card-face small {
+  min-height: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+.screen-landing .flip-world-card::after {
+  content: 'CLICK TO FLIP ↻';
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  z-index: 3;
+  padding: 3px 4px;
+  color: var(--color-text);
+  background: var(--surface-flip-hint);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  letter-spacing: .04em;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
 .screen-landing .landing-window .play-choice-group {
   align-self: stretch;
   align-content: center;
-  padding: 0 0 0 18px;
+  padding: 0 0 0 24px;
   border-top: 0;
   border-left: 1px dashed var(--color-text-muted);
 }
 .screen-landing .landing-window .play-choices { grid-template-columns: 1fr; }
+.screen-landing .landing-window .play-choice { min-height: 68px; }
+.screen-landing .landing-footer {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 0;
+  padding-top: 8px;
+  border-top: var(--border-home-footer);
+}
+
+/* Pearl-chrome lettering keeps the title readable without hiding the wallpaper. */
+.screen-landing .landing-identity .logo {
+  color: var(--color-home-logo);
+  -webkit-text-stroke: var(--stroke-home-logo);
+  text-shadow: var(--shadow-home-logo);
+}
+.screen-landing .landing-identity .logo::before {
+  left: 3px;
+  top: 3px;
+  color: var(--color-home-logo-offset);
+  opacity: .82;
+}
+.screen-landing.landing-world-other .landing-identity .logo {
+  color: var(--color-home-logo-other);
+  -webkit-text-stroke-color: var(--color-home-logo-other-stroke);
+  text-shadow: var(--shadow-home-logo-other);
+}
 
 /* The photo strip is intentionally larger and slightly overlaps the window edge. */
 .screen-landing .mode-strip {
-  left: calc(50% - 564px);
+  left: calc(50% - 558px);
   right: auto;
   top: 50%;
-  z-index: 3;
-  width: 212px;
-  height: min(66vh, 600px);
+  z-index: 1;
+  width: 176px;
+  height: min(59vh, 532px);
   opacity: 1;
-  filter: saturate(1.05) contrast(1.03) drop-shadow(8px 10px 10px var(--color-shadow));
-  transform: translateY(-50%) rotate(-4.5deg);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  transform: translateY(-50%) rotate(-3.6deg);
 }
 .screen-landing .strip-image {
+  opacity: 0;
   image-rendering: auto;
+  filter: var(--filter-home-strip);
+}
+.screen-landing .strip-sweet,
+.screen-landing.landing-world-other .strip-bitter {
+  opacity: 1;
+}
+.screen-landing.landing-world-other .strip-sweet {
+  opacity: 0;
 }
 
 /* Seasonal launchers float independently; they never affect centre-window geometry. */
@@ -4129,23 +4183,78 @@ a.device-round:hover {
 }
 .screen-landing .season-window {
   position: absolute;
-  width: clamp(174px, 14vw, 214px);
   pointer-events: auto;
 }
 .screen-landing .christmas-season {
-  left: calc(50% + 426px);
-  top: 3%;
-  transform: rotate(1.2deg);
+  left: calc(50% + 430px);
+  top: -4%;
+  width: 178px;
+  transform: rotate(1.4deg);
 }
 .screen-landing .halloween-season {
-  left: calc(50% + 386px);
+  left: max(12px, calc(50% - 750px));
   top: 55%;
-  transform: rotate(-1.5deg);
+  width: 150px;
+  transform: rotate(-1.8deg);
 }
 .screen-landing .christmas-season:hover,
 .screen-landing .christmas-season:focus-visible { transform: translateY(-5px) rotate(.4deg); }
 .screen-landing .halloween-season:hover,
 .screen-landing .halloween-season:focus-visible { transform: translateY(-5px) rotate(-.6deg); }
+.screen-landing .season-window {
+  padding: 5px;
+  border-width: 1px;
+  box-shadow: var(--shadow-season-window);
+}
+.screen-landing .season-titlebar {
+  min-height: 22px;
+  align-items: center;
+  padding: 5px 6px;
+}
+.screen-landing .season-teaser {
+  height: 222px;
+  padding: 8px;
+  border: 1px inset var(--color-rule);
+  background-image: var(--grain);
+  background-blend-mode: soft-light;
+}
+.screen-landing .season-teaser img {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  filter: var(--filter-season-art);
+}
+.screen-landing .christmas-season .season-teaser {
+  height: 260px;
+  background-color: var(--surface-christmas-teaser);
+}
+.screen-landing .halloween-season .season-teaser {
+  height: 230px;
+  padding: 6px 12px;
+  background-color: var(--surface-halloween-teaser);
+}
+.screen-landing .christmas-season .season-titlebar {
+  color: var(--christmas-accent);
+  background: linear-gradient(180deg, var(--christmas-cream), var(--christmas-champagne));
+}
+.screen-landing .halloween-season .season-titlebar {
+  color: var(--halloween-lilac);
+  background: linear-gradient(180deg, var(--halloween-violet), var(--halloween-plum));
+}
+.screen-landing .season-copy {
+  gap: 4px;
+  padding: 8px 7px 7px;
+  border-top: var(--border-season-copy);
+}
+.screen-landing .christmas-season .season-copy { background: var(--christmas-cream); }
+.screen-landing .halloween-season .season-copy { color: var(--halloween-lilac); background: var(--halloween-plum); }
+.screen-landing .season-copy strong { font-size: 16px; line-height: 1; }
+.screen-landing .halloween-season .season-copy strong { font-size: 18px; }
+.screen-landing .halloween-season .season-copy small { color: var(--halloween-lilac); }
 
 /* A selected seasonal edition is its own welcome application, not a Main Studio skin. */
 .screen-landing .edition-welcome {
@@ -4172,10 +4281,13 @@ a.device-round:hover {
   text-align: center;
   transform: rotate(-1deg);
 }
-.screen-landing .edition-glyph {
-  font-size: 78px;
-  line-height: 1;
-  filter: drop-shadow(4px 5px 0 var(--color-shadow));
+.screen-landing .edition-art {
+  display: block;
+  width: auto;
+  height: 198px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: var(--filter-edition-art);
 }
 .screen-landing .edition-intro { display: grid; gap: 5px; }
 .screen-landing .edition-intro h2 {
@@ -4225,21 +4337,29 @@ a.device-round:hover {
 .landing-theme-halloween .landing-footer,
 .landing-theme-halloween .landing-footer small,
 .landing-theme-halloween .edition-return { color: var(--halloween-lilac); }
+.screen-landing.landing-world-other .landing-footer,
+.screen-landing.landing-world-other .landing-footer small { color: var(--color-on-graphite-muted); }
 .landing-theme-halloween .landing-window .device-top-strip {
   color: var(--halloween-lilac);
   background: linear-gradient(180deg, var(--halloween-violet), var(--halloween-plum));
 }
 
 @media (max-width: 1260px) {
-  .screen-landing .christmas-season { left: auto; right: 14px; top: 1%; }
-  .screen-landing .halloween-season { left: auto; right: 34px; top: 57%; }
-  .screen-landing .mode-strip { left: 14px; width: 178px; }
+  .screen-landing .christmas-season { left: auto; right: 12px; top: -2%; width: 158px; }
+  .screen-landing .halloween-season { left: 8px; top: 65%; width: 154px; }
+  .screen-landing .christmas-season .season-teaser { height: 204px; }
+  .screen-landing .halloween-season .season-teaser { height: 180px; }
+  .screen-landing .mode-strip { left: calc(50% - 540px); width: 164px; }
 }
 
 @media (max-width: 1040px) {
   .screen-landing .window.device-window.landing-window { width: min(74vw, 760px); }
-  .screen-landing .season-window { width: 164px; }
-  .screen-landing .mode-strip { left: 4px; width: 150px; height: min(54vh, 500px); }
+  .screen-landing .christmas-season,
+  .screen-landing .halloween-season { width: 120px; }
+  .screen-landing .christmas-season .season-teaser { height: 158px; padding: 5px; }
+  .screen-landing .halloween-season .season-teaser { height: 142px; padding: 4px 8px; }
+  .screen-landing .season-copy strong { font-size: 13px; }
+  .screen-landing .season-copy small { font-size: 6px; }
 }
 
 @media (max-width: 820px) {
@@ -4261,6 +4381,8 @@ a.device-round:hover {
     inset: auto;
     width: 100%;
   }
+  .screen-landing .christmas-season .season-teaser,
+  .screen-landing .halloween-season .season-teaser { height: 178px; padding: 7px; }
   .screen-landing .christmas-season { transform: rotate(.7deg); }
   .screen-landing .halloween-season { transform: rotate(-.7deg); }
 }
@@ -4269,15 +4391,235 @@ a.device-round:hover {
   .screen-landing .landing-window .device-panel { grid-template-columns: 1fr; min-height: 0; padding: 10px 10px 76px; }
   .screen-landing .landing-window .play-choice-group { padding: 10px 0 0; border-left: 0; border-top: 1px dashed var(--color-text-muted); }
   .screen-landing .world-choice-group .landing-section-heading small { display: none; }
-  .screen-landing .world-flip-scene { height: 202px; }
+  .screen-landing .world-flip-scene { height: 224px; }
+  .screen-landing .landing-footer { flex-direction: column; align-items: flex-start; gap: 3px; }
   .screen-landing .edition-welcome { grid-template-columns: 1fr; gap: 12px; padding: 4px 2px; }
   .screen-landing .edition-emblem { grid-row: auto; min-height: 132px; }
-  .screen-landing .edition-glyph { font-size: 56px; }
+  .screen-landing .edition-art { height: 152px; }
   .screen-landing .edition-return { grid-column: 1; }
 }
 
 @media (max-width: 480px) {
   .screen-landing .seasonal-desktop { grid-template-columns: 1fr; }
-  .screen-landing .season-teaser { height: 62px; }
-  .screen-landing .season-teaser b { font-size: 32px; }
+  .screen-landing .christmas-season .season-teaser,
+  .screen-landing .halloween-season .season-teaser { height: 152px; }
+}
+
+/* P0 usability pass: one locked desktop, compact decisions, stable primary actions. */
+#root { isolation: isolate; }
+.theme-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transition: background-image 240ms ease;
+  pointer-events: none;
+}
+.stage {
+  position: relative;
+  z-index: 1;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+.collage { display: none; }
+
+/* All once-pearl controls now use a legible retro key shape. */
+.device-round,
+.device-controls .shutter,
+.device-controls a.device-round,
+.capture-actions .shutter {
+  display: inline-flex;
+  flex-direction: row;
+  width: auto;
+  height: auto;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+.capture-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 8px;
+}
+.capture-actions .shutter {
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+}
+.capture-actions .shutter .ring { display: none; }
+.capture-actions .shutter .label { flex-direction: row; align-items: baseline; gap: 7px; font-size: 13px; }
+.capture-actions .shutter .label small { font-size: 9px; }
+.capture-secondary { min-width: 92px; min-height: 44px; }
+
+/* Session Setup fits in one desktop viewport without shrinking the tap targets. */
+.window.device-window.setup-window { width: min(1080px, calc(100vw - 28px)); max-width: none; }
+.setup-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  max-height: none;
+  padding: 14px 18px 16px;
+  overflow: visible;
+}
+.setup-content > header {
+  grid-column: 1 / -1;
+  max-width: none;
+  margin: 0 0 2px;
+}
+.setup-content > header p:last-child { font-size: 14px; }
+.setup-content h1 { margin: 2px 0 4px; font-size: clamp(28px, 3.2vw, 42px); }
+.setup-group { max-width: none; margin: 0; padding: 9px 10px 10px; }
+.setup-choice-row { gap: 8px; }
+.setup-choice-row > button { min-height: 92px; gap: 3px; padding: 9px; }
+.setup-choice-row > button small { font-size: 11px; }
+.layout-icon { width: 42px; height: 42px; padding: 3px; }
+.timer-choice-row { grid-template-columns: repeat(3, 1fr); }
+.timer-choice-row > button { min-height: 44px; padding: 8px 12px; }
+.setup-group:has(.timer-choice-row),
+.horror-consent-note,
+.setup-actions { grid-column: 1 / -1; }
+.setup-actions { margin-top: 0; justify-content: flex-end; }
+.setup-actions button { min-height: 46px; }
+.setup-actions .primary { min-width: 220px; }
+.horror-consent-note { margin: 0; padding: 9px 12px; }
+.horror-consent-note p { margin-top: 3px; font-size: 13px; }
+
+/* The editor keeps the complete output stable at left and all tools at right. */
+.window.device-window.customize-window {
+  width: min(1480px, calc(100vw - 24px));
+  max-width: none;
+  height: min(92dvh, 880px);
+  max-height: calc(100dvh - 18px);
+}
+.customize-window .device-panel { height: calc(100% - 31px); padding: 8px 12px 10px; }
+.customize-content {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  height: 100%;
+  max-height: none;
+  padding: 4px 8px 2px;
+  overflow: hidden;
+}
+.customize-content > header { max-width: none; margin: 0; }
+.customize-content > header p:last-child { font-size: 13px; }
+.customize-content h1 { margin: 0; font-size: clamp(28px, 3vw, 42px); }
+.customize-layout {
+  grid-template-columns: minmax(250px, 30%) minmax(0, 70%);
+  gap: 18px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.composition-preview { max-width: 100%; max-height: 100%; }
+.composition-preview.preview-strip { width: auto; height: 100%; aspect-ratio: 1 / 3; }
+.composition-preview.preview-grid { width: auto; height: min(100%, 650px); aspect-ratio: 1; }
+.customizer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+}
+.customizer-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow: visible;
+}
+.customizer-tabs button { min-width: 0; min-height: 42px; padding: 8px 4px; }
+.customizer-panel { min-height: 0; overflow-x: hidden; overflow-y: auto; }
+.customize-window .filter-category-bar {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: start;
+}
+.customize-window .filter-category-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+.customize-window .filter-category-tab { min-width: 0; white-space: normal; }
+.customize-window .filter-thumbnail-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 8px;
+  overflow: visible;
+}
+.customize-window .filter-option { width: 100%; min-width: 0; }
+.customize-window .filter-option canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; image-rendering: auto; }
+.customize-window .filter-option span { width: 100%; }
+.filter-source-canvas {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.customize-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  justify-content: flex-end;
+  margin-top: 0;
+  padding-top: 6px;
+  background: var(--surface-customizer);
+}
+.customize-actions .primary { min-width: 180px; }
+
+/* Seasonal launchers show one representative cell, not the whole strip. */
+.screen-landing .season-teaser {
+  padding: 0;
+  background: transparent;
+}
+.screen-landing .season-teaser img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+.screen-landing .christmas-season .season-teaser,
+.screen-landing .halloween-season .season-teaser { padding: 0; background-color: transparent; }
+
+@media (max-width: 760px) {
+  .setup-content { grid-template-columns: 1fr; gap: 5px; padding: 6px; }
+  .setup-content > header,
+  .setup-group:has(.timer-choice-row),
+  .horror-consent-note,
+  .setup-actions { grid-column: 1; }
+  .setup-content > header p:last-child,
+  .setup-choice-row > button small { display: none; }
+  .setup-content h1 { font-size: 26px; }
+  .setup-group { padding: 6px; }
+  .setup-choice-row > button { min-height: 62px; padding: 6px; }
+  .layout-icon { width: 32px; height: 32px; }
+  .timer-choice-row > button { min-height: 42px; }
+  .setup-actions { gap: 6px; }
+  .setup-actions button { min-height: 42px; padding: 8px 10px; }
+  .setup-actions .primary { min-width: 190px; }
+  .window.device-window.customize-window { height: auto; min-height: calc(100svh - 16px); max-height: none; }
+  .customize-window .device-panel { height: auto; }
+  .customize-content { display: block; overflow: visible; }
+  .customize-layout { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  .composition-preview.preview-strip { order: -1; width: min(46vw, 210px); height: auto; max-height: 58svh; }
+  .composition-preview.preview-grid { order: -1; width: min(82vw, 420px); height: auto; }
+  .customizer { width: 100%; height: auto; }
+  .customizer-tabs { grid-template-columns: repeat(3, 1fr); }
+  .customizer-panel { max-height: none; overflow: visible; }
+  .customize-window .filter-category-tabs { grid-template-columns: repeat(2, 1fr); }
+  .customize-window .filter-thumbnail-row { grid-template-columns: repeat(2, 1fr); }
+  .customize-actions { position: static; justify-content: center; }
+  .capture-actions { position: sticky; bottom: 8px; z-index: 12; }
 }
