@@ -4957,3 +4957,27 @@ body:has(.screen-landing) .analog-timestamp {
 .shared-result-print { grid-template-rows: minmax(0, 1fr); }
 .shared-result-print img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
 .screen-landing .edition-emblem { font-size: 12px; }
+
+/* ===== Landing layout: centered group, limited editions mirror the film strip on the right ===== */
+.screen-landing .landing-identity { margin-bottom: 9px; padding-bottom: 0; }
+.screen-landing .desktop-layout { margin-top: 0; }
+.screen-landing .landing-window .device-panel { padding-bottom: 16px; }
+.screen-landing .seasonal-desktop {
+  top: 50%;
+  bottom: auto;
+  left: calc(50% + 370px);
+  align-items: center;
+  width: auto;
+  transform: translateY(-50%);
+}
+.screen-landing .season-caption {
+  width: 124px;
+  margin: 0 0 10px;
+  padding: 4px 6px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+}
+.screen-landing .christmas-season { margin: -12px 0 0; }
+/* Centered, biased 24px upward so the window clears the eyelash art at 1440x900 and 1920x1080. */
+.screen-landing { padding-block: 0 48px; box-sizing: border-box; min-height: 100dvh; }
