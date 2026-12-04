@@ -1,4 +1,5 @@
 import type { CameraErrorKind } from '../booth/index.ts'
+import { BackButton } from './BackButton.tsx'
 import { Window } from './Window.tsx'
 
 const COPY: Record<CameraErrorKind, { title: string; body: string; canRetry: boolean }> = {
@@ -23,10 +24,12 @@ export interface CameraErrorScreenProps {
   kind: CameraErrorKind
   onRetry: () => void
   onBack: () => void
+  /** Names where onBack goes. */
+  backLabel?: string
 }
 
 /** A plain in-page screen. It never uses alert()/confirm() or imitates a browser or OS dialog. */
-export function CameraErrorScreen({ kind, onRetry, onBack }: CameraErrorScreenProps) {
+export function CameraErrorScreen({ kind, onRetry, onBack, backLabel = 'Home' }: CameraErrorScreenProps) {
   const c = COPY[kind]
   return (
     <main className="stage" aria-labelledby="camera-error-title">
@@ -36,15 +39,13 @@ export function CameraErrorScreen({ kind, onRetry, onBack }: CameraErrorScreenPr
         </h1>
         <p className="kaomoji">(｡•́︿•̀｡)</p>
         <p>{c.body}</p>
-        <div className="row">
+        <div className="row window-action-row">
+          <BackButton label={backLabel} onClick={onBack} />
           {c.canRetry && (
             <button type="button" className="primary" onClick={onRetry}>
               Try again
             </button>
           )}
-          <button type="button" onClick={onBack}>
-            Back
-          </button>
         </div>
       </Window>
     </main>

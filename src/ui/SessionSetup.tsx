@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { PhotoLayout } from '../booth/index.ts'
 import type { HorrorIntensity } from './horrorSession.ts'
+import { BackButton } from './BackButton.tsx'
 import { Window } from './Window.tsx'
 import { validateUpload } from './uploadValidation.ts'
 import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
@@ -111,7 +112,7 @@ export function SessionSetup({
             </aside>
           )}
           <div className="setup-actions">
-            <button type="button" onClick={onBack}>Back home</button>
+            <BackButton label="Home" onClick={onBack} />
             <button
               type="button"
               className="primary"

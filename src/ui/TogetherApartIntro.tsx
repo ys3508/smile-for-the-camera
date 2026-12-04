@@ -3,6 +3,7 @@ import type { InvitationLetter, SavedHostSession, TogetherTheme } from '../toget
 import { parseInvitation, readLetterFile } from '../together-apart/letters.ts'
 import { deleteRemoteInvitation, fetchRemoteCompletion, listHostSessions } from '../together-apart/remote.ts'
 import { Bow, Heart, PixelHeart, Star } from './Stickers.tsx'
+import { BackButton } from './BackButton.tsx'
 import { Window } from './Window.tsx'
 
 export interface TogetherApartIntroProps {
@@ -77,13 +78,9 @@ export function TogetherApartIntro({
         title="together-apart.love-letter"
         className="app-window together-window"
         headingLevel={1}
-        actions={
-          <button type="button" className="mini-btn" onClick={onBack}>
-            Back
-          </button>
-        }
       >
         <div className="together-letter">
+          <BackButton label="Home" onClick={onBack} className="back-top" />
           <div className="together-stamp" aria-hidden="true">
             <Heart />
           </div>

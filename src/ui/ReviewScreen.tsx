@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { Booth, BoothState, PhotoLayout } from '../booth/index.ts'
+import { BackButton } from './BackButton.tsx'
 import { Tray } from './Tray.tsx'
 import { Window } from './Window.tsx'
 
@@ -12,6 +13,7 @@ export function ReviewScreen({
   onRetakeAll,
   onCustomize,
   onHome,
+  homeLabel = 'Home',
   original = false,
 }: {
   booth: Booth
@@ -22,6 +24,8 @@ export function ReviewScreen({
   onRetakeAll: () => void
   onCustomize: () => void
   onHome: () => void
+  /** Names where onHome goes, for the Back control. */
+  homeLabel?: string
   original?: boolean
 }) {
   const [selected, setSelected] = useState(0)
@@ -67,7 +71,7 @@ export function ReviewScreen({
               <button type="button" onClick={onRetakeAll}>{source === 'camera' ? 'Retake all four' : 'Choose four different photos'}</button>
             </aside>
           </div>
-          <div className="review-actions"><button type="button" onClick={onHome}>Back home</button><button type="button" className="primary" onClick={onCustomize}>Customize my photos</button></div>
+          <div className="review-actions"><BackButton label={homeLabel} onClick={onHome} /><button type="button" className="primary" onClick={onCustomize}>Customize my photos</button></div>
         </div>
       </Window>
     </main>

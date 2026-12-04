@@ -218,6 +218,14 @@
   --surface-christmas-teaser: color-mix(in srgb, var(--christmas-cream) 86%, var(--paper));
   --surface-halloween-teaser: color-mix(in srgb, var(--halloween-plum) 88%, var(--halloween-violet));
   --border-season-copy: 1px solid color-mix(in srgb, var(--color-border) 42%, transparent);
+  /* UI audit: readable label plates over wallpaper art, selected-option text, washi tape. */
+  --surface-label-plate: color-mix(in srgb, var(--paper-warm) 94%, transparent);
+  --surface-label-plate-ink: color-mix(in srgb, var(--ink-black) 90%, transparent);
+  --color-label-plate-edge: var(--grey-soft);
+  --color-on-hot: var(--ink-black);
+  --surface-option-hover: var(--pink-milk);
+  --color-washi: color-mix(in srgb, var(--bubble) 58%, transparent);
+  --shadow-selected: 3px 3px 0 var(--ink-black);
   --filter-edition-art: contrast(1.08) saturate(1.05) drop-shadow(4px 5px 4px color-mix(in srgb, var(--color-ink) 30%, transparent));
   /* 1 Doodle Purikura: plum border, marker-pink doodles */
   --frame-1-bg: var(--plum-black);
@@ -275,6 +283,7 @@ html[data-theme='christmas'] {
   --color-primary: var(--christmas-pine);
   --color-primary-text: var(--christmas-cream);
   --color-hot: var(--christmas-accent);
+  --color-on-hot: var(--christmas-cream);
   --surface-setup-choice: color-mix(in srgb, var(--christmas-cream) 92%, transparent);
   --surface-setup-soft: color-mix(in srgb, var(--christmas-cream) 78%, transparent);
   --surface-customizer: color-mix(in srgb, var(--christmas-cream) 94%, var(--paper));
@@ -284,7 +293,7 @@ html[data-theme='halloween'] {
   --color-bar: var(--halloween-violet);
   --color-bar-pressed: var(--halloween-rose);
   --color-primary: var(--halloween-violet);
-  --color-primary-text: var(--halloween-lilac);
+  --color-primary-text: var(--paper);
   --color-hot: var(--halloween-rose);
   --color-border: var(--halloween-lilac);
   --surface-setup-choice: color-mix(in srgb, var(--halloween-plum) 88%, transparent);

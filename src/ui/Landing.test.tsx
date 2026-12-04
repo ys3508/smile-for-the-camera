@@ -82,7 +82,7 @@ describe('Landing', () => {
     expect(screen.getByRole('button', { name: /Just Me/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Together, Apart/ })).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /Return to Main Studio/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Main Studio' }))
     expect(document.querySelector('.screen-landing')?.getAttribute('data-theme')).toBe('sweet')
     expect(screen.getByRole('heading', { name: 'Choose your world' })).toBeTruthy()
   })

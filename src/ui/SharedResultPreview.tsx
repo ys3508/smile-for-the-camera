@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Booth, PhotoLayout } from '../booth/index.ts'
 import { Window } from './Window.tsx'
+import { BackButton } from './BackButton.tsx'
 import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
 
 const cssColor = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim()
@@ -48,8 +49,8 @@ export function SharedResultPreview({ booth, layout, theme, onReview, onCustomiz
             <button type="button" onClick={onReview}>Review &amp; Retake</button>
             {url && <a className="button" href={url} download={`smile-for-the-camera-${theme}.png`}>Download PNG</a>}
             {url && typeof navigator.share === 'function' && <button type="button" onClick={async () => { const blob = await fetch(url).then((r) => r.blob()); const file = new File([blob], `smile-for-the-camera-${theme}.png`, { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Smile for the Camera' }) }}>Share</button>}
-            <button type="button" onClick={onHome}>Home</button>
           </div>
+          <div className="window-action-row"><BackButton label="Home" onClick={onHome} /></div>
         </div>
       </Window>
     </main>

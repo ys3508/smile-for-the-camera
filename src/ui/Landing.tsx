@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { BackButton } from './BackButton.tsx'
 import { Window } from './Window.tsx'
 import { WORLD_CONFIG, type ThemeId } from './worldConfig.ts'
 
@@ -77,6 +78,7 @@ export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
             <Window variant="device" title={`${theme === 'sweet' ? 'sweet-side' : theme === 'other' ? 'other-side' : `${theme}-edition`}.exe`} className="app-window landing-window">
               {seasonal ? (
                 <section className="edition-welcome" aria-labelledby="edition-welcome-title">
+                  <BackButton label="Main Studio" onClick={returnToMain} className="back-top" />
                   <div className={`edition-emblem edition-emblem-${theme}`} aria-hidden="true">
                     <img
                       className="edition-art"
@@ -97,7 +99,6 @@ export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
                     </div>
                     <PlayChoices theme={theme} onSolo={onSolo} onTogether={onTogether} />
                   </div>
-                  <button type="button" className="edition-return" onClick={returnToMain}>← Return to Main Studio</button>
                 </section>
               ) : (
                 <>
@@ -105,8 +106,8 @@ export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
                     <div className="landing-section-heading">
                       <span>01</span>
                       <h2 id="world-choice-title">Choose your world</h2>
-                      <small>tap the card to turn the world over</small>
                     </div>
+                    <p className="world-choice-help">tap the card to turn the world over</p>
 
                     <div className={`world-flip-scene ${cardFace === 'other' ? 'is-flipped' : ''}`}>
                       <button
@@ -125,6 +126,9 @@ export function Landing({ onSolo, onTogether, onThemeChange }: LandingProps) {
                           <span className="polaroid-photo" />
                           <strong>The Other Side</strong>
                           <small>enter if you dare...</small>
+                        </span>
+                        <span className="flip-world-label" aria-hidden="true">
+                          ↻ Flip to {WORLD_CONFIG[cardFace === 'sweet' ? 'other' : 'sweet'].shortTitle}
                         </span>
                       </button>
                     </div>

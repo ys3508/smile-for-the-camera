@@ -83,7 +83,7 @@ describe('App', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Open camera' })))
     await waitFor(() => screen.getByRole('heading', { name: /cannot find a camera/ }))
     expect(gum).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }))
     expect(screen.getByRole('button', { name: /The Other Side/ })).toBeTruthy()
   })
 })

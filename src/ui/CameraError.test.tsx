@@ -15,7 +15,7 @@ describe('camera error screens', () => {
     const onExit = vi.fn()
     render(<SweetSide onExit={onExit} makeBooth={t.make} />)
     await waitFor(() => screen.getByRole('heading', { name: title }))
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }))
     expect(onExit).toHaveBeenCalled()
   })
 

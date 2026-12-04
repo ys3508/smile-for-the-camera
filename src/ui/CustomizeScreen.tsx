@@ -10,6 +10,7 @@ import type {
   PlacedSticker,
   StickerShape,
 } from '../booth/index.ts'
+import { BackButton } from './BackButton.tsx'
 import { FramePicker } from './FramePicker.tsx'
 import { FilterPicker } from './Toolbar.tsx'
 import { Window } from './Window.tsx'
@@ -147,7 +148,7 @@ export function CustomizeScreen({
             </section>
           </div>
           {failed && <p role="alert">The preview could not be rendered. Your originals are still safe.</p>}
-          <div className="customize-actions"><button type="button" onClick={onBack}>Back to review</button><button type="button" onClick={onHome}>Home</button><button type="button" onClick={onAgain}>Take another</button>{url && <a className="button primary" href={url} download={layout === 'grid' ? 'smile-for-the-camera-grid.png' : 'smile-for-the-camera-strip.png'}>Done · Save PNG</a>}{url && typeof navigator.share === 'function' && <button type="button" onClick={async () => { const blob = await fetch(url).then((response) => response.blob()); const file = new File([blob], 'smile-for-the-camera.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Smile for the Camera' }) }}>Share</button>}</div>
+          <div className="customize-actions"><BackButton label="Back to review" onClick={onBack} /><button type="button" onClick={onHome}>Home</button><button type="button" onClick={onAgain}>Take another</button>{url && <a className="button primary" href={url} download={layout === 'grid' ? 'smile-for-the-camera-grid.png' : 'smile-for-the-camera-strip.png'}>Done · Save PNG</a>}{url && typeof navigator.share === 'function' && <button type="button" onClick={async () => { const blob = await fetch(url).then((response) => response.blob()); const file = new File([blob], 'smile-for-the-camera.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Smile for the Camera' }) }}>Share</button>}</div>
         </div>
       </Window>
     </main>

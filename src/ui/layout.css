@@ -4718,3 +4718,242 @@ a.device-round:hover {
   .customize-actions { position: static; justify-content: center; }
   .capture-actions { position: sticky; bottom: 8px; z-index: 12; }
 }
+
+/* ===== UI audit pass: back navigation, contrast, flip hint, limited editions ===== */
+
+/* One Back control everywhere: bottom-left of the action row, or top-left of content. */
+.back-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.back-btn.back-top { justify-self: start; align-self: start; }
+.window-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.setup-actions > .back-btn,
+.review-actions > .back-btn,
+.customize-actions > .back-btn,
+.window-action-row > .back-btn { margin-right: auto; }
+.shared-result-content > .window-action-row { grid-column: 1 / -1; }
+.together-complete-card > .window-action-row { justify-self: stretch; }
+.together-result-window .window-action-row { padding: 10px 4px 0; }
+.capture-actions {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+}
+.capture-actions > .back-btn { grid-column: 1; justify-self: start; }
+.capture-actions > .shutter { grid-column: 2; }
+.capture-actions > :nth-child(3) { grid-column: 3; justify-self: end; }
+.screen-landing .edition-welcome > .back-top { grid-column: 1 / -1; grid-row: 1; }
+.screen-landing .edition-welcome > .edition-emblem { grid-row: 2 / span 2; }
+
+/* Title-bar mini buttons keep their look but get a 44px tall hit area. */
+.mini-btn { position: relative; font-size: 12px; }
+.mini-btn::before { content: ''; position: absolute; inset: -12px -4px; }
+
+/* Minimum type sizes. */
+.window-title,
+.device-top-strip .window-title,
+.device-site,
+.landing-section-heading > span,
+.landing-section-heading small,
+.screen-landing .landing-footer,
+.screen-landing .landing-footer span,
+.screen-landing .landing-footer small { font-size: 12px; }
+.play-choice small,
+.screen-landing .flip-card-face small,
+.setup-choice-row > button small,
+.horror-intensity-choice small { font-size: 13px; }
+.availability-note { font-size: 14px; }
+
+/* Landing: helper under the heading, a real flip button, an obviously interactive card. */
+.screen-landing .world-choice-group { display: grid; justify-items: center; }
+.screen-landing .world-choice-group .landing-section-heading { justify-self: stretch; }
+.world-choice-help {
+  justify-self: start;
+  margin: 2px 0 0;
+  font: 14px var(--font-hand);
+}
+.landing-world-other .world-choice-help { color: var(--color-on-graphite); }
+.screen-landing .flip-world-card { cursor: pointer; }
+.screen-landing .flip-world-card::after { content: none; }
+/* The flip control is part of the card button (one control, one name), drawn as a button below the card. */
+.screen-landing .world-flip-scene { margin-bottom: 60px; }
+.flip-world-label {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.landing-world-other .flip-world-label {
+  color: var(--color-ink);
+  background: var(--paper);
+  border-color: var(--color-ink);
+}
+.screen-landing .flip-world-card:is(:hover, :focus-visible) .flip-world-label {
+  color: var(--color-ink);
+  background: var(--surface-option-hover);
+}
+@keyframes card-wobble {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -2.5deg; }
+  70% { rotate: 2.5deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen-landing .flip-world-card:hover .flip-card-face { animation: card-wobble 520ms ease-in-out; }
+}
+
+/* Labels over wallpaper art sit on paper (sweet) or ink (other) plates. */
+.screen-landing .landing-identity .caps,
+.screen-landing .landing-world-status,
+.screen-landing .season-caption {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 4px 10px;
+  color: var(--color-text);
+  background: var(--surface-label-plate);
+  border: 1px solid var(--color-label-plate-edge);
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.screen-landing.landing-world-other .landing-identity .caps,
+.screen-landing.landing-world-other .landing-world-status,
+.screen-landing.landing-world-other .season-caption,
+.landing-theme-halloween .landing-identity .caps,
+.landing-theme-halloween .landing-world-status {
+  color: var(--paper);
+  background: var(--surface-label-plate-ink);
+  border-color: var(--color-text-muted);
+}
+.screen-landing .landing-world-status { margin-top: 8px; }
+.landing-world-other .play-choice:disabled,
+.landing-world-other .play-choice:disabled small,
+.landing-world-other .play-choice:disabled .play-arrow { color: var(--color-text-muted); }
+.landing-world-other .availability-note { color: var(--color-on-graphite); }
+.landing-theme-halloween .edition-intro .caps,
+.landing-theme-halloween .edition-intro h2,
+.landing-theme-halloween .edition-intro > p:last-child { color: var(--halloween-lilac); }
+
+/* Limited editions hang off the window's right edge, one third over the frame. */
+.screen-landing .seasonal-desktop {
+  left: calc(50% + 360px);
+  bottom: 18px;
+  width: max-content;
+}
+.screen-landing .season-caption {
+  margin: 0 0 8px;
+  transform: none;
+}
+.screen-landing .season-window { width: 150px; }
+.screen-landing .christmas-season { margin: -12px 0 0 14px; }
+.screen-landing .season-teaser { background: var(--paper-warm); }
+.screen-landing .season-window::before {
+  left: 28%;
+  top: -9px;
+  width: 44%;
+  height: 16px;
+  background: var(--color-washi);
+  border: 0;
+  opacity: 1;
+  transform: rotate(-8deg);
+}
+.screen-landing .christmas-season::before { transform: rotate(7deg); }
+.screen-landing .season-window:hover .season-teaser img,
+.screen-landing .season-window:focus-visible .season-teaser img { filter: none; }
+
+/* The analog timestamp always sits on a paper plate, 16px in from the corner. */
+.analog-timestamp,
+body:has(.screen-landing) .analog-timestamp {
+  right: 16px;
+  bottom: 16px;
+  color: var(--color-text);
+  background: var(--paper-warm);
+  border-color: var(--color-rule);
+}
+
+/* Setup options: solid paper keys; the selected one is filled with the accent and checked. */
+.setup-choice-row > button {
+  position: relative;
+  color: var(--color-ink);
+  background: var(--paper);
+  border: 2px solid var(--color-ink);
+  box-shadow: none;
+}
+.setup-choice-row > button small { color: inherit; }
+.setup-choice-row > button:hover:not(:disabled) { background: var(--surface-option-hover); }
+.setup-choice-row > button[aria-pressed='true'],
+.setup-choice-row > button[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-on-hot);
+  background: var(--color-hot);
+  border: 3px solid var(--color-ink);
+  box-shadow: var(--shadow-selected);
+}
+.setup-choice-row > button[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--paper);
+  background: var(--color-ink);
+  border-radius: var(--radius-pill);
+  font: 700 14px var(--font-body);
+}
+.horror-consent-note {
+  color: var(--color-ink);
+  background: var(--paper);
+  border: 2px dashed var(--color-hot);
+}
+.horror-consent-note p { font-size: 14px; }
+.horror-intensity-choice button[aria-checked='true']::before { content: '✓ '; }
+
+/* Camera: the LIVE tag keeps an explicit plate in every theme. */
+.preview-wrap .live { color: var(--color-ink); background: var(--paper); }
+
+/* Text inside the translucent landing panel uses full ink, so it passes over any wallpaper. */
+.screen-landing:not(.landing-world-other):not(.landing-theme-halloween) :is(.landing-footer, .landing-footer small, .landing-section-heading small, .edition-intro .caps) { color: var(--color-text); }
+.screen-landing:not(.landing-world-other):not(.landing-theme-halloween) .landing-section-heading > span { color: var(--color-form-error); }
+.screen-landing .seasonal-desktop { left: calc(50% + 370px); bottom: -36px; }
+
+/* Camera panel and prompt stay ink on the light booth panel in every edition. */
+.booth-window .booth-panel,
+.booth-window .booth-panel .panel-title,
+.booth-window .booth-panel .panel-line,
+.booth-window .prompt { color: var(--color-text); }
+.screen-landing:not(.landing-world-other):not(.landing-theme-halloween) .landing-section-heading > span { color: var(--color-text); }
+.screen-landing .seasonal-desktop { left: calc(50% + 378px); }
+.screen-landing .season-window { width: 122px; }
+
+/* Result keeps the Back row on screen at 1440x900. */
+.shared-result-content { gap: 12px 22px; padding: 14px 22px; }
+.shared-result-print { min-height: 0; height: min(520px, calc(100dvh - 330px)); }
+.shared-result-print img { max-height: 100%; }
+.shared-result-print { grid-template-rows: minmax(0, 1fr); }
+.shared-result-print img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+.screen-landing .edition-emblem { font-size: 12px; }

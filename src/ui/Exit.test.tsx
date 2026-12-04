@@ -83,7 +83,7 @@ describe('exit buttons in the booth and receipt screens', () => {
     const dispatch = vi.fn()
     booth.start().catch(() => {})
     render(<OtherBooth booth={booth} view={initialView} dispatch={dispatch} beforeShutter={async () => {}} />)
-    const back = await waitFor(() => screen.getByRole('button', { name: /back/i }))
+    const back = await waitFor(() => screen.getByRole('button', { name: 'Home' }))
     fireEvent.click(back)
     expect(dispatch).toHaveBeenCalledWith({ type: 'exit' })
     booth.end()

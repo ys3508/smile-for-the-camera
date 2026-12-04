@@ -116,7 +116,7 @@ describe('SweetSide setup', () => {
     const onExit = vi.fn()
     const { unmount } = render(<SweetSide onExit={onExit} makeBooth={t.make} />)
     await readyShutter()
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Exit' }))
     expect(onExit).toHaveBeenCalled()
     unmount()
     expect(t.stopped()).toBe(true)

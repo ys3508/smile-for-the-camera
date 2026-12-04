@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { CameraErrorScreen } from './CameraErrorScreen.tsx'
+import { BackButton } from './BackButton.tsx'
 import { Flash } from './Flash.tsx'
 import { PreviewStage } from './PreviewStage.tsx'
 import { CustomizeScreen } from './CustomizeScreen.tsx'
@@ -170,7 +171,7 @@ export function SweetSide({
             <a className="button primary" href={completedStrip} download="together-apart-smile-for-the-camera.png">
               Download shared strip
             </a>
-            <button type="button" onClick={() => setExperience('together-intro')}>Back to invitations</button>
+            <div className="window-action-row"><BackButton label="Back to invitations" onClick={() => setExperience('together-intro')} /></div>
           </div>
         </Window>
       </main>
@@ -229,6 +230,7 @@ export function SweetSide({
           })
         }}
         onBack={experience === 'solo' ? onExit : () => setExperience('together-intro')}
+        backLabel={experience === 'solo' ? 'Home' : 'Back to invitations'}
       />
     )
   }
@@ -355,14 +357,12 @@ export function SweetSide({
           <p className="shot-counter">SHOT {shotNo} / 04</p>
           <p className="prompt">smile for the camera (&gt;ᴗ&lt;)</p>
           <div className="capture-actions">
-            <ShutterButton onClick={start} disabled={controlsDisabled} />
-            <button
-              type="button"
+            <BackButton
+              label="Exit"
               className="capture-secondary"
               onClick={experience === 'solo' ? onExit : () => setExperience('together-intro')}
-            >
-              Back
-            </button>
+            />
+            <ShutterButton onClick={start} disabled={controlsDisabled} />
             <button
               type="button"
               className="capture-secondary"

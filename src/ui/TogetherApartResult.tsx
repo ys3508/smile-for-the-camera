@@ -11,6 +11,7 @@ import { STRIP_FILENAME } from './ResultScreen.tsx'
 import { Heart, PearlChain, Star } from './Stickers.tsx'
 import { Tray } from './Tray.tsx'
 import { Window } from './Window.tsx'
+import { BackButton } from './BackButton.tsx'
 
 export interface TogetherApartResultProps {
   booth: Booth
@@ -157,7 +158,6 @@ export function TogetherApartResult({
           deviceControls={
             <>
               <button type="button" className="device-round device-again" onClick={onAgain}>Again</button>
-              <button type="button" className="device-round device-back" onClick={onHome}>Home</button>
             </>
           }
         >
@@ -257,6 +257,7 @@ export function TogetherApartResult({
               {error && <p role="alert" className="together-error">{error}</p>}
             </section>
           </div>
+          <div className="window-action-row"><BackButton label="Back to invitations" onClick={onHome} /></div>
           <div className="device-cluster cluster-top-right" aria-hidden="true">
             <Heart className="cluster-heart pink" />
             <Star className="cluster-star" />
